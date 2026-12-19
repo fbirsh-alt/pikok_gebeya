@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="am" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ደላላው | Delalaw — ገበያ</title>
+  <script src="./config.js"></script>
+  <style>
+    :root,
+    [data-theme="day"] {
+      --primary: #00b53f;
+      --primary-dark: #009233;
+      --header-bg: #0b192c;
+      --header-grad: linear-gradient(135deg, #0b192c 0%, #0f172a 60%, #162a45 100%);
+      --header-accent: #38bdf8;
+      --accent: #f57c00;
+      --buyer: #0077b6;
+      --worker: #37474f;
+      --bg: #eef2f5;
+      --card: #ffffff;
+      --card-alt: #f8fafc;
+      --text: #1c2833;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --input-bg: #ffffff;
+      --badge-bg: #e6f7ec;
+      --badge-text: #008a30;
+      --info-bg: #e3f2fd;
+      --info-border: #90caf9;
+      --info-text: #0d47a1;
+      --warn-bg: #fff8e1;
+      --warn-border: #ffcc80;
+      --danger-bg: #ffebee;
+      --danger-text: #c62828;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    [data-theme="night"] {
+      --primary: #00b53f;
+      --primary-dark: #008f32;
+      --header-bg: #060d18;
+      --header-grad: linear-gradient(135deg, #060d18 0%, #0b192c 65%, #11223a 100%);
+      --header-accent: #38bdf8;
+      --accent: #ff9800;
+      --buyer: #2196f3;
+      --worker: #546e7a;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --badge-bg: rgba(0, 181, 63, 0.18);
+      --badge-text: #4ade80;
+      --info-bg: rgba(33, 150, 243, 0.16);
+      --info-border: rgba(100, 181, 246, 0.4);
+      --info-text: #90caf9;
+      --warn-bg: rgba(255, 152, 0, 0.16);
+      --warn-border: rgba(255, 183, 77, 0.4);
+      --danger-bg: rgba(211, 47, 47, 0.18);
+      --danger-text: #ef5350;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: background-color 0.25s ease, color 0.25s ease; min-height: 100vh; display: flex; flex-direction: column; line-height: 1.45; }
+
+    header { background: var(--header-grad); color: #fff; padding: 10px 20px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(56, 189, 248, 0.22); box-shadow: 0 4px 16px rgba(2, 6, 23, 0.45); }
+    .header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-left { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .brand-logo { width: 38px; height: 38px; flex-shrink: 0; }
+    header h1 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: 0.3px; }
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .nav-pill-btn { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); padding: 7px 13px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+    .nav-pill-btn:hover { background: rgba(56, 189, 248, 0.16); border-color: var(--header-accent); color: #fff; }
+    .nav-pill-btn.active { background: var(--header-accent); color: #060d18; border-color: var(--header-accent); }
+    .sell-cta-btn { background: var(--accent); color: #fff; border: none; padding: 8px 18px; border-radius: 6px; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
+    #adminNavBtn { display: none; }
+    #adminNavBtn.visible { display: inline-flex; }
+
+    .hero-banner { background: var(--header-grad); color: #fff; padding: 28px 16px 34px; text-align: center; border-bottom: 1px solid rgba(56, 189, 248, 0.18); }
+    .hero-banner h2 { margin: 0 0 14px; font-size: 1.35rem; font-weight: 700; }
+    .hero-search-box { max-width: 820px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 6px; display: flex; gap: 6px; box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35); }
+    .hero-search-box input { flex: 1; border: none; background: transparent; color: #1c2833; padding: 10px 14px; font-size: 0.98rem; outline: none; }
+    .hero-search-box select { width: auto; max-width: 200px; border: none; border-left: 1px solid #e2e8f0; background: transparent; color: #334155; padding: 8px 10px; font-size: 0.9rem; font-weight: 600; outline: none; cursor: pointer; }
+    .hero-search-btn { background: var(--header-bg); color: #fff; border: none; padding: 0 22px; border-radius: 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    @media (max-width: 680px) { .hero-search-box { flex-direction: column; } .hero-search-box select { max-width: 100%; border-left: none; border-top: 1px solid #e2e8f0; } .hero-search-btn { padding: 10px; } }
+
+    .container { max-width: 1200px; width: 100%; margin: 0 auto; padding: 20px 16px 40px; flex: 1; }
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .cat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 10px; text-align: center; cursor: pointer; box-shadow: var(--shadow); transition: all 0.2s ease; }
+    .cat-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .cat-card.active { background: var(--badge-bg); border-color: var(--primary); color: var(--badge-text); }
+    .cat-icon { font-size: 1.65rem; display: block; margin-bottom: 4px; }
+    .cat-name { font-size: 0.84rem; font-weight: 700; }
+
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .card h2 { margin: 0 0 14px; font-size: 1.15rem; font-weight: 800; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .section-header h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+
+    .adv-filters, .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .adv-filters input, .adv-filters select, .filters input, .filters select { flex: 1 1 150px; width: auto; padding: 9px 12px; font-size: 0.9rem; }
+
+    .buyer-session-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .buyer-session-inputs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+    .buyer-session-inputs input { width: auto; min-width: 160px; flex: 1 1 160px; padding: 8px 12px; }
+    .buyer-session-status { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); border-radius: 8px; padding: 9px 12px; font-size: 0.85rem; font-weight: 600; margin-top: 10px; }
+
+    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 16px; }
+    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+    .item-img-wrap { position: relative; width: 100%; height: 185px; background: var(--card-alt); overflow: hidden; }
+    .listing-photo { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .no-photo-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: var(--muted); }
+    .img-badges { position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; flex-wrap: wrap; }
+    .save-btn { position: absolute; top: 8px; right: 8px; background: rgba(11, 25, 44, 0.78); color: #fff; border: none; border-radius: 999px; width: 32px; height: 32px; cursor: pointer; font-size: 0.95rem; }
+    .save-btn.saved { background: #e11d48; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 800; background: var(--primary); color: #fff; text-transform: uppercase; }
+    .badge.urgent { background: #d32f2f; }
+    .badge.worker-tag { background: var(--worker); }
+    .badge.verified { background: var(--buyer); }
+
+    .item-body { padding: 12px 14px; display: flex; flex-direction: column; flex: 1; }
+    .price-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .price { font-size: 1.18rem; font-weight: 800; color: var(--primary); }
+    .nego-tag { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .item-title { margin: 0 0 4px; font-size: 0.98rem; font-weight: 700; }
+    .item-loc { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .item-desc { margin: 0 0 10px; font-size: 0.85rem; color: var(--muted); }
+    .phone-box { background: var(--card-alt); border: 1px dashed var(--border); border-radius: 6px; padding: 7px 10px; font-size: 0.78rem; color: var(--muted); margin-top: auto; }
+    .phone-box.unlocked { background: var(--badge-bg); border: 1px solid var(--primary); color: var(--badge-text); font-weight: 700; }
+    .item-footer { padding: 0 14px 14px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); border-radius: 6px; font-size: 0.94rem; }
+    textarea { min-height: 76px; resize: vertical; }
+
+    button.action-btn, a.call-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 6px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    button.action-btn.full { width: 100%; }
+    button.secondary { background: #64748b; }
+    button.accent { background: var(--accent); }
+    button.worker-btn { background: var(--worker); }
+    button.info, a.call-btn { background: var(--buyer); }
+    button.danger { background: #d32f2f; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; max-width: 500px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    #imageLightbox img { max-width: 92vw; max-height: 82vh; border-radius: 8px; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    footer.app-footer { background: var(--card); border-top: 1px solid var(--border); padding: 16px 20px; text-align: center; font-size: 0.86rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header id="appHeader">
+    <div class="header-inner">
+      <div class="brand-left" onclick="switchPage('buyer')">
+        <h1 id="brandTitle">ደላላው</h1>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="nav-pill-btn active" data-page="buyer" onclick="switchPage('buyer')">🛒 ገበያ</button>
+        <button type="button" class="nav-pill-btn" data-page="worker" onclick="switchPage('worker')">👷 ሰራተኛ/አሰሪ</button>
+        <button type="button" class="sell-cta-btn" data-page="seller" onclick="switchPage('seller')">+ ሽጥ (Chapa)</button>
+        <button type="button" class="nav-pill-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+        <button type="button" class="nav-pill-btn" id="langToggleBtn" onclick="toggleLanguage()">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="page-buyer" class="page active">
+    <div class="hero-banner">
+      <h2 id="heroTitle">ቤት፣ ባጃጅ፣ መኪና፣ ሳይክል፣ የቤት ዕቃ ወይም ሰራተኛ በቀላሉ ያግኙ!</h2>
+      <div class="hero-search-box">
+        <input id="searchInput" type="search" placeholder="ምን ይፈልጋሉ? (ባጃጅ፣ ቤት፣ መኪና...)" />
+        <select id="filterCategory" onchange="renderBuyerPage()">
+          <option value="all">ሁሉም ምድቦች</option>
+          <option value="የሚሸጥ ቤት">የሚሸጥ ቤት</option>
+          <option value="ባጃጅ">ባጃጅ</option>
+          <option value="መኪና">መኪና</option>
+          <option value="ሳይክል">ሳይክል</option>
+          <option value="ፍሪጅና የቤት ዕቃ">ፍሪጅና የቤት ዕቃ</option>
+          <option value="ሰራተኛና አሰሪ">ሰራተኛና አሰሪ</option>
+        </select>
+        <button type="button" class="hero-search-btn" onclick="renderBuyerPage()">ፈልግ</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="cat-grid">
+        <div class="cat-card active" data-cat="all" onclick="selectCategoryCard('all')"><span class="cat-icon">🔥</span><span class="cat-name">ሁሉም</span></div>
+        <div class="cat-card" data-cat="የሚሸጥ ቤት" onclick="selectCategoryCard('የሚሸጥ ቤት')"><span class="cat-icon">🏠</span><span class="cat-name">የሚሸጥ ቤት</span></div>
+        <div class="cat-card" data-cat="ባጃጅ" onclick="selectCategoryCard('ባጃጅ')"><span class="cat-icon">🛺</span><span class="cat-name">ባጃጅ</span></div>
+        <div class="cat-card" data-cat="መኪና" onclick="selectCategoryCard('መኪና')"><span class="cat-icon">🚗</span><span class="cat-name">መኪና</span></div>
+        <div class="cat-card" data-cat="ፍሪጅና የቤት ዕቃ" onclick="selectCategoryCard('ፍሪጅና የቤት ዕቃ')"><span class="cat-icon">🛋️</span><span class="cat-name">የቤት ዕቃ</span></div>
+        <div class="cat-card" data-cat="ሰራተኛና አሰሪ" onclick="selectCategoryCard('ሰራተኛና አሰሪ')"><span class="cat-icon">👷</span><span class="cat-name">ሰራተኛ/አሰሪ</span></div>
+      </div>
+
+      <div class="card">
+        <div class="adv-filters">
+          <input id="filterLocation" type="text" placeholder="📍 ቦታ / ቀበሌ" />
+          <select id="sortListings" onchange="renderBuyerPage()">
+            <option value="newest">አዲስ ቅድሚያ</option>
+            <option value="price_asc">ዋጋ፡ ዝቅተኛ → ከፍተኛ</option>
+            <option value="price_desc">ዋጋ፡ ከፍተኛ → ዝቅተኛ</option>
+            <option value="urgent">አርጀንት ቅድሚያ</option>
+          </select>
+          <button type="button" class="action-btn secondary" id="btnSavedFilter" onclick="toggleSavedOnly()">❤️ ተወዳጆች</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="buyer-session-bar">
+          <div class="buyer-session-inputs">
+            <input id="buyerPhone" type="tel" placeholder="የተከፈተ ስልክ ለማየት ስልክ (09...)" />
+            <input id="buyerPin" type="password" placeholder="PIN (4+)" />
+            <button type="button" class="action-btn info" onclick="loadUnlockedPhones()">🔑 ስልኮቼን ክፈት</button>
+          </div>
+        </div>
+        <div class="buyer-session-status" id="buyerSessionStatus">ሁሉም ፖስቶች ፓብሊክ ናቸው፤ Chapa ክፍያ ሲረጋገጥ ስልክ እዚህ ይከፈታል።</div>
+      </div>
+
+      <div class="section-header">
+        <h3 id="buyerSectionTitle">የገበያ ማስታወቂያዎች</h3>
+        <span class="muted" id="listingCountLabel">0 ማስታወቂያዎች</span>
+      </div>
+      <div class="listings-grid" id="buyerListingsGrid"></div>
+    </div>
+  </section>
+
+  <section id="page-seller" class="page">
+    <div class="container">
+      <div class="card">
+        <h2>አዲስ ማስታወቂያ (በChapa ክፍያ → Auto-Publish)</h2>
+        <form id="sellForm">
+          <div class="form-grid">
+            <div class="form-group"><label>ዓይነት</label>
+              <select id="kind">
+                <option value="seller">ንብረት ማስሸጥ</option>
+                <option value="worker">ሰራተኛ ምዝገባ</option>
+                <option value="employer">አሰሪ ምዝገባ</option>
+              </select>
+            </div>
+            <div class="form-group"><label>ምድብ</label>
+              <select id="category">
+                <option value="ባጃጅ">ባጃጅ</option>
+                <option value="የሚሸጥ ቤት">የሚሸጥ ቤት</option>
+                <option value="መኪና">መኪና</option>
+                <option value="ፍሪጅና የቤት ዕቃ">ፍሪጅና የቤት ዕቃ</option>
+                <option value="ሰራተኛና አሰሪ">ሰራተኛና አሰሪ</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>ስም</label><input id="partyName" required /></div>
+            <div class="form-group"><label>ስልክ (በገበያው ይደበቃል)</label><input id="partyPhone" type="tel" required /></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>ርዕስ / የስራ ዘርፍ</label><input id="title" required /></div>
+            <div class="form-group"><label>ቦታ</label><input id="location" required /></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>ዋጋ / ደመወዝ (ብር)</label><input id="price" type="number" min="0" required /></div>
+            <div class="form-group"><label><input id="urgent" type="checkbox" style="width:auto;" /> አርጀንት</label></div>
+          </div>
+          <div class="form-group"><label>ዝርዝር</label><textarea id="details"></textarea></div>
+          <button type="submit" class="action-btn accent full">በChapa ክፈልና አስገባ</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-worker" class="page">
+    <div class="container">
+      <div class="card">
+        <strong>የሰራተኛና የአሰሪ ማስታወቂያዎች</strong>
+        <p class="muted">ለመመዝገብ «+ ሽጥ (Chapa)» ውስጥ «ሰራተኛ ምዝገባ» ወይም «አሰሪ ምዝገባ» ይምረጡ።</p>
+      </div>
+      <div class="listings-grid" id="workerListingsGrid"></div>
+    </div>
+  </section>
+
+  <div id="unlockModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">ስልክ ለመክፈት በChapa ይክፈሉ</h3>
+      <p id="unlockTarget" class="muted"></p>
+      <form id="unlockForm">
+        <input type="hidden" id="unlockListingId" />
+        <div class="form-group"><label>ስም</label><input id="uName" required /></div>
+        <div class="form-group"><label>ስልክ</label><input id="uPhone" type="tel" required /></div>
+        <div class="form-group"><label>PIN (4+)</label><input id="uPin" type="password" minlength="4" required /></div>
+        <div class="actions">
+          <button type="submit" class="action-btn">ወደ Chapa ክፍያ እለፍ</button>
+          <button type="button" class="action-btn secondary" onclick="closeUnlock()">ዝጋ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="imageLightbox" class="modal-backdrop" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Preview" onclick="event.stopPropagation()" />
+  </div>
+
+  <footer class="app-footer">© 2026 <strong>ደላላው</strong> — ገበያ</footer>
+
+  <script>
+    const CFG = window.DELALAW_CONFIG || {};
+    const SAVED_KEY = "delalaw_saved_ids";
+    const CACHE_KEY = "delalaw_cached_listings";
+    let listings = [];
+    let unlockedPhones = {};
+    let savedIds = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+    let savedOnlyMode = false;
+    let currentLang = localStorage.getItem("delalaw_lang") || "am";
+    let currentTheme = localStorage.getItem("delalaw_theme") || "day";
+
+    const esc = (s) => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+    async function sha256(txt) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      document.getElementById("themeToggleBtn").textContent = currentTheme === "day" ? "🌙" : "☀️";
+      localStorage.setItem("delalaw_theme", currentTheme);
+    }
+    function toggleTheme() { currentTheme = currentTheme === "day" ? "night" : "day"; applyTheme(); }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "am" ? "en" : "am";
+      localStorage.setItem("delalaw_lang", currentLang);
+      document.getElementById("langToggleBtn").textContent = currentLang === "am" ? "EN" : "አማ";
+      document.getElementById("brandTitle").textContent = currentLang === "am" ? "ደላላው" : "Delalaw";
+      renderBuyerPage();
+    }
+
+    function switchPage(name) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
+      document.querySelectorAll("[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
+      if (name === "worker") renderWorkerPage();
+    }
+
+    function selectCategoryCard(cat) {
+      document.getElementById("filterCategory").value = cat;
+      document.querySelectorAll(".cat-card").forEach((c) => c.classList.toggle("active", c.dataset.cat === cat));
+      renderBuyerPage();
+    }
+
+    function toggleSaved(id) {
+      savedIds = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id];
+      localStorage.setItem(SAVED_KEY, JSON.stringify(savedIds));
+      renderBuyerPage();
+    }
+    function toggleSavedOnly() { savedOnlyMode = !savedOnlyMode; renderBuyerPage(); }
+
+    function openLightbox(src) {
+      if (!src) return;
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("imageLightbox").classList.add("open");
+    }
+    function closeLightbox() { document.getElementById("imageLightbox").classList.remove("open"); }
+
+    async function fetchListings() {
+      if (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY) {
+        try {
+          const res = await fetch(`${CFG.SUPABASE_URL}/rest/v1/listings_public?select=*&order=created_at.desc`, {
+            headers: { apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CFG.SUPABASE_ANON_KEY}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+              listings = data;
+              localStorage.setItem(CACHE_KEY, JSON.stringify(listings));
+              renderBuyerPage();
+              return;
+            }
+          }
+        } catch {}
+      }
+      listings = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+      renderBuyerPage();
+    }
+
+    function cardHtml(i) {
+      const photo = Array.isArray(i.photos) && i.photos[0] ? i.photos[0] : "";
+      const phone = unlockedPhones[i.id];
+      const isSaved = savedIds.includes(i.id);
+      return `<div class="item-card">
+        <div class="item-img-wrap">
+          ${photo ? `<img src="${esc(photo)}" class="listing-photo" onclick="openLightbox('${esc(photo)}')" />` : `<div class="no-photo-placeholder">📷</div>`}
+          <div class="img-badges">
+            <span class="badge ${i.is_worker_listing || i.is_employer_job ? "worker-tag" : ""}">${esc(i.category)}</span>
+            ${i.urgent ? `<span class="badge urgent">አርጀንት</span>` : ""}
+          </div>
+          <button type="button" class="save-btn ${isSaved ? "saved" : ""}" onclick="toggleSaved('${esc(i.id)}')">${isSaved ? "♥" : "♡"}</button>
+        </div>
+        <div class="item-body">
+          <div class="price-row"><span class="price">${Number(i.price || 0).toLocaleString()} ብር</span>${i.negotiable ? `<span class="nego-tag">ድርድር አለው</span>` : ""}</div>
+          <h4 class="item-title">${esc(i.title)}</h4>
+          <div class="item-loc">📍 ${esc(i.location)}</div>
+          <p class="item-desc">${esc(i.details || "")}</p>
+          ${phone
+            ? `<div class="phone-box unlocked">✅ 📞 ${esc(phone)}</div>`
+            : `<div class="phone-box">🔒 ስልክ ተደብቋል — በChapa ይክፈቱ</div>`}
+        </div>
+        <div class="item-footer">
+          ${phone
+            ? `<a class="call-btn action-btn full" href="tel:${esc(phone)}">📞 ደውል</a>`
+            : `<button type="button" class="action-btn full" onclick="openUnlock('${esc(i.id)}','${esc(i.title)}')">🔒 ስልክ በChapa ክፈት</button>`}
+        </div>
+      </div>`;
+    }
+
+    function renderBuyerPage() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("filterCategory").value;
+      const loc = document.getElementById("filterLocation").value.trim().toLowerCase();
+      const sort = document.getElementById("sortListings").value;
+      let rows = listings.filter((i) =>
+        (!savedOnlyMode || savedIds.includes(i.id)) &&
+        (cat === "all" || i.category === cat) &&
+        (!loc || String(i.location || "").toLowerCase().includes(loc)) &&
+        (!q || `${i.title} ${i.location} ${i.category} ${i.details}`.toLowerCase().includes(q))
+      );
+      if (sort === "price_asc") rows.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      else if (sort === "price_desc") rows.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+      else if (sort === "urgent") rows.sort((a, b) => Number(Boolean(b.urgent)) - Number(Boolean(a.urgent)));
+      document.getElementById("listingCountLabel").textContent = `${rows.length} ማስታወቂያዎች`;
+      document.getElementById("buyerListingsGrid").innerHTML = rows.length ? rows.map(cardHtml).join("") : `<div class="card" style="grid-column:1/-1;text-align:center;"><p class="muted">ፖስት አልተገኘም።</p></div>`;
+    }
+
+    function renderWorkerPage() {
+      const rows = listings.filter((i) => i.is_worker_listing || i.is_employer_job || i.category === "ሰራተኛና አሰሪ");
+      document.getElementById("workerListingsGrid").innerHTML = rows.length ? rows.map(cardHtml).join("") : `<div class="card" style="grid-column:1/-1;text-align:center;"><p class="muted">የሰራተኛ/አሰሪ ፖስት የለም።</p></div>`;
+    }
+
+    function openUnlock(id, title) {
+      document.getElementById("unlockListingId").value = id;
+      document.getElementById("unlockTarget").textContent = title;
+      document.getElementById("unlockModal").classList.add("open");
+    }
+    function closeUnlock() { document.getElementById("unlockModal").classList.remove("open"); }
+
+    async function loadUnlockedPhones() {
+      const phone = document.getElementById("buyerPhone").value.trim();
+      const pin = document.getElementById("buyerPin").value.trim();
+      if (!phone || pin.length < 4) return alert("ስልክና PIN ያስገቡ");
+      if (!CFG.CHAPA_HANDLER_URL) return alert("config.js ውስጥ CHAPA_HANDLER_URL ያስገቡ");
+      const pinHash = await sha256(pin);
+      const res = await fetch(CFG.CHAPA_HANDLER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "get_unlocked_phones", buyer_phone: phone, pin_hash: pinHash })
+      });
+      const data = await res.json();
+      unlockedPhones = data.phones || {};
+      document.getElementById("buyerSessionStatus").textContent = `ተከፈቱ ስልኮች፡ ${Object.keys(unlockedPhones).length}`;
+      renderBuyerPage();
+    }
+
+    document.getElementById("sellForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!CFG.CHAPA_HANDLER_URL) return alert("config.js ውስጥ CHAPA_HANDLER_URL ያስገቡ");
+      const kind = document.getElementById("kind").value;
+      const payload = {
+        category: document.getElementById("category").value,
+        title: document.getElementById("title").value.trim(),
+        role: document.getElementById("title").value.trim(),
+        location: document.getElementById("location").value.trim(),
+        price: Number(document.getElementById("price").value || 0),
+        urgent: document.getElementById("urgent").checked,
+        details: document.getElementById("details").value.trim(),
+        photos: []
+      };
+      const res = await fetch(CFG.CHAPA_HANDLER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "init_payment", kind, party_name: document.getElementById("partyName").value.trim(), party_phone: document.getElementById("partyPhone").value.trim(), payload, return_url: location.href })
+      });
+      const data = await res.json();
+      if (data.checkout_url) location.href = data.checkout_url;
+      else alert(data.error || "Chapa ማስጀመር አልተቻለም");
+    });
+
+    document.getElementById("unlockForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!CFG.CHAPA_HANDLER_URL) return alert("config.js ውስጥ CHAPA_HANDLER_URL ያስገቡ");
+      const pinHash = await sha256(document.getElementById("uPin").value.trim());
+      const res = await fetch(CFG.CHAPA_HANDLER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "init_payment", kind: "buyer_unlock", target_listing_id: document.getElementById("unlockListingId").value, party_name: document.getElementById("uName").value.trim(), party_phone: document.getElementById("uPhone").value.trim(), buyer_pin_hash: pinHash, return_url: location.href })
+      });
+      const data = await res.json();
+      if (data.checkout_url) location.href = data.checkout_url;
+      else alert(data.error || "Chapa ማስጀመር አልተቻለም");
+    });
+
+    ["searchInput", "filterLocation"].forEach((id) => document.getElementById(id).addEventListener("input", renderBuyerPage));
+    applyTheme();
+    fetchListings();
+  </script>
+</body>
+</html>
