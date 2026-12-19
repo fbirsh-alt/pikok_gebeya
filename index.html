@@ -141,6 +141,9 @@
     input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); border-radius: 6px; font-size: 0.94rem; }
     textarea { min-height: 76px; resize: vertical; }
 
+    .photo-preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .photo-preview-grid img { width: 100%; height: 76px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+
     button.action-btn, a.call-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 6px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
     button.action-btn.full { width: 100%; }
     button.secondary { background: #64748b; }
@@ -149,17 +152,18 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; max-width: 500px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; max-width: 560px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
     #imageLightbox img { max-width: 92vw; max-height: 82vh; border-radius: 8px; }
     .muted { color: var(--muted); font-size: 0.86rem; }
     .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .hidden-field { display: none; }
     footer.app-footer { background: var(--card); border-top: 1px solid var(--border); padding: 16px 20px; text-align: center; font-size: 0.86rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <header id="appHeader">
     <div class="header-inner">
-      <div class="brand-left" onclick="switchPage('buyer')">
+      <div class="brand-left" onclick="handleBrandTap()">
         <h1 id="brandTitle">ደላላው</h1>
       </div>
       <div class="top-actions">
@@ -216,12 +220,12 @@
       <div class="card">
         <div class="buyer-session-bar">
           <div class="buyer-session-inputs">
-            <input id="buyerPhone" type="tel" placeholder="የተከፈተ ስልክ ለማየት ስልክ (09...)" />
+            <input id="buyerPhone" type="tel" placeholder="መግቢያ ስልክ (09...)" />
             <input id="buyerPin" type="password" placeholder="PIN (4+)" />
-            <button type="button" class="action-btn info" onclick="loadUnlockedPhones()">🔑 ስልኮቼን ክፈት</button>
+            <button type="button" class="action-btn info" onclick="loginAndLoadUnlocked()">🔐 ግባ (Login)</button>
           </div>
         </div>
-        <div class="buyer-session-status" id="buyerSessionStatus">ሁሉም ፖስቶች ፓብሊክ ናቸው፤ Chapa ክፍያ ሲረጋገጥ ስልክ እዚህ ይከፈታል።</div>
+        <div class="buyer-session-status" id="buyerSessionStatus">ሁሉም ፖስቶች ፓብሊክ ናቸው፤ መለያዎ ገብቶ የተከፈቱ ስልኮችን ይመልከቱ ወይም በChapa ይክፈቱ።</div>
       </div>
 
       <div class="section-header">
@@ -238,35 +242,60 @@
         <h2>አዲስ ማስታወቂያ (በChapa ክፍያ → Auto-Publish)</h2>
         <form id="sellForm">
           <div class="form-grid">
-            <div class="form-group"><label>ዓይነት</label>
-              <select id="kind">
+            <div class="form-group">
+              <label>ዓይነት</label>
+              <select id="kind" onchange="syncFormByKind()">
                 <option value="seller">ንብረት ማስሸጥ</option>
                 <option value="worker">ሰራተኛ ምዝገባ</option>
                 <option value="employer">አሰሪ ምዝገባ</option>
               </select>
             </div>
-            <div class="form-group"><label>ምድብ</label>
+
+            <div class="form-group" id="propertyCatGroup">
+              <label>የንብረት ምድብ</label>
               <select id="category">
                 <option value="ባጃጅ">ባጃጅ</option>
                 <option value="የሚሸጥ ቤት">የሚሸጥ ቤት</option>
                 <option value="መኪና">መኪና</option>
+                <option value="ሳይክል">ሳይክል</option>
                 <option value="ፍሪጅና የቤት ዕቃ">ፍሪጅና የቤት ዕቃ</option>
-                <option value="ሰራተኛና አሰሪ">ሰራተኛና አሰሪ</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden-field" id="jobRoleGroup">
+              <label>የሥራ ዘርፍ</label>
+              <select id="jobRole">
+                <option value="ወጥ ቤት">ወጥ ቤት</option>
+                <option value="አስተናጋጅ">አስተናጋጅ</option>
+                <option value="አስተናጋጇ">አስተናጋጇ</option>
+                <option value="ባሪስታ">ባሪስታ</option>
+                <option value="ሹፌር">ሹፌር</option>
+                <option value="ጠባቂ">ጠባቂ</option>
               </select>
             </div>
           </div>
+
           <div class="form-grid">
-            <div class="form-group"><label>ስም</label><input id="partyName" required /></div>
+            <div class="form-group"><label id="partyNameLabel">የንብረቱ / የአስመዝጋቢው ስም</label><input id="partyName" required /></div>
             <div class="form-group"><label>ስልክ (በገበያው ይደበቃል)</label><input id="partyPhone" type="tel" required /></div>
           </div>
+
           <div class="form-grid">
-            <div class="form-group"><label>ርዕስ / የስራ ዘርፍ</label><input id="title" required /></div>
+            <div class="form-group"><label id="titleLabel">ርዕስ</label><input id="title" required /></div>
             <div class="form-group"><label>ቦታ</label><input id="location" required /></div>
           </div>
+
           <div class="form-grid">
-            <div class="form-group"><label>ዋጋ / ደመወዝ (ብር)</label><input id="price" type="number" min="0" required /></div>
+            <div class="form-group"><label id="priceLabel">ዋጋ (ብር)</label><input id="price" type="number" min="0" required /></div>
             <div class="form-group"><label><input id="urgent" type="checkbox" style="width:auto;" /> አርጀንት</label></div>
           </div>
+
+          <div class="form-group" id="photoUploadGroup">
+            <label>የንብረት ፎቶዎች (3 እስከ 4 ፎቶዎች ያስፈልጋሉ)</label>
+            <input id="photoFiles" type="file" accept="image/*" multiple onchange="handlePhotoSelection()" />
+            <div class="photo-preview-grid" id="photoPreviewGrid"></div>
+          </div>
+
           <div class="form-group"><label>ዝርዝር</label><textarea id="details"></textarea></div>
           <button type="submit" class="action-btn accent full">በChapa ክፈልና አስገባ</button>
         </form>
@@ -301,6 +330,30 @@
     </div>
   </div>
 
+  <div id="adminPinModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">የአድሚን መግቢያ (PIN)</h3>
+      <form id="adminPinForm">
+        <div class="form-group"><label>Admin PIN</label><input id="adminPinInput" type="password" required /></div>
+        <div class="actions">
+          <button type="submit" class="action-btn">ግባ</button>
+          <button type="button" class="action-btn secondary" onclick="closeAdminPin()">ዝጋ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminPanelModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">አድሚን ፓነል — ደላላው</h3>
+      <p class="muted" id="adminStats"></p>
+      <div id="adminListingsList"></div>
+      <div class="actions">
+        <button type="button" class="action-btn secondary" onclick="closeAdminPanel()">ዝጋ</button>
+      </div>
+    </div>
+  </div>
+
   <div id="imageLightbox" class="modal-backdrop" onclick="closeLightbox()">
     <img id="lightboxImg" src="" alt="Preview" onclick="event.stopPropagation()" />
   </div>
@@ -313,10 +366,14 @@
     const CACHE_KEY = "delalaw_cached_listings";
     let listings = [];
     let unlockedPhones = {};
+    let selectedPhotos = [];
     let savedIds = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
     let savedOnlyMode = false;
     let currentLang = localStorage.getItem("delalaw_lang") || "am";
     let currentTheme = localStorage.getItem("delalaw_theme") || "day";
+
+    let adminTapCount = 0;
+    let adminTapTimer = null;
 
     const esc = (s) => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
     async function sha256(txt) {
@@ -349,6 +406,84 @@
       return data;
     }
 
+    function handleBrandTap() {
+      adminTapCount += 1;
+      clearTimeout(adminTapTimer);
+      adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2000);
+      if (adminTapCount >= 5) {
+        adminTapCount = 0;
+        clearTimeout(adminTapTimer);
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("adminPinModal").classList.add("open");
+      } else {
+        switchPage("buyer");
+      }
+    }
+
+    function closeAdminPin() { document.getElementById("adminPinModal").classList.remove("open"); }
+    function closeAdminPanel() { document.getElementById("adminPanelModal").classList.remove("open"); }
+
+    document.getElementById("adminPinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const hash = await sha256(pin);
+      const expectedHash = CFG.ADMIN_PIN_HASH || await sha256("1234");
+      if (hash !== expectedHash) {
+        alert("የተሳሳተ የአድሚን PIN");
+        return;
+      }
+      closeAdminPin();
+      openAdminPanel();
+    });
+
+    function openAdminPanel() {
+      const workersCount = listings.filter((i) => i.is_worker_listing || i.is_employer_job || i.category === "ሰራተኛና አሰሪ").length;
+      document.getElementById("adminStats").textContent = `ጠቅላላ ማስታወቂያዎች፡ ${listings.length} | ሰራተኛ/አሰሪ፡ ${workersCount}`;
+      document.getElementById("adminListingsList").innerHTML = listings.length
+        ? listings.map((i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;">
+            <div><strong>${esc(i.title)}</strong><div class="muted">${esc(i.category)} • ${esc(i.location)}</div></div>
+            <button type="button" class="action-btn secondary" onclick="removeCachedListing('${esc(i.id)}')">አስወግድ</button>
+          </div>`).join("")
+        : `<p class="muted">ምንም ፖስት የለም።</p>`;
+      document.getElementById("adminPanelModal").classList.add("open");
+    }
+
+    function removeCachedListing(id) {
+      listings = listings.filter((x) => String(x.id) !== String(id));
+      localStorage.setItem(CACHE_KEY, JSON.stringify(listings));
+      renderBuyerPage();
+      renderWorkerPage();
+      openAdminPanel();
+    }
+
+    function syncFormByKind() {
+      const kind = document.getElementById("kind").value;
+      const isJob = kind === "worker" || kind === "employer";
+      document.getElementById("propertyCatGroup").classList.toggle("hidden-field", isJob);
+      document.getElementById("jobRoleGroup").classList.toggle("hidden-field", !isJob);
+      document.getElementById("photoUploadGroup").classList.toggle("hidden-field", isJob);
+      document.getElementById("priceLabel").textContent = isJob ? "ደመወዝ (ብር)" : "ዋጋ (ብር)";
+      document.getElementById("titleLabel").textContent = isJob ? "የሥራ ዝርዝር / መግለጫ ርዕስ" : "የንብረቱ ርዕስ";
+      document.getElementById("partyNameLabel").textContent = kind === "worker" ? "የሰራተኛው ስም" : kind === "employer" ? "የአሰሪው ስም" : "የንብረቱ / የአስመዝጋቢው ስም";
+    }
+
+    async function handlePhotoSelection() {
+      const files = Array.from(document.getElementById("photoFiles").files || []);
+      if (files.length < 3 || files.length > 4) {
+        selectedPhotos = [];
+        document.getElementById("photoPreviewGrid").innerHTML = "";
+        alert("እባክዎ 3 ወይም 4 ፎቶዎችን ብቻ ይምረጡ።");
+        return;
+      }
+      selectedPhotos = await Promise.all(files.map((file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      })));
+      document.getElementById("photoPreviewGrid").innerHTML = selectedPhotos.map((src) => `<img src="${src}" alt="Photo" />`).join("");
+    }
+
     function applyTheme() {
       document.documentElement.setAttribute("data-theme", currentTheme);
       document.getElementById("themeToggleBtn").textContent = currentTheme === "day" ? "🌙" : "☀️";
@@ -368,6 +503,7 @@
       document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
       document.querySelectorAll("[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
       if (name === "worker") renderWorkerPage();
+      if (name === "seller") syncFormByKind();
     }
 
     function selectCategoryCard(cat) {
@@ -415,11 +551,12 @@
       const photo = Array.isArray(i.photos) && i.photos[0] ? i.photos[0] : "";
       const phone = unlockedPhones[i.id];
       const isSaved = savedIds.includes(i.id);
+      const isJob = i.is_worker_listing || i.is_employer_job || i.category === "ሰራተኛና አሰሪ";
       return `<div class="item-card">
         <div class="item-img-wrap">
-          ${photo ? `<img src="${esc(photo)}" class="listing-photo" onclick="openLightbox('${esc(photo)}')" />` : `<div class="no-photo-placeholder">📷</div>`}
+          ${photo ? `<img src="${esc(photo)}" class="listing-photo" onclick="openLightbox('${esc(photo)}')" />` : `<div class="no-photo-placeholder">${isJob ? "👷" : "📷"}</div>`}
           <div class="img-badges">
-            <span class="badge ${i.is_worker_listing || i.is_employer_job ? "worker-tag" : ""}">${esc(i.category)}</span>
+            <span class="badge ${isJob ? "worker-tag" : ""}">${esc(i.role || i.category)}</span>
             ${i.urgent ? `<span class="badge urgent">አርጀንት</span>` : ""}
           </div>
           <button type="button" class="save-btn ${isSaved ? "saved" : ""}" onclick="toggleSaved('${esc(i.id)}')">${isSaved ? "♥" : "♡"}</button>
@@ -450,7 +587,7 @@
         (!savedOnlyMode || savedIds.includes(i.id)) &&
         (cat === "all" || i.category === cat) &&
         (!loc || String(i.location || "").toLowerCase().includes(loc)) &&
-        (!q || `${i.title} ${i.location} ${i.category} ${i.details}`.toLowerCase().includes(q))
+        (!q || `${i.title} ${i.location} ${i.category} ${i.role || ""} ${i.details || ""}`.toLowerCase().includes(q))
       );
       if (sort === "price_asc") rows.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
       else if (sort === "price_desc") rows.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
@@ -471,33 +608,39 @@
     }
     function closeUnlock() { document.getElementById("unlockModal").classList.remove("open"); }
 
-    async function loadUnlockedPhones() {
+    async function loginAndLoadUnlocked() {
       const phone = document.getElementById("buyerPhone").value.trim();
       const pin = document.getElementById("buyerPin").value.trim();
-      if (!phone || pin.length < 4) return alert("ስልክና PIN ያስገቡ");
+      if (!phone || pin.length < 4) return alert("መግቢያ ስልክና PIN (4+) ያስገቡ");
       try {
         const pinHash = await sha256(pin);
         const data = await callChapaHandler({ action: "get_unlocked_phones", buyer_phone: phone, pin_hash: pinHash });
         unlockedPhones = data.phones || {};
-        document.getElementById("buyerSessionStatus").textContent = `ተከፈቱ ስልኮች፡ ${Object.keys(unlockedPhones).length}`;
+        document.getElementById("buyerSessionStatus").textContent = `ገብተዋል (${esc(phone)}) — የተከፈቱ ስልኮች፡ ${Object.keys(unlockedPhones).length}`;
         renderBuyerPage();
       } catch (err) {
-        alert(err.message || "ስልኮችን መክፈት አልተቻለም");
+        alert(err.message || "መግቢያ አልተሳካም");
       }
     }
 
     document.getElementById("sellForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const kind = document.getElementById("kind").value;
+      const isJob = kind === "worker" || kind === "employer";
+
+      if (!isJob && (selectedPhotos.length < 3 || selectedPhotos.length > 4)) {
+        return alert("ለንብረት ማስታወቂያ 3 እስከ 4 ፎቶዎችን መምረጥ ግዴታ ነው።");
+      }
+
       const payload = {
-        category: document.getElementById("category").value,
+        category: isJob ? "ሰራተኛና አሰሪ" : document.getElementById("category").value,
+        role: isJob ? document.getElementById("jobRole").value : "",
         title: document.getElementById("title").value.trim(),
-        role: document.getElementById("title").value.trim(),
         location: document.getElementById("location").value.trim(),
         price: Number(document.getElementById("price").value || 0),
         urgent: document.getElementById("urgent").checked,
         details: document.getElementById("details").value.trim(),
-        photos: []
+        photos: isJob ? [] : selectedPhotos
       };
       try {
         const data = await callChapaHandler({
@@ -536,6 +679,7 @@
     });
 
     ["searchInput", "filterLocation"].forEach((id) => document.getElementById(id).addEventListener("input", renderBuyerPage));
+    syncFormByKind();
     applyTheme();
     fetchListings();
   </script>
