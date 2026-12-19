@@ -71,15 +71,12 @@
     header { background: var(--header-grad); color: #fff; padding: 10px 20px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(56, 189, 248, 0.22); box-shadow: 0 4px 16px rgba(2, 6, 23, 0.45); }
     .header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .brand-left { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
-    .brand-logo { width: 38px; height: 38px; flex-shrink: 0; }
     header h1 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: 0.3px; }
     .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .nav-pill-btn { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); padding: 7px 13px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
     .nav-pill-btn:hover { background: rgba(56, 189, 248, 0.16); border-color: var(--header-accent); color: #fff; }
     .nav-pill-btn.active { background: var(--header-accent); color: #060d18; border-color: var(--header-accent); }
     .sell-cta-btn { background: var(--accent); color: #fff; border: none; padding: 8px 18px; border-radius: 6px; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
-    #adminNavBtn { display: none; }
-    #adminNavBtn.visible { display: inline-flex; }
 
     .hero-banner { background: var(--header-grad); color: #fff; padding: 28px 16px 34px; text-align: center; border-bottom: 1px solid rgba(56, 189, 248, 0.18); }
     .hero-banner h2 { margin: 0 0 14px; font-size: 1.35rem; font-weight: 700; }
@@ -106,8 +103,8 @@
     .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
     .section-header h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
 
-    .adv-filters, .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .adv-filters input, .adv-filters select, .filters input, .filters select { flex: 1 1 150px; width: auto; padding: 9px 12px; font-size: 0.9rem; }
+    .adv-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .adv-filters input, .adv-filters select { flex: 1 1 150px; width: auto; padding: 9px 12px; font-size: 0.9rem; }
 
     .buyer-session-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .buyer-session-inputs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
@@ -125,7 +122,6 @@
     .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 800; background: var(--primary); color: #fff; text-transform: uppercase; }
     .badge.urgent { background: #d32f2f; }
     .badge.worker-tag { background: var(--worker); }
-    .badge.verified { background: var(--buyer); }
 
     .item-body { padding: 12px 14px; display: flex; flex-direction: column; flex: 1; }
     .price-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
@@ -149,9 +145,7 @@
     button.action-btn.full { width: 100%; }
     button.secondary { background: #64748b; }
     button.accent { background: var(--accent); }
-    button.worker-btn { background: var(--worker); }
     button.info, a.call-btn { background: var(--buyer); }
-    button.danger { background: #d32f2f; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
     .modal-backdrop.open { display: flex; }
@@ -330,6 +324,31 @@
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
     }
 
+    function getFunctionHeaders() {
+      const headers = { "Content-Type": "application/json" };
+      if (CFG.SUPABASE_ANON_KEY) {
+        headers.apikey = CFG.SUPABASE_ANON_KEY;
+        headers.Authorization = `Bearer ${CFG.SUPABASE_ANON_KEY}`;
+      }
+      return headers;
+    }
+
+    async function callChapaHandler(bodyObj) {
+      if (!CFG.CHAPA_HANDLER_URL) {
+        throw new Error("config.js ውስጥ CHAPA_HANDLER_URL አልተቀመጠም");
+      }
+      const res = await fetch(CFG.CHAPA_HANDLER_URL, {
+        method: "POST",
+        headers: getFunctionHeaders(),
+        body: JSON.stringify(bodyObj)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.message || `Chapa ማስጀመር አልተቻለም (${res.status})`);
+      }
+      return data;
+    }
+
     function applyTheme() {
       document.documentElement.setAttribute("data-theme", currentTheme);
       document.getElementById("themeToggleBtn").textContent = currentTheme === "day" ? "🌙" : "☀️";
@@ -427,7 +446,7 @@
       const cat = document.getElementById("filterCategory").value;
       const loc = document.getElementById("filterLocation").value.trim().toLowerCase();
       const sort = document.getElementById("sortListings").value;
-      let rows = listings.filter((i) =>
+      const rows = listings.filter((i) =>
         (!savedOnlyMode || savedIds.includes(i.id)) &&
         (cat === "all" || i.category === cat) &&
         (!loc || String(i.location || "").toLowerCase().includes(loc)) &&
@@ -456,22 +475,19 @@
       const phone = document.getElementById("buyerPhone").value.trim();
       const pin = document.getElementById("buyerPin").value.trim();
       if (!phone || pin.length < 4) return alert("ስልክና PIN ያስገቡ");
-      if (!CFG.CHAPA_HANDLER_URL) return alert("config.js ውስጥ CHAPA_HANDLER_URL ያስገቡ");
-      const pinHash = await sha256(pin);
-      const res = await fetch(CFG.CHAPA_HANDLER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "get_unlocked_phones", buyer_phone: phone, pin_hash: pinHash })
-      });
-      const data = await res.json();
-      unlockedPhones = data.phones || {};
-      document.getElementById("buyerSessionStatus").textContent = `ተከፈቱ ስልኮች፡ ${Object.keys(unlockedPhones).length}`;
-      renderBuyerPage();
+      try {
+        const pinHash = await sha256(pin);
+        const data = await callChapaHandler({ action: "get_unlocked_phones", buyer_phone: phone, pin_hash: pinHash });
+        unlockedPhones = data.phones || {};
+        document.getElementById("buyerSessionStatus").textContent = `ተከፈቱ ስልኮች፡ ${Object.keys(unlockedPhones).length}`;
+        renderBuyerPage();
+      } catch (err) {
+        alert(err.message || "ስልኮችን መክፈት አልተቻለም");
+      }
     }
 
     document.getElementById("sellForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!CFG.CHAPA_HANDLER_URL) return alert("config.js ውስጥ CHAPA_HANDLER_URL ያስገቡ");
       const kind = document.getElementById("kind").value;
       const payload = {
         category: document.getElementById("category").value,
@@ -483,28 +499,40 @@
         details: document.getElementById("details").value.trim(),
         photos: []
       };
-      const res = await fetch(CFG.CHAPA_HANDLER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "init_payment", kind, party_name: document.getElementById("partyName").value.trim(), party_phone: document.getElementById("partyPhone").value.trim(), payload, return_url: location.href })
-      });
-      const data = await res.json();
-      if (data.checkout_url) location.href = data.checkout_url;
-      else alert(data.error || "Chapa ማስጀመር አልተቻለም");
+      try {
+        const data = await callChapaHandler({
+          action: "init_payment",
+          kind,
+          party_name: document.getElementById("partyName").value.trim(),
+          party_phone: document.getElementById("partyPhone").value.trim(),
+          payload,
+          return_url: location.href
+        });
+        if (data.checkout_url) location.href = data.checkout_url;
+        else alert(data.error || "Chapa ማስጀመር አልተቻለም");
+      } catch (err) {
+        alert(err.message || "Chapa ማስጀመር አልተቻለም");
+      }
     });
 
     document.getElementById("unlockForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!CFG.CHAPA_HANDLER_URL) return alert("config.js ውስጥ CHAPA_HANDLER_URL ያስገቡ");
-      const pinHash = await sha256(document.getElementById("uPin").value.trim());
-      const res = await fetch(CFG.CHAPA_HANDLER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "init_payment", kind: "buyer_unlock", target_listing_id: document.getElementById("unlockListingId").value, party_name: document.getElementById("uName").value.trim(), party_phone: document.getElementById("uPhone").value.trim(), buyer_pin_hash: pinHash, return_url: location.href })
-      });
-      const data = await res.json();
-      if (data.checkout_url) location.href = data.checkout_url;
-      else alert(data.error || "Chapa ማስጀመር አልተቻለም");
+      try {
+        const pinHash = await sha256(document.getElementById("uPin").value.trim());
+        const data = await callChapaHandler({
+          action: "init_payment",
+          kind: "buyer_unlock",
+          target_listing_id: document.getElementById("unlockListingId").value,
+          party_name: document.getElementById("uName").value.trim(),
+          party_phone: document.getElementById("uPhone").value.trim(),
+          buyer_pin_hash: pinHash,
+          return_url: location.href
+        });
+        if (data.checkout_url) location.href = data.checkout_url;
+        else alert(data.error || "Chapa ማስጀመር አልተቻለም");
+      } catch (err) {
+        alert(err.message || "Chapa ማስጀመር አልተቻለም");
+      }
     });
 
     ["searchInput", "filterLocation"].forEach((id) => document.getElementById(id).addEventListener("input", renderBuyerPage));
