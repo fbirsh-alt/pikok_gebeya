@@ -1,234 +1,211 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const cors = {
+const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const json = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: { ...cors, "Content-Type": "application/json" },
-  });
-
-const DEFAULT_1212_HASH =
+const DEFAULT_ADMIN_PIN_HASH =
   "cbfad02f9ed2a8d1e08d8f74f5303e9eb93637d47f82ab6f1c15871cf8dd0481";
 
 async function sha256Hex(input: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
-  return Array.from(new Uint8Array(buf))
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 }
 
-async function verifyAdminPin(pinHash: string | undefined, pin: string | undefined): Promise<boolean> {
-  const expectedHash = (Deno.env.get("ADMIN_PIN_HASH") || DEFAULT_1212_HASH).toLowerCase();
-  if (pinHash && pinHash.toLowerCase() === expectedHash) return true;
-  if (pin && (await sha256Hex(pin)) === expectedHash) return true;
-  return false;
+function jsonResponse(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 }
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
 
   try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
-    const body = await req.json();
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    const expectedAdminHash = (
+      Deno.env.get("ADMIN_PIN_HASH") ?? DEFAULT_ADMIN_PIN_HASH
+    ).toLowerCase();
 
-    // 1. የተከፈቱ ስልኮችን ማምጣት (Login / Buyer Session)
-    if (body.action === "get_unlocked_phones") {
-      const { data, error } = await supabase
-        .from("phone_unlocks")
-        .select("listing_id, seller_phone")
-        .eq("buyer_phone", body.buyer_phone)
-        .eq("pin_hash", body.pin_hash);
-
-      if (error) return json({ error: error.message }, 400);
-
-      const phones: Record<string, string> = {};
-      for (const row of data ?? []) phones[row.listing_id] = row.seller_phone;
-      return json({ phones });
+    if (!supabaseUrl || !serviceRoleKey) {
+      return jsonResponse({ error: "Missing Supabase server secrets" }, 500);
     }
 
-    // 2. በCBE / Telebirr / Abyssinia የተከፈለ ደረሰኝ ማስገባት (Pending Verification)
-    if (body.action === "submit_manual_payment") {
-      const tx_ref = String(body.tx_ref || "").trim();
-      const payment_method = String(body.payment_method || "cbe").trim();
-      if (!tx_ref) return json({ error: "የደረሰኝ / Transaction Ref ያስፈልጋል" }, 400);
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const body = await req.json();
+    const action = String(body?.action ?? "");
 
-      const amount = body.kind === "buyer_unlock" ? 20 : 50;
+    if (action === "submit_manual_payment") {
+      const txRef = String(body?.tx_ref ?? "").trim();
+      const paymentMethod = String(body?.payment_method ?? "cbe").trim().toLowerCase();
+      const amount = Number(body?.amount ?? 0);
+      const kind = String(body?.kind ?? "listing").trim();
+      const targetListingId = body?.target_listing_id ? String(body.target_listing_id) : null;
+      const partyName = body?.party_name ? String(body.party_name).trim() : null;
+      const partyPhone = body?.party_phone ? String(body.party_phone).trim() : null;
+      const buyerPinHash = body?.buyer_pin_hash ? String(body.buyer_pin_hash).trim() : null;
+      const payload = body?.payload ?? null;
+
+      if (!txRef) {
+        return jsonResponse({ error: "tx_ref is required" }, 400);
+      }
+
       const { data, error } = await supabase
         .from("pending_payments")
         .insert({
-          tx_ref,
-          payment_method,
-          amount,
+          tx_ref: txRef,
+          payment_method: paymentMethod,
+          amount: Number.isFinite(amount) ? amount : 0,
           status: "pending",
-          kind: body.kind,
-          target_listing_id: body.target_listing_id ?? null,
-          party_name: body.party_name ?? "",
-          party_phone: body.party_phone ?? "",
-          buyer_pin_hash: body.buyer_pin_hash ?? null,
-          payload: body.payload ?? null,
+          kind,
+          target_listing_id: targetListingId,
+          party_name: partyName,
+          party_phone: partyPhone,
+          buyer_pin_hash: buyerPinHash,
+          payload,
         })
         .select()
         .single();
 
-      if (error) return json({ error: error.message }, 400);
-      return json({ ok: true, status: "pending", tx_ref, payment: data });
+      if (error) {
+        return jsonResponse({ error: error.message }, 400);
+      }
+
+      return jsonResponse({ ok: true, payment: data });
     }
 
-    // 3. Admin Actions
-    const adminActions = new Set([
-      "admin_verify",
-      "admin_create_listing",
-      "admin_update_listing",
-      "admin_delete_listing",
-      "admin_list_payments",
-      "admin_approve_payment",
-      "admin_reject_payment",
-    ]);
+    const adminPin = String(body?.admin_pin ?? "");
+    const providedPinHash = String(body?.admin_pin_hash ?? "").toLowerCase();
+    const computedHash = adminPin ? (await sha256Hex(adminPin)).toLowerCase() : providedPinHash;
 
-    if (adminActions.has(body.action)) {
-      const ok = await verifyAdminPin(body.admin_pin_hash, body.admin_pin);
-      if (!ok) return json({ error: "Unauthorized admin PIN" }, 401);
+    if (!computedHash || computedHash !== expectedAdminHash) {
+      return jsonResponse({ error: "Unauthorized admin PIN" }, 401);
+    }
 
-      if (body.action === "admin_verify") {
-        return json({ ok: true, role: "admin" });
+    if (action === "admin_list_payments") {
+      const statusFilter = String(body?.status ?? "pending");
+      let query = supabase
+        .from("pending_payments")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (statusFilter !== "all") {
+        query = query.eq("status", statusFilter);
       }
 
-      if (body.action === "admin_list_payments") {
-        const { data, error } = await supabase
-          .from("pending_payments")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(100);
-        if (error) return json({ error: error.message }, 400);
-        return json({ ok: true, payments: data ?? [] });
+      const { data, error } = await query;
+      if (error) {
+        return jsonResponse({ error: error.message }, 400);
       }
 
-      if (body.action === "admin_approve_payment") {
-        const tx_ref = String(body.tx_ref || "").trim();
-        if (!tx_ref) return json({ error: "Missing tx_ref" }, 400);
+      return jsonResponse({ ok: true, payments: data ?? [] });
+    }
 
-        const { data: payment, error: pErr } = await supabase
-          .from("pending_payments")
-          .select("*")
-          .eq("tx_ref", tx_ref)
+    if (action === "admin_approve_payment") {
+      const paymentId = body?.payment_id;
+      if (!paymentId) {
+        return jsonResponse({ error: "payment_id is required" }, 400);
+      }
+
+      const { data: payment, error: fetchError } = await supabase
+        .from("pending_payments")
+        .select("*")
+        .eq("id", paymentId)
+        .single();
+
+      if (fetchError || !payment) {
+        return jsonResponse({ error: "Pending payment not found" }, 404);
+      }
+
+      if (payment.kind === "phone_unlock") {
+        const listingId = String(payment.target_listing_id ?? "");
+        const { data: listing, error: listingErr } = await supabase
+          .from("listings")
+          .select("seller_phone")
+          .eq("id", listingId)
           .single();
 
-        if (pErr || !payment) return json({ error: "Payment not found" }, 404);
-
-        if (payment.kind === "buyer_unlock") {
-          const listingId = payment.target_listing_id;
-          const { data: listing } = await supabase
-            .from("listings")
-            .select("seller_phone")
-            .eq("id", listingId)
-            .single();
-
-          if (listing?.seller_phone && payment.party_phone) {
-            await supabase.from("phone_unlocks").insert({
-              listing_id: listingId,
-              buyer_phone: payment.party_phone,
-              pin_hash: payment.buyer_pin_hash,
-              seller_phone: listing.seller_phone,
-            });
-          }
-        } else {
-          const p = payment.payload || {};
-          await supabase.from("listings").insert({
-            category: p.category ?? "ባጃጅ",
-            role: p.role ?? "",
-            is_worker_listing: payment.kind === "worker",
-            is_employer_job: payment.kind === "employer",
-            title: p.title ?? "",
-            location: p.location ?? "",
-            price: Number(p.price ?? 0),
-            urgent: Boolean(p.urgent),
-            details: p.details ?? "",
-            photos: Array.isArray(p.photos) ? p.photos : [],
-            seller_phone: payment.party_phone ?? null,
-            created_by_admin: false,
-          });
+        if (listingErr || !listing?.seller_phone) {
+          return jsonResponse({ error: "Target listing phone not found" }, 404);
         }
 
-        const { error: uErr } = await supabase
-          .from("pending_payments")
-          .update({ status: "approved" })
-          .eq("tx_ref", tx_ref);
+        const { error: unlockErr } = await supabase.from("phone_unlocks").insert({
+          listing_id: listingId,
+          buyer_phone: payment.party_phone ?? "",
+          pin_hash: payment.buyer_pin_hash ?? "",
+          seller_phone: listing.seller_phone,
+        });
 
-        if (uErr) return json({ error: uErr.message }, 400);
-        return json({ ok: true, status: "approved", tx_ref });
+        if (unlockErr) {
+          return jsonResponse({ error: unlockErr.message }, 400);
+        }
+      } else {
+        const payload = payment.payload ?? {};
+        const { error: insertErr } = await supabase.from("listings").insert({
+          category: payload.category ?? "ባጃጅ",
+          role: payload.role ?? "",
+          is_worker_listing: Boolean(payload.is_worker_listing),
+          is_employer_job: Boolean(payload.is_employer_job),
+          title: payload.title ?? payment.party_name ?? "ፖስት",
+          location: payload.location ?? "",
+          price: Number(payload.price ?? payment.amount ?? 0),
+          negotiable: Boolean(payload.negotiable),
+          urgent: Boolean(payload.urgent),
+          details: payload.details ?? "",
+          photos: Array.isArray(payload.photos) ? payload.photos : [],
+          seller_phone: payload.seller_phone ?? payment.party_phone ?? "",
+          created_by_admin: false,
+        });
+
+        if (insertErr) {
+          return jsonResponse({ error: insertErr.message }, 400);
+        }
       }
 
-      if (body.action === "admin_reject_payment") {
-        const tx_ref = String(body.tx_ref || "").trim();
-        const { error } = await supabase
-          .from("pending_payments")
-          .update({ status: "rejected" })
-          .eq("tx_ref", tx_ref);
-        if (error) return json({ error: error.message }, 400);
-        return json({ ok: true, status: "rejected", tx_ref });
+      const { error: updateErr } = await supabase
+        .from("pending_payments")
+        .update({ status: "approved" })
+        .eq("id", paymentId);
+
+      if (updateErr) {
+        return jsonResponse({ error: updateErr.message }, 400);
       }
 
-      if (body.action === "admin_create_listing") {
-        const p = body.payload || {};
-        const { data, error } = await supabase
-          .from("listings")
-          .insert({
-            category: p.category ?? "ባጃጅ",
-            role: p.role ?? "",
-            is_worker_listing: Boolean(p.is_worker_listing),
-            is_employer_job: Boolean(p.is_employer_job),
-            title: p.title ?? "",
-            location: p.location ?? "",
-            price: Number(p.price ?? 0),
-            urgent: Boolean(p.urgent),
-            details: p.details ?? "",
-            photos: Array.isArray(p.photos) ? p.photos : [],
-            seller_phone: body.party_phone ?? null,
-            created_by_admin: true,
-          })
-          .select()
-          .single();
-        if (error) return json({ error: error.message }, 400);
-        return json({ ok: true, listing: data });
-      }
-
-      if (body.action === "admin_update_listing") {
-        const p = body.payload || {};
-        const { data, error } = await supabase
-          .from("listings")
-          .update({
-            title: p.title,
-            price: Number(p.price ?? 0),
-            location: p.location,
-            urgent: Boolean(p.urgent),
-            details: p.details ?? "",
-          })
-          .eq("id", body.id)
-          .select()
-          .single();
-        if (error) return json({ error: error.message }, 400);
-        return json({ ok: true, listing: data });
-      }
-
-      if (body.action === "admin_delete_listing") {
-        const { error } = await supabase.from("listings").delete().eq("id", body.id);
-        if (error) return json({ error: error.message }, 400);
-        return json({ ok: true, deleted_id: body.id });
-      }
+      return jsonResponse({ ok: true, status: "approved" });
     }
 
-    return json({ error: "Unknown action" }, 400);
-  } catch (e) {
-    return json({ error: String(e) }, 500);
+    if (action === "admin_reject_payment") {
+      const paymentId = body?.payment_id;
+      if (!paymentId) {
+        return jsonResponse({ error: "payment_id is required" }, 400);
+      }
+
+      const { error: updateErr } = await supabase
+        .from("pending_payments")
+        .update({ status: "rejected" })
+        .eq("id", paymentId);
+
+      if (updateErr) {
+        return jsonResponse({ error: updateErr.message }, 400);
+      }
+
+      return jsonResponse({ ok: true, status: "rejected" });
+    }
+
+    return jsonResponse({ error: "Unsupported action" }, 400);
+  } catch (err) {
+    return jsonResponse(
+      { error: err instanceof Error ? err.message : "Unexpected error" },
+      500
+    );
   }
 });

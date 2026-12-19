@@ -1,26 +1,27 @@
 window.DELALAW_CONFIG = {
   SUPABASE_URL: "https://qeebpdbiyzyfopyfwbkf.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS",
-  CHAPA_HANDLER_URL: "https://qeebpdbiyzyfopyfwbkf.supabase.co/functions/v1/clever-service",
+  SUPABASE_ANON_KEY: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY",
+  EDGE_FUNCTION_NAME: "clever-service",
   ADMIN_PIN_HASH: "cbfad02f9ed2a8d1e08d8f74f5303e9eb93637d47f82ab6f1c15871cf8dd0481",
-  PAYMENT_ACCOUNTS: {
-    cbe: {
-      label: "የኢትዮጵያ ንግድ ባንክ (CBE)",
-      holder: "ብርሃኑ ከፊ",
-      account: "10097543546",
-      kindLabel: "አካውንት ቁጥር"
+  ACCOUNT_HOLDER: "ብርሃኑ ከፊ",
+  PAYMENT_METHODS: [
+    {
+      id: "cbe",
+      label: "CBE (የኢትዮጵያ ንግድ ባንክ)",
+      account: "100097543546",
+      holder: "ብርሃኑ ከፊ"
     },
-    telebirr: {
-      label: "Telebirr",
-      holder: "ብርሃኑ ከፊ",
+    {
+      id: "telebirr",
+      label: "Telebirr (ቴሌብር)",
       account: "0977741816",
-      kindLabel: "ስልክ ቁጥር"
+      holder: "ብርሃኑ ከፊ"
     },
-    abyssinia: {
-      label: "Bank of Abyssinia (አቢሲኒያ)",
-      holder: "ብርሃኑ ከፊ",
+    {
+      id: "abyssinia",
+      label: "Abyssinia (አቢሲኒያ ባንክ)",
       account: "11656722",
-      kindLabel: "አካውንት ቁጥር"
+      holder: "ብርሃኑ ከፊ"
     }
-  }
+  ]
 };
