@@ -47,7 +47,6 @@
       font-weight: 800;
       cursor: pointer;
       user-select: none;
-      letter-spacing: 0.2px;
     }
     .nav-actions {
       display: flex;
@@ -277,7 +276,7 @@
   <main class="wrap">
     <div id="globalNotice" class="notice" style="display:none;"></div>
 
-    <!-- Market Section (Strictly goods/property categories) -->
+    <!-- Market Section -->
     <section id="marketSec" class="section active">
       <div id="marketChips" class="cat-strip">
         <button class="chip active" data-cat="all">ሁሉም</button>
@@ -291,7 +290,7 @@
       <div id="marketGrid" class="grid"></div>
     </section>
 
-    <!-- Workers & Employers Section (Strictly separated from goods categories) -->
+    <!-- Workers & Employers Section -->
     <section id="workersSec" class="section">
       <div class="row" style="margin-bottom:14px;">
         <select id="roleFilter" style="max-width:260px;margin-top:0;">
@@ -322,13 +321,13 @@
       </div>
       <div class="row" style="margin-bottom:10px;">
         <button id="exportCsvBtn" class="btn info">CSV አውርድ</button>
-        <span class="muted">የገቢ ዝርዝር በአድሚን PIN ሲከፈት ከSupabase ይዘምናል።</span>
+        <span class="muted">የገቢ ዝርዝር በአድሚን PIN (1212) ከተከፈተ በኋላ ይዘምናል።</span>
       </div>
       <div id="incomeList"></div>
     </section>
   </main>
 
-  <!-- Goods/Property Sell Modal (NO worker fields) -->
+  <!-- Sell Modal -->
   <div id="sellModal" class="modal-bg">
     <div class="modal">
       <div class="row" style="justify-content:space-between;">
@@ -346,30 +345,18 @@
             <option value="ሌላ እቃ">ሌላ እቃ</option>
           </select>
         </label>
-        <label>ርዕስ
-          <input id="sellTitle" required placeholder="ለምሳሌ፡ ባጃጅ 2024" />
-        </label>
-        <label>ቦታ
-          <input id="sellLocation" required placeholder="ወጀል" />
-        </label>
-        <label>ዋጋ (ETB)
-          <input id="sellPrice" type="number" min="0" value="0" required />
-        </label>
-        <label>ስልክ
-          <input id="sellPhone" required placeholder="09..." />
-        </label>
-        <label>ዝርዝር
-          <textarea id="sellDetails" rows="3"></textarea>
-        </label>
+        <label>ርዕስ <input id="sellTitle" required placeholder="ለምሳሌ፡ ባጃጅ 2024" /></label>
+        <label>ቦታ <input id="sellLocation" required placeholder="ወጀል" /></label>
+        <label>ዋጋ (ETB) <input id="sellPrice" type="number" min="0" value="0" required /></label>
+        <label>ስልክ <input id="sellPhone" required placeholder="09..." /></label>
+        <label>ዝርዝር <textarea id="sellDetails" rows="3"></textarea></label>
 
         <div class="pay-box">
           <strong>የክፍያ አማራጭ</strong>
           <label>ዘዴ <select id="sellPayMethod"></select></label>
           <div id="sellPayInfo" class="muted" style="margin-top:6px;"></div>
           <button type="button" id="copySellPayBtn" class="btn info" style="margin-top:8px;">አካውንት ኮፒ አድርግ</button>
-          <label>የደረሰኝ ቁጥር (tx_ref)
-            <input id="sellTxRef" required placeholder="FT..." />
-          </label>
+          <label>የደረሰኝ ቁጥር (tx_ref) <input id="sellTxRef" required placeholder="FT..." /></label>
         </div>
         <div class="row" style="margin-top:12px;">
           <button type="submit" class="btn primary">ክፍያ ላክ (Pending)</button>
@@ -379,7 +366,7 @@
     </div>
   </div>
 
-  <!-- Worker / Employer Modal (NO goods categories) -->
+  <!-- Worker / Employer Modal -->
   <div id="workerModal" class="modal-bg">
     <div class="modal">
       <div class="row" style="justify-content:space-between;">
@@ -393,30 +380,18 @@
             <option value="employer">አሰሪ / የስራ ጥሪ</option>
           </select>
         </label>
-        <label>ሙያ / የስራ መደብ
-          <input id="workerTitle" required placeholder="ለምሳሌ፡ የህንጻ ባለሙያ፣ ሹፌር፣ አስተማሪ" />
-        </label>
-        <label>ቦታ
-          <input id="workerLocation" required placeholder="ወጀል / ደብረ ማርቆስ" />
-        </label>
-        <label>የሚጠበቅ ደመወዝ / ክፍያ (ETB)
-          <input id="workerSalary" type="number" min="0" value="0" required />
-        </label>
-        <label>ስልክ
-          <input id="workerPhone" required placeholder="09..." />
-        </label>
-        <label>ልምድ እና ዝርዝር
-          <textarea id="workerDetails" rows="3"></textarea>
-        </label>
+        <label>ሙያ / የስራ መደብ <input id="workerTitle" required placeholder="ለምሳሌ፡ ሹፌር፣ የህንጻ ባለሙያ" /></label>
+        <label>ቦታ <input id="workerLocation" required placeholder="ወጀል / ደብረ ማርቆስ" /></label>
+        <label>የሚጠበቅ ደመወዝ / ክፍያ (ETB) <input id="workerSalary" type="number" min="0" value="0" required /></label>
+        <label>ስልክ <input id="workerPhone" required placeholder="09..." /></label>
+        <label>ልምድ እና ዝርዝር <textarea id="workerDetails" rows="3"></textarea></label>
 
         <div class="pay-box">
           <strong>የክፍያ አማራጭ</strong>
           <label>ዘዴ <select id="workerPayMethod"></select></label>
           <div id="workerPayInfo" class="muted" style="margin-top:6px;"></div>
           <button type="button" id="copyWorkerPayBtn" class="btn info" style="margin-top:8px;">አካውንት ኮፒ አድርግ</button>
-          <label>የደረሰኝ ቁጥር (tx_ref)
-            <input id="workerTxRef" required placeholder="FT..." />
-          </label>
+          <label>የደረሰኝ ቁጥር (tx_ref) <input id="workerTxRef" required placeholder="FT..." /></label>
         </div>
         <div class="row" style="margin-top:12px;">
           <button type="submit" class="btn primary">ክፍያ ላክ (Pending)</button>
@@ -455,50 +430,53 @@
       </div>
       <div class="row" style="margin-top:10px;">
         <input id="adminPin" type="password" placeholder="PIN (1212)" style="max-width:180px;margin-top:0;" />
-        <button id="adminLoadBtn" class="btn info">ግባና አድስ</button>
+        <button id="adminUnlockBtn" class="btn primary">ክፈት</button>
+        <button id="adminLoadBtn" class="btn info">አድስ</button>
       </div>
       <div id="adminNotice" class="notice" style="display:none;margin-top:10px;"></div>
 
-      <div class="admin-tabs">
-        <button class="btn active" data-pane="admPending">Pending</button>
-        <button class="btn" data-pane="admAll">ሁሉም ክፍያዎች</button>
-        <button class="btn" data-pane="admDirect">ቀጥታ ፖስት</button>
-      </div>
+      <div id="adminWorkspace" style="display:none;">
+        <div class="admin-tabs">
+          <button class="btn active" data-pane="admPending">Pending</button>
+          <button class="btn" data-pane="admAll">ሁሉም ክፍያዎች</button>
+          <button class="btn" data-pane="admDirect">ቀጥታ ፖስት</button>
+        </div>
 
-      <div id="admPending" class="admin-pane active">
-        <div id="pendingList"></div>
-      </div>
-      <div id="admAll" class="admin-pane">
-        <div id="allPaymentsList"></div>
-      </div>
-      <div id="admDirect" class="admin-pane">
-        <form id="directPostForm">
-          <label>የፖስት ዓይነት
-            <select id="dirKind">
-              <option value="listing">የእቃ / ንብረት ፖስት</option>
-              <option value="worker">ሰራተኛ</option>
-              <option value="employer">አሰሪ</option>
-            </select>
-          </label>
-          <label>ምድብ (ለእቃ ብቻ)
-            <select id="dirCategory">
-              <option value="ባጃጅ">ባጃጅ</option>
-              <option value="ቤት">ቤት</option>
-              <option value="መኪና">መኪና</option>
-              <option value="ኤሌክትሮኒክስ">ኤሌክትሮኒክስ</option>
-              <option value="መሬት">መሬት</option>
-              <option value="ሌላ እቃ">ሌላ እቃ</option>
-            </select>
-          </label>
-          <label>ርዕስ / ሙያ <input id="dirTitle" required /></label>
-          <label>ቦታ <input id="dirLocation" required /></label>
-          <label>ዋጋ / ደመወዝ <input id="dirPrice" type="number" min="0" value="0" required /></label>
-          <label>ስልክ <input id="dirPhone" required /></label>
-          <label>ዝርዝር <textarea id="dirDetails" rows="2"></textarea></label>
-          <div class="row" style="margin-top:10px;">
-            <button type="submit" class="btn primary">በቀጥታ አትም</button>
-          </div>
-        </form>
+        <div id="admPending" class="admin-pane active">
+          <div id="pendingList"></div>
+        </div>
+        <div id="admAll" class="admin-pane">
+          <div id="allPaymentsList"></div>
+        </div>
+        <div id="admDirect" class="admin-pane">
+          <form id="directPostForm">
+            <label>የፖስት ዓይነት
+              <select id="dirKind">
+                <option value="listing">የእቃ / ንብረት ፖስት</option>
+                <option value="worker">ሰራተኛ</option>
+                <option value="employer">አሰሪ</option>
+              </select>
+            </label>
+            <label>ምድብ (ለእቃ ብቻ)
+              <select id="dirCategory">
+                <option value="ባጃጅ">ባጃጅ</option>
+                <option value="ቤት">ቤት</option>
+                <option value="መኪና">መኪና</option>
+                <option value="ኤሌክትሮኒክስ">ኤሌክትሮኒክስ</option>
+                <option value="መሬት">መሬት</option>
+                <option value="ሌላ እቃ">ሌላ እቃ</option>
+              </select>
+            </label>
+            <label>ርዕስ / ሙያ <input id="dirTitle" required /></label>
+            <label>ቦታ <input id="dirLocation" required /></label>
+            <label>ዋጋ / ደመወዝ <input id="dirPrice" type="number" min="0" value="0" required /></label>
+            <label>ስልክ <input id="dirPhone" required /></label>
+            <label>ዝርዝር <textarea id="dirDetails" rows="2"></textarea></label>
+            <div class="row" style="margin-top:10px;">
+              <button type="submit" class="btn primary">በቀጥታ አትም</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -509,6 +487,7 @@
     const SUPABASE_URL = CFG.SUPABASE_URL || "";
     const SUPABASE_ANON_KEY = CFG.SUPABASE_ANON_KEY || "";
     const FN_NAME = CFG.EDGE_FUNCTION_NAME || "clever-service";
+    const LOCAL_ADMIN_PIN = "1212";
     const METHODS = Array.isArray(CFG.PAYMENT_METHODS) && CFG.PAYMENT_METHODS.length
       ? CFG.PAYMENT_METHODS
       : [
@@ -523,6 +502,7 @@
     let selectedMarketCat = "all";
     let unlockTarget = null;
     let tapHistory = [];
+    let adminUnlocked = false;
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
@@ -564,25 +544,28 @@
     }
 
     async function callFn(payload) {
+      const headers = { "Content-Type": "application/json" };
+      if (SUPABASE_ANON_KEY) headers["apikey"] = SUPABASE_ANON_KEY;
+
       const res = await fetch(`${SUPABASE_URL}/functions/v1/${FN_NAME}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-        },
+        headers,
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
-      if (!res.ok || data?.error) throw new Error(data?.error || `HTTP ${res.status}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.error) {
+        if (res.status === 401) {
+          throw new Error("የአገልጋይ ማረጋገጫ አልተሳካም (Supabase JWT/Secret ቅንብርን ያረጋግጡ)");
+        }
+        throw new Error(data?.error || "ጥያቄውን ማጠናቀቅ አልተቻለም");
+      }
       return data;
     }
 
     async function loadListings() {
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/listings_public?select=*&order=created_at.desc`, {
-          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-        });
+        const headers = SUPABASE_ANON_KEY ? { "apikey": SUPABASE_ANON_KEY } : {};
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/listings_public?select=*&order=created_at.desc`, { headers });
         const rows = await res.json();
         listingsCache = Array.isArray(rows) ? rows : [];
         document.getElementById("statListings").textContent = String(listingsCache.length);
@@ -662,7 +645,7 @@
               <div class="muted">መጠን፡ ${Number(p.amount || 0).toLocaleString()} ETB | አይነት፡ ${esc(p.kind)} | ስልክ፡ ${esc(p.party_phone || "-")}</div>
             </div>
           `).join("")
-        : `<div class="muted">የገቢ ዝርዝር ለማየት የአድሚን ፓነልን በPIN ይክፈቱ።</div>`;
+        : `<div class="muted">የገቢ ዝርዝር ለማየት የአድሚን ፓነልን በPIN (1212) ይክፈቱ።</div>`;
     }
 
     function openUnlock(id, title) {
@@ -682,7 +665,7 @@
       });
     });
 
-    // Category chips (Market only)
+    // Category chips
     document.querySelectorAll("#marketChips .chip").forEach(ch => {
       ch.addEventListener("click", () => {
         document.querySelectorAll("#marketChips .chip").forEach(c => c.classList.remove("active"));
@@ -748,7 +731,7 @@
         e.target.reset();
         syncPayInfo("sellPayMethod", "sellPayInfo");
       } catch (err) {
-        setNotice("sellNotice", `ስህተት፡ ${err.message}`, true);
+        setNotice("sellNotice", err.message, true);
       }
     });
 
@@ -785,7 +768,7 @@
         e.target.reset();
         syncPayInfo("workerPayMethod", "workerPayInfo");
       } catch (err) {
-        setNotice("workerNotice", `ስህተት፡ ${err.message}`, true);
+        setNotice("workerNotice", err.message, true);
       }
     });
 
@@ -809,7 +792,7 @@
         });
         setNotice("unlockNotice", `የስልክ መክፈቻ ጥያቄ ተልኳል (${txRef})።`);
       } catch (err) {
-        setNotice("unlockNotice", `ስህተት፡ ${err.message}`, true);
+        setNotice("unlockNotice", err.message, true);
       }
     });
 
@@ -823,13 +806,30 @@
       });
     });
 
-    async function loadAdminData() {
+    function verifyLocalAdminPin() {
       const pin = document.getElementById("adminPin").value.trim();
+      if (pin !== LOCAL_ADMIN_PIN) {
+        adminUnlocked = false;
+        document.getElementById("adminWorkspace").style.display = "none";
+        setNotice("adminNotice", "የተሳሳተ PIN ነው (ትክክለኛው PIN: 1212)።", true);
+        return false;
+      }
+      adminUnlocked = true;
+      document.getElementById("adminWorkspace").style.display = "block";
+      return true;
+    }
+
+    async function loadAdminData() {
+      if (!verifyLocalAdminPin()) return;
       try {
-        const data = await callFn({ action: "admin_list_payments", admin_pin: pin, status: "all" });
+        const data = await callFn({
+          action: "admin_list_payments",
+          admin_pin: LOCAL_ADMIN_PIN,
+          status: "all"
+        });
         paymentsCache = Array.isArray(data.payments) ? data.payments : [];
         const pending = paymentsCache.filter(p => p.status === "pending");
-        setNotice("adminNotice", `ጠቅላላ፡ ${paymentsCache.length} | Pending፡ ${pending.length}`);
+        setNotice("adminNotice", `ተከፍቷል — ጠቅላላ፡ ${paymentsCache.length} | Pending፡ ${pending.length}`);
 
         document.getElementById("pendingList").innerHTML = pending.length
           ? pending.map(p => `
@@ -855,26 +855,27 @@
 
         renderIncome();
       } catch (err) {
-        setNotice("adminNotice", `ስህተት፡ ${err.message}`, true);
+        setNotice("adminNotice", err.message, true);
       }
     }
 
     async function decide(id, action) {
-      const pin = document.getElementById("adminPin").value.trim();
+      if (!verifyLocalAdminPin()) return;
       try {
-        await callFn({ action, admin_pin: pin, payment_id: id });
+        await callFn({ action, admin_pin: LOCAL_ADMIN_PIN, payment_id: id });
         await loadAdminData();
         await loadListings();
       } catch (err) {
-        setNotice("adminNotice", `ስህተት፡ ${err.message}`, true);
+        setNotice("adminNotice", err.message, true);
       }
     }
 
+    document.getElementById("adminUnlockBtn").addEventListener("click", loadAdminData);
     document.getElementById("adminLoadBtn").addEventListener("click", loadAdminData);
 
     document.getElementById("directPostForm").addEventListener("submit", async (e) => {
+      if (!verifyLocalAdminPin()) return;
       e.preventDefault();
-      const pin = document.getElementById("adminPin").value.trim();
       const kind = document.getElementById("dirKind").value;
       const isW = kind === "worker";
       const isE = kind === "employer";
@@ -903,20 +904,20 @@
           payload
         });
         if (res?.payment?.id) {
-          await callFn({ action: "admin_approve_payment", admin_pin: pin, payment_id: res.payment.id });
+          await callFn({ action: "admin_approve_payment", admin_pin: LOCAL_ADMIN_PIN, payment_id: res.payment.id });
         }
         setNotice("adminNotice", `በቀጥታ ታትሟል (${ref})።`);
         e.target.reset();
         await loadAdminData();
         await loadListings();
       } catch (err) {
-        setNotice("adminNotice", `ስህተት፡ ${err.message}`, true);
+        setNotice("adminNotice", err.message, true);
       }
     });
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (!paymentsCache.length) {
-        setNotice("globalNotice", "መጀመሪያ በአድሚን PIN ገብተህ የገቢ ዝርዝር አስጫን።", true);
+      if (!adminUnlocked || !paymentsCache.length) {
+        setNotice("globalNotice", "መጀመሪያ በአድሚን PIN (1212) ገብተህ የገቢ ዝርዝር አስጫን።", true);
         return;
       }
       const hdr = "tx_ref,method,kind,status,amount,phone,created_at";
