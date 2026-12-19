@@ -33,7 +33,7 @@
       --danger-bg: #ffebee;
       --danger-text: #c62828;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-      --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.12);
+      --shadow-hover: 0 10px 24px rgba(0, 0, 0, 0.14);
     }
 
     [data-theme="night"] {
@@ -62,16 +62,18 @@
       --danger-bg: rgba(211, 47, 47, 0.18);
       --danger-text: #ef5350;
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-      --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.45);
+      --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.48);
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); transition: background-color 0.25s ease, color 0.25s ease; min-height: 100vh; display: flex; flex-direction: column; line-height: 1.45; }
 
     header { background: var(--header-grad); color: #fff; padding: 10px 20px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(56, 189, 248, 0.22); box-shadow: 0 4px 16px rgba(2, 6, 23, 0.45); }
-    .header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .header-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .brand-left { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
     header h1 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: 0.3px; }
+    .admin-pill { font-size: 0.72rem; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; font-weight: 800; display: none; }
+    .admin-pill.active { display: inline-block; }
     .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .nav-pill-btn { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); padding: 7px 13px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
     .nav-pill-btn:hover { background: rgba(56, 189, 248, 0.16); border-color: var(--header-accent); color: #fff; }
@@ -80,13 +82,13 @@
 
     .hero-banner { background: var(--header-grad); color: #fff; padding: 28px 16px 34px; text-align: center; border-bottom: 1px solid rgba(56, 189, 248, 0.18); }
     .hero-banner h2 { margin: 0 0 14px; font-size: 1.35rem; font-weight: 700; }
-    .hero-search-box { max-width: 820px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 6px; display: flex; gap: 6px; box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35); }
+    .hero-search-box { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 6px; display: flex; gap: 6px; box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35); }
     .hero-search-box input { flex: 1; border: none; background: transparent; color: #1c2833; padding: 10px 14px; font-size: 0.98rem; outline: none; }
     .hero-search-box select { width: auto; max-width: 200px; border: none; border-left: 1px solid #e2e8f0; background: transparent; color: #334155; padding: 8px 10px; font-size: 0.9rem; font-weight: 600; outline: none; cursor: pointer; }
     .hero-search-btn { background: var(--header-bg); color: #fff; border: none; padding: 0 22px; border-radius: 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
     @media (max-width: 680px) { .hero-search-box { flex-direction: column; } .hero-search-box select { max-width: 100%; border-left: none; border-top: 1px solid #e2e8f0; } .hero-search-btn { padding: 10px; } }
 
-    .container { max-width: 1200px; width: 100%; margin: 0 auto; padding: 20px 16px 40px; flex: 1; }
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 20px 16px 40px; flex: 1; }
     .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; margin-bottom: 16px; }
     .cat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 10px; text-align: center; cursor: pointer; box-shadow: var(--shadow); transition: all 0.2s ease; }
     .cat-card:hover { transform: translateY(-2px); border-color: var(--primary); }
@@ -99,7 +101,7 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
-    .card h2 { margin: 0 0 14px; font-size: 1.15rem; font-weight: 800; }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 800; }
     .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
     .section-header h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
 
@@ -111,10 +113,12 @@
     .buyer-session-inputs input { width: auto; min-width: 160px; flex: 1 1 160px; padding: 8px 12px; }
     .buyer-session-status { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); border-radius: 8px; padding: 9px 12px; font-size: 0.85rem; font-weight: 600; margin-top: 10px; }
 
-    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 16px; }
-    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
-    .item-img-wrap { position: relative; width: 100%; height: 185px; background: var(--card-alt); overflow: hidden; }
+    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 16px; }
+    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .item-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+    .item-img-wrap { position: relative; width: 100%; height: 195px; background: var(--card-alt); overflow: hidden; }
     .listing-photo { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .photo-count-pill { position: absolute; bottom: 8px; right: 8px; background: rgba(11, 25, 44, 0.82); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
     .no-photo-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: var(--muted); }
     .img-badges { position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; flex-wrap: wrap; }
     .save-btn { position: absolute; top: 8px; right: 8px; background: rgba(11, 25, 44, 0.78); color: #fff; border: none; border-radius: 999px; width: 32px; height: 32px; cursor: pointer; font-size: 0.95rem; }
@@ -122,6 +126,7 @@
     .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 800; background: var(--primary); color: #fff; text-transform: uppercase; }
     .badge.urgent { background: #d32f2f; }
     .badge.worker-tag { background: var(--worker); }
+    .badge.admin-tag { background: var(--accent); }
 
     .item-body { padding: 12px 14px; display: flex; flex-direction: column; flex: 1; }
     .price-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
@@ -132,7 +137,7 @@
     .item-desc { margin: 0 0 10px; font-size: 0.85rem; color: var(--muted); }
     .phone-box { background: var(--card-alt); border: 1px dashed var(--border); border-radius: 6px; padding: 7px 10px; font-size: 0.78rem; color: var(--muted); margin-top: auto; }
     .phone-box.unlocked { background: var(--badge-bg); border: 1px solid var(--primary); color: var(--badge-text); font-weight: 700; }
-    .item-footer { padding: 0 14px 14px; }
+    .item-footer { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 6px; }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
@@ -142,18 +147,29 @@
     textarea { min-height: 76px; resize: vertical; }
 
     .photo-preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-    .photo-preview-grid img { width: 100%; height: 76px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+    .photo-preview-grid img, .lightbox-thumbs img { width: 100%; height: 76px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+    .lightbox-thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+    .lightbox-thumbs img { width: 72px; height: 56px; }
 
-    button.action-btn, a.call-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 6px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    button.action-btn, a.call-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; background: var(--primary); color: #fff; border: none; padding: 9px 13px; border-radius: 6px; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
     button.action-btn.full { width: 100%; }
     button.secondary { background: #64748b; }
     button.accent { background: var(--accent); }
     button.info, a.call-btn { background: var(--buyer); }
+    button.danger { background: #dc2626; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-box { background: var(--card-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; color: var(--primary); }
+    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .log-item { font-size: 0.84rem; padding: 7px 10px; border-radius: 6px; background: var(--card-alt); border: 1px solid var(--border); margin-bottom: 6px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; max-width: 560px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
-    #imageLightbox img { max-width: 92vw; max-height: 82vh; border-radius: 8px; }
+    .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; max-width: 580px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .lightbox-card { background: var(--card); padding: 14px; border-radius: 12px; max-width: 92vw; max-height: 90vh; text-align: center; }
+    #imageLightbox img.main-img { max-width: 86vw; max-height: 70vh; border-radius: 8px; object-fit: contain; }
     .muted { color: var(--muted); font-size: 0.86rem; }
     .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .hidden-field { display: none; }
@@ -165,10 +181,12 @@
     <div class="header-inner">
       <div class="brand-left" onclick="handleBrandTap()">
         <h1 id="brandTitle">ደላላው</h1>
+        <span id="adminBadge" class="admin-pill">ADMIN</span>
       </div>
       <div class="top-actions">
         <button type="button" class="nav-pill-btn active" data-page="buyer" onclick="switchPage('buyer')">🛒 ገበያ</button>
         <button type="button" class="nav-pill-btn" data-page="worker" onclick="switchPage('worker')">👷 ሰራተኛ/አሰሪ</button>
+        <button type="button" class="nav-pill-btn hidden-field" id="adminNavBtn" data-page="admin" onclick="switchPage('admin')">🛡️ አድሚን</button>
         <button type="button" class="sell-cta-btn" data-page="seller" onclick="switchPage('seller')">+ ሽጥ (Chapa)</button>
         <button type="button" class="nav-pill-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
         <button type="button" class="nav-pill-btn" id="langToggleBtn" onclick="toggleLanguage()">EN</button>
@@ -313,6 +331,104 @@
     </div>
   </section>
 
+  <section id="page-admin" class="page">
+    <div class="container">
+      <div class="card">
+        <div class="section-header">
+          <h3>🛡️ አድሚን ዳሽቦርድ — ሙሉ ቁጥጥር</h3>
+          <div class="actions" style="margin:0;">
+            <button type="button" class="action-btn secondary" onclick="exportBackupJson()">⬇️ Backup JSON</button>
+            <button type="button" class="action-btn info" onclick="document.getElementById('importJsonInput').click()">⬆️ Import JSON</button>
+            <input id="importJsonInput" type="file" accept="application/json" style="display:none;" onchange="importBackupJson(event)" />
+            <button type="button" class="action-btn danger" onclick="logoutAdmin()">ውጣ (Logout)</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="adminStatsGrid"></div>
+
+        <div class="admin-tabs">
+          <button type="button" class="nav-pill-btn active" data-atab="posts" onclick="switchAdminTab('posts')">📋 ማስታወቂያዎች</button>
+          <button type="button" class="nav-pill-btn" data-atab="publish" onclick="switchAdminTab('publish')">➕ ቀጥታ ፖስት አድርግ</button>
+          <button type="button" class="nav-pill-btn" data-atab="activity" onclick="switchAdminTab('activity')">🕒 እንቅስቃሴ (Activity)</button>
+          <button type="button" class="nav-pill-btn" data-atab="security" onclick="switchAdminTab('security')">🔑 PIN ቀይር</button>
+        </div>
+
+        <div id="adminTab-posts">
+          <div id="adminListingsTable"></div>
+        </div>
+
+        <div id="adminTab-publish" class="hidden-field">
+          <form id="adminPostForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>ዓይነት</label>
+                <select id="admKind" onchange="syncAdminFormByKind()">
+                  <option value="seller">ንብረት ማስሸጥ</option>
+                  <option value="worker">ሰራተኛ ምዝገባ</option>
+                  <option value="employer">አሰሪ ምዝገባ</option>
+                </select>
+              </div>
+              <div class="form-group" id="admPropCatGroup">
+                <label>ምድብ</label>
+                <select id="admCategory">
+                  <option value="ባጃጅ">ባጃጅ</option>
+                  <option value="የሚሸጥ ቤት">የሚሸጥ ቤት</option>
+                  <option value="መኪና">መኪና</option>
+                  <option value="ሳይክል">ሳይክል</option>
+                  <option value="ፍሪጅና የቤት ዕቃ">ፍሪጅና የቤት ዕቃ</option>
+                </select>
+              </div>
+              <div class="form-group hidden-field" id="admRoleGroup">
+                <label>የሥራ ዘርፍ</label>
+                <select id="admRole">
+                  <option value="ወጥ ቤት">ወጥ ቤት</option>
+                  <option value="አስተናጋጅ">አስተናጋጅ</option>
+                  <option value="አስተናጋጇ">አስተናጋጇ</option>
+                  <option value="ባሪስታ">ባሪስታ</option>
+                  <option value="ሹፌር">ሹፌር</option>
+                  <option value="ጠባቂ">ጠባቂ</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label>ርዕስ</label><input id="admTitle" required /></div>
+              <div class="form-group"><label>ቦታ</label><input id="admLocation" required /></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label>ዋጋ / ደመወዝ (ብር)</label><input id="admPrice" type="number" min="0" required /></div>
+              <div class="form-group"><label>ስልክ (በአድሚን ቀጥታ ፖስት)</label><input id="admPhone" type="tel" required /></div>
+            </div>
+            <div class="form-group" id="admPhotoGroup">
+              <label>ፎቶዎች (3–4 ለንብረት)</label>
+              <input id="admPhotoFiles" type="file" accept="image/*" multiple onchange="handleAdminPhotoSelection()" />
+              <div class="photo-preview-grid" id="admPhotoPreview"></div>
+            </div>
+            <div class="form-group"><label><input id="admUrgent" type="checkbox" style="width:auto;" /> አርጀንት</label></div>
+            <div class="form-group"><label>ዝርዝር</label><textarea id="admDetails"></textarea></div>
+            <button type="submit" class="action-btn full">ቀጥታ አትም (Admin Publish)</button>
+          </form>
+        </div>
+
+        <div id="adminTab-activity" class="hidden-field">
+          <div id="adminActivityLog"></div>
+        </div>
+
+        <div id="adminTab-security" class="hidden-field">
+          <form id="changeAdminPinForm">
+            <div class="form-grid">
+              <div class="form-group"><label>አሁን ያለው PIN</label><input id="curAdminPin" type="password" required /></div>
+              <div class="form-group"><label>አዲስ PIN (4+)</label><input id="newAdminPin" type="password" minlength="4" required /></div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="action-btn accent">PIN ቀይር</button>
+              <button type="button" class="action-btn secondary" onclick="resetAdminPinOverride()">ወደ config.js (1212) መልስ</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div id="unlockModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="margin-top:0;">ስልክ ለመክፈት በChapa ይክፈሉ</h3>
@@ -343,19 +459,34 @@
     </div>
   </div>
 
-  <div id="adminPanelModal" class="modal-backdrop">
+  <div id="editListingModal" class="modal-backdrop">
     <div class="modal-box">
-      <h3 style="margin-top:0;">አድሚን ፓነል — ደላላው</h3>
-      <p class="muted" id="adminStats"></p>
-      <div id="adminListingsList"></div>
-      <div class="actions">
-        <button type="button" class="action-btn secondary" onclick="closeAdminPanel()">ዝጋ</button>
-      </div>
+      <h3 style="margin-top:0;">ማስታወቂያ አርትዕ</h3>
+      <form id="editListingForm">
+        <input type="hidden" id="editId" />
+        <div class="form-group"><label>ርዕስ</label><input id="editTitle" required /></div>
+        <div class="form-grid">
+          <div class="form-group"><label>ዋጋ / ደመወዝ</label><input id="editPrice" type="number" min="0" required /></div>
+          <div class="form-group"><label>ቦታ</label><input id="editLocation" required /></div>
+        </div>
+        <div class="form-group"><label><input id="editUrgent" type="checkbox" style="width:auto;" /> አርጀንት</label></div>
+        <div class="form-group"><label>ዝርዝር</label><textarea id="editDetails"></textarea></div>
+        <div class="actions">
+          <button type="submit" class="action-btn">አስቀምጥ</button>
+          <button type="button" class="action-btn secondary" onclick="closeEditModal()">ዝጋ</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <div id="imageLightbox" class="modal-backdrop" onclick="closeLightbox()">
-    <img id="lightboxImg" src="" alt="Preview" onclick="event.stopPropagation()" />
+    <div class="lightbox-card" onclick="event.stopPropagation()">
+      <img id="lightboxImg" class="main-img" src="" alt="Preview" />
+      <div class="lightbox-thumbs" id="lightboxThumbs"></div>
+      <div class="actions" style="justify-content:center;">
+        <button type="button" class="action-btn secondary" onclick="closeLightbox()">ዝጋ</button>
+      </div>
+    </div>
   </div>
 
   <footer class="app-footer">© 2026 <strong>ደላላው</strong> — ገበያ</footer>
@@ -364,10 +495,16 @@
     const CFG = window.DELALAW_CONFIG || {};
     const SAVED_KEY = "delalaw_saved_ids";
     const CACHE_KEY = "delalaw_cached_listings";
+    const ACTIVITY_KEY = "delalaw_activity_log";
+    const ADMIN_PIN_OVERRIDE_KEY = "delalaw_admin_pin_hash_override";
+
     let listings = [];
     let unlockedPhones = {};
     let selectedPhotos = [];
+    let adminSelectedPhotos = [];
     let savedIds = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+    let activityLog = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || "[]");
+    let isAdminLoggedIn = false;
     let savedOnlyMode = false;
     let currentLang = localStorage.getItem("delalaw_lang") || "am";
     let currentTheme = localStorage.getItem("delalaw_theme") || "day";
@@ -381,6 +518,13 @@
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
     }
 
+    function logActivity(msg) {
+      activityLog.unshift({ time: new Date().toLocaleString(), msg });
+      activityLog = activityLog.slice(0, 80);
+      localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityLog));
+      if (isAdminLoggedIn) renderAdminActivity();
+    }
+
     function getFunctionHeaders() {
       const headers = { "Content-Type": "application/json" };
       if (CFG.SUPABASE_ANON_KEY) {
@@ -391,19 +535,21 @@
     }
 
     async function callChapaHandler(bodyObj) {
-      if (!CFG.CHAPA_HANDLER_URL) {
-        throw new Error("config.js ውስጥ CHAPA_HANDLER_URL አልተቀመጠም");
-      }
+      if (!CFG.CHAPA_HANDLER_URL) throw new Error("config.js ውስጥ CHAPA_HANDLER_URL አልተቀመጠም");
       const res = await fetch(CFG.CHAPA_HANDLER_URL, {
         method: "POST",
         headers: getFunctionHeaders(),
         body: JSON.stringify(bodyObj)
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || data.message || `Chapa ማስጀመር አልተቻለም (${res.status})`);
-      }
+      if (!res.ok) throw new Error(data.error || data.message || `Chapa ማስጀመር አልተቻለም (${res.status})`);
       return data;
+    }
+
+    async function getExpectedAdminPinHash() {
+      const overrideHash = localStorage.getItem(ADMIN_PIN_OVERRIDE_KEY);
+      if (overrideHash) return overrideHash;
+      return CFG.ADMIN_PIN_HASH || await sha256("1212");
     }
 
     function handleBrandTap() {
@@ -413,6 +559,10 @@
       if (adminTapCount >= 5) {
         adminTapCount = 0;
         clearTimeout(adminTapTimer);
+        if (isAdminLoggedIn) {
+          switchPage("admin");
+          return;
+        }
         document.getElementById("adminPinInput").value = "";
         document.getElementById("adminPinModal").classList.add("open");
       } else {
@@ -421,39 +571,235 @@
     }
 
     function closeAdminPin() { document.getElementById("adminPinModal").classList.remove("open"); }
-    function closeAdminPanel() { document.getElementById("adminPanelModal").classList.remove("open"); }
 
     document.getElementById("adminPinForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const pin = document.getElementById("adminPinInput").value.trim();
       const hash = await sha256(pin);
-      const expectedHash = CFG.ADMIN_PIN_HASH || await sha256("1234");
-      if (hash !== expectedHash) {
+      const expected = await getExpectedAdminPinHash();
+      if (hash !== expected) {
+        logActivity("የተሳሳተ የአድሚን PIN ሙከራ");
         alert("የተሳሳተ የአድሚን PIN");
         return;
       }
+      isAdminLoggedIn = true;
       closeAdminPin();
-      openAdminPanel();
+      document.getElementById("adminBadge").classList.add("active");
+      document.getElementById("adminNavBtn").classList.remove("hidden-field");
+      logActivity("አድሚን በተሳካ ሁኔታ ገባ");
+      switchPage("admin");
     });
 
-    function openAdminPanel() {
-      const workersCount = listings.filter((i) => i.is_worker_listing || i.is_employer_job || i.category === "ሰራተኛና አሰሪ").length;
-      document.getElementById("adminStats").textContent = `ጠቅላላ ማስታወቂያዎች፡ ${listings.length} | ሰራተኛ/አሰሪ፡ ${workersCount}`;
-      document.getElementById("adminListingsList").innerHTML = listings.length
-        ? listings.map((i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;">
-            <div><strong>${esc(i.title)}</strong><div class="muted">${esc(i.category)} • ${esc(i.location)}</div></div>
-            <button type="button" class="action-btn secondary" onclick="removeCachedListing('${esc(i.id)}')">አስወግድ</button>
-          </div>`).join("")
-        : `<p class="muted">ምንም ፖስት የለም።</p>`;
-      document.getElementById("adminPanelModal").classList.add("open");
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById("adminBadge").classList.remove("active");
+      document.getElementById("adminNavBtn").classList.add("hidden-field");
+      logActivity("አድሚን ወጣ");
+      switchPage("buyer");
     }
 
-    function removeCachedListing(id) {
-      listings = listings.filter((x) => String(x.id) !== String(id));
+    function switchAdminTab(tab) {
+      ["posts", "publish", "activity", "security"].forEach((t) => {
+        document.getElementById("adminTab-" + t).classList.toggle("hidden-field", t !== tab);
+      });
+      document.querySelectorAll("[data-atab]").forEach((b) => b.classList.toggle("active", b.dataset.atab === tab));
+      if (tab === "activity") renderAdminActivity();
+      if (tab === "posts") renderAdminDashboard();
+    }
+
+    function syncAdminFormByKind() {
+      const kind = document.getElementById("admKind").value;
+      const isJob = kind === "worker" || kind === "employer";
+      document.getElementById("admPropCatGroup").classList.toggle("hidden-field", isJob);
+      document.getElementById("admRoleGroup").classList.toggle("hidden-field", !isJob);
+      document.getElementById("admPhotoGroup").classList.toggle("hidden-field", isJob);
+    }
+
+    async function readFilesAsDataUrls(files) {
+      return Promise.all(files.map((file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      })));
+    }
+
+    async function handleAdminPhotoSelection() {
+      const files = Array.from(document.getElementById("admPhotoFiles").files || []);
+      if (files.length && (files.length < 3 || files.length > 4)) {
+        adminSelectedPhotos = [];
+        document.getElementById("admPhotoPreview").innerHTML = "";
+        return alert("ለንብረት 3 ወይም 4 ፎቶዎች ይምረጡ።");
+      }
+      adminSelectedPhotos = files.length ? await readFilesAsDataUrls(files) : [];
+      document.getElementById("admPhotoPreview").innerHTML = adminSelectedPhotos.map((s) => `<img src="${s}" />`).join("");
+    }
+
+    document.getElementById("adminPostForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const kind = document.getElementById("admKind").value;
+      const isJob = kind === "worker" || kind === "employer";
+      if (!isJob && (adminSelectedPhotos.length < 3 || adminSelectedPhotos.length > 4)) {
+        return alert("ለንብረት 3–4 ፎቶዎች ያስፈልጋሉ።");
+      }
+      const id = "adm_" + Date.now();
+      const phone = document.getElementById("admPhone").value.trim();
+      const item = {
+        id,
+        category: isJob ? "ሰራተኛና አሰሪ" : document.getElementById("admCategory").value,
+        role: isJob ? document.getElementById("admRole").value : "",
+        is_worker_listing: kind === "worker",
+        is_employer_job: kind === "employer",
+        title: document.getElementById("admTitle").value.trim(),
+        location: document.getElementById("admLocation").value.trim(),
+        price: Number(document.getElementById("admPrice").value || 0),
+        urgent: document.getElementById("admUrgent").checked,
+        details: document.getElementById("admDetails").value.trim(),
+        photos: isJob ? [] : adminSelectedPhotos,
+        created_at: new Date().toISOString()
+      };
+      listings.unshift(item);
+      unlockedPhones[id] = phone;
       localStorage.setItem(CACHE_KEY, JSON.stringify(listings));
+      logActivity(`አድሚን ቀጥታ ፖስት አደረገ: ${item.title}`);
+      e.target.reset();
+      adminSelectedPhotos = [];
+      document.getElementById("admPhotoPreview").innerHTML = "";
       renderBuyerPage();
       renderWorkerPage();
-      openAdminPanel();
+      switchAdminTab("posts");
+      alert("ፖስቱ በቀጥታ ታትሟል።");
+    });
+
+    function openEditModal(id) {
+      const item = listings.find((x) => String(x.id) === String(id));
+      if (!item) return;
+      document.getElementById("editId").value = item.id;
+      document.getElementById("editTitle").value = item.title || "";
+      document.getElementById("editPrice").value = item.price || 0;
+      document.getElementById("editLocation").value = item.location || "";
+      document.getElementById("editUrgent").checked = Boolean(item.urgent);
+      document.getElementById("editDetails").value = item.details || "";
+      document.getElementById("editListingModal").classList.add("open");
+    }
+    function closeEditModal() { document.getElementById("editListingModal").classList.remove("open"); }
+
+    document.getElementById("editListingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editId").value;
+      const idx = listings.findIndex((x) => String(x.id) === String(id));
+      if (idx === -1) return;
+      listings[idx] = {
+        ...listings[idx],
+        title: document.getElementById("editTitle").value.trim(),
+        price: Number(document.getElementById("editPrice").value || 0),
+        location: document.getElementById("editLocation").value.trim(),
+        urgent: document.getElementById("editUrgent").checked,
+        details: document.getElementById("editDetails").value.trim()
+      };
+      localStorage.setItem(CACHE_KEY, JSON.stringify(listings));
+      logActivity(`አድሚን ፖስት አረተዐ: ${listings[idx].title}`);
+      closeEditModal();
+      renderBuyerPage();
+      renderWorkerPage();
+      renderAdminDashboard();
+    });
+
+    async function deleteListingAdmin(id) {
+      if (!confirm("ይህን ማስታወቂያ ማጥፋት እርግጥ ነዎት?")) return;
+      const target = listings.find((x) => String(x.id) === String(id));
+      listings = listings.filter((x) => String(x.id) !== String(id));
+      localStorage.setItem(CACHE_KEY, JSON.stringify(listings));
+      logActivity(`አድሚን ፖስት አጠፋ: ${target ? target.title : id}`);
+      renderBuyerPage();
+      renderWorkerPage();
+      renderAdminDashboard();
+    }
+
+    document.getElementById("changeAdminPinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const curHash = await sha256(document.getElementById("curAdminPin").value.trim());
+      const expected = await getExpectedAdminPinHash();
+      if (curHash !== expected) return alert("አሁን ያለው PIN የተሳሳተ ነው።");
+      const newPin = document.getElementById("newAdminPin").value.trim();
+      const newHash = await sha256(newPin);
+      localStorage.setItem(ADMIN_PIN_OVERRIDE_KEY, newHash);
+      logActivity("የአድሚን PIN ተቀይሯል");
+      e.target.reset();
+      alert("የአድሚን PIN በተሳካ ሁኔታ ተቀይሯል።");
+    });
+
+    function resetAdminPinOverride() {
+      localStorage.removeItem(ADMIN_PIN_OVERRIDE_KEY);
+      logActivity("የአድሚን PIN ወደ config.js (1212) ተመልሷል");
+      alert("ወደ config.js (1212) ተመልሷል።");
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({ listings, activityLog, savedIds }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `delalaw-backup-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      logActivity("Backup JSON ተወርዷል");
+    }
+
+    async function importBackupJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (Array.isArray(parsed.listings)) {
+          listings = parsed.listings;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(listings));
+        }
+        if (Array.isArray(parsed.activityLog)) {
+          activityLog = parsed.activityLog;
+          localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityLog));
+        }
+        logActivity("Backup JSON ገብቷል");
+        renderBuyerPage();
+        renderWorkerPage();
+        renderAdminDashboard();
+        alert("Backup በተሳካ ሁኔታ ተጭኗል።");
+      } catch {
+        alert("የJSON ፋይል ትክክል አይደለም።");
+      }
+    }
+
+    function renderAdminDashboard() {
+      if (!isAdminLoggedIn) return;
+      const workersCount = listings.filter((i) => i.is_worker_listing || i.is_employer_job || i.category === "ሰራተኛና አሰሪ").length;
+      const urgentCount = listings.filter((i) => Boolean(i.urgent)).length;
+      document.getElementById("adminStatsGrid").innerHTML = `
+        <div class="stat-box"><div class="muted">ጠቅላላ ፖስቶች</div><div class="stat-val">${listings.length}</div></div>
+        <div class="stat-box"><div class="muted">ሰራተኛ / አሰሪ</div><div class="stat-val">${workersCount}</div></div>
+        <div class="stat-box"><div class="muted">አርጀንት</div><div class="stat-val">${urgentCount}</div></div>
+        <div class="stat-box"><div class="muted">ተወዳጆች</div><div class="stat-val">${savedIds.length}</div></div>
+      `;
+      document.getElementById("adminListingsTable").innerHTML = listings.length
+        ? listings.map((i) => `<div class="admin-row">
+            <div>
+              <strong>${esc(i.title)}</strong> <span class="badge admin-tag">${esc(i.role || i.category)}</span>
+              <div class="muted">📍 ${esc(i.location)} • ${Number(i.price || 0).toLocaleString()} ብር</div>
+            </div>
+            <div class="actions" style="margin:0;">
+              <button type="button" class="action-btn info" onclick="openEditModal('${esc(i.id)}')">አርትዕ</button>
+              <button type="button" class="action-btn danger" onclick="deleteListingAdmin('${esc(i.id)}')">አጥፋ</button>
+            </div>
+          </div>`).join("")
+        : `<p class="muted">ምንም ፖስት የለም።</p>`;
+      renderAdminActivity();
+    }
+
+    function renderAdminActivity() {
+      const el = document.getElementById("adminActivityLog");
+      if (!el) return;
+      el.innerHTML = activityLog.length
+        ? activityLog.map((x) => `<div class="log-item"><strong>${esc(x.time)}</strong> — ${esc(x.msg)}</div>`).join("")
+        : `<p class="muted">ምንም እንቅስቃሴ አልተመዘገበም።</p>`;
     }
 
     function syncFormByKind() {
@@ -472,15 +818,9 @@
       if (files.length < 3 || files.length > 4) {
         selectedPhotos = [];
         document.getElementById("photoPreviewGrid").innerHTML = "";
-        alert("እባክዎ 3 ወይም 4 ፎቶዎችን ብቻ ይምረጡ።");
-        return;
+        return alert("እባክዎ 3 ወይም 4 ፎቶዎችን ብቻ ይምረጡ።");
       }
-      selectedPhotos = await Promise.all(files.map((file) => new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      })));
+      selectedPhotos = await readFilesAsDataUrls(files);
       document.getElementById("photoPreviewGrid").innerHTML = selectedPhotos.map((src) => `<img src="${src}" alt="Photo" />`).join("");
     }
 
@@ -500,10 +840,12 @@
     }
 
     function switchPage(name) {
+      if (name === "admin" && !isAdminLoggedIn) return;
       document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
       document.querySelectorAll("[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
       if (name === "worker") renderWorkerPage();
       if (name === "seller") syncFormByKind();
+      if (name === "admin") { syncAdminFormByKind(); renderAdminDashboard(); }
     }
 
     function selectCategoryCard(cat) {
@@ -519,10 +861,16 @@
     }
     function toggleSavedOnly() { savedOnlyMode = !savedOnlyMode; renderBuyerPage(); }
 
-    function openLightbox(src) {
-      if (!src) return;
-      document.getElementById("lightboxImg").src = src;
+    function openLightboxById(id) {
+      const item = listings.find((x) => String(x.id) === String(id));
+      const photos = Array.isArray(item?.photos) ? item.photos.filter(Boolean) : [];
+      if (!photos.length) return;
+      setLightboxPhoto(photos[0], photos);
       document.getElementById("imageLightbox").classList.add("open");
+    }
+    function setLightboxPhoto(src, photos) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightboxThumbs").innerHTML = photos.map((p) => `<img src="${esc(p)}" onclick="setLightboxPhoto('${esc(p)}', ${JSON.stringify(photos).replaceAll('"','&quot;')})" />`).join("");
     }
     function closeLightbox() { document.getElementById("imageLightbox").classList.remove("open"); }
 
@@ -548,13 +896,15 @@
     }
 
     function cardHtml(i) {
-      const photo = Array.isArray(i.photos) && i.photos[0] ? i.photos[0] : "";
+      const photos = Array.isArray(i.photos) ? i.photos.filter(Boolean) : [];
+      const photo = photos[0] || "";
       const phone = unlockedPhones[i.id];
       const isSaved = savedIds.includes(i.id);
       const isJob = i.is_worker_listing || i.is_employer_job || i.category === "ሰራተኛና አሰሪ";
       return `<div class="item-card">
         <div class="item-img-wrap">
-          ${photo ? `<img src="${esc(photo)}" class="listing-photo" onclick="openLightbox('${esc(photo)}')" />` : `<div class="no-photo-placeholder">${isJob ? "👷" : "📷"}</div>`}
+          ${photo ? `<img src="${esc(photo)}" class="listing-photo" onclick="openLightboxById('${esc(i.id)}')" />` : `<div class="no-photo-placeholder">${isJob ? "👷" : "📷"}</div>`}
+          ${photos.length > 1 ? `<span class="photo-count-pill">📷 ${photos.length}</span>` : ""}
           <div class="img-badges">
             <span class="badge ${isJob ? "worker-tag" : ""}">${esc(i.role || i.category)}</span>
             ${i.urgent ? `<span class="badge urgent">አርጀንት</span>` : ""}
@@ -617,6 +967,7 @@
         const data = await callChapaHandler({ action: "get_unlocked_phones", buyer_phone: phone, pin_hash: pinHash });
         unlockedPhones = data.phones || {};
         document.getElementById("buyerSessionStatus").textContent = `ገብተዋል (${esc(phone)}) — የተከፈቱ ስልኮች፡ ${Object.keys(unlockedPhones).length}`;
+        logActivity(`ገዢ ገባ: ${phone}`);
         renderBuyerPage();
       } catch (err) {
         alert(err.message || "መግቢያ አልተሳካም");
@@ -627,11 +978,9 @@
       e.preventDefault();
       const kind = document.getElementById("kind").value;
       const isJob = kind === "worker" || kind === "employer";
-
       if (!isJob && (selectedPhotos.length < 3 || selectedPhotos.length > 4)) {
         return alert("ለንብረት ማስታወቂያ 3 እስከ 4 ፎቶዎችን መምረጥ ግዴታ ነው።");
       }
-
       const payload = {
         category: isJob ? "ሰራተኛና አሰሪ" : document.getElementById("category").value,
         role: isJob ? document.getElementById("jobRole").value : "",
@@ -651,6 +1000,7 @@
           payload,
           return_url: location.href
         });
+        logActivity(`Chapa ፖስት ክፍያ ተጀመረ: ${payload.title}`);
         if (data.checkout_url) location.href = data.checkout_url;
         else alert(data.error || "Chapa ማስጀመር አልተቻለም");
       } catch (err) {
@@ -671,6 +1021,7 @@
           buyer_pin_hash: pinHash,
           return_url: location.href
         });
+        logActivity(`Chapa ስልክ መክፈቻ ተጀመረ`);
         if (data.checkout_url) location.href = data.checkout_url;
         else alert(data.error || "Chapa ማስጀመር አልተቻለም");
       } catch (err) {
