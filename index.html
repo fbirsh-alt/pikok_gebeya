@@ -429,9 +429,8 @@
         <button class="btn" onclick="closeModal('adminModal')">ዝጋ</button>
       </div>
       <div class="row" style="margin-top:10px;">
-        <input id="adminPin" type="password" placeholder="PIN (1212)" style="max-width:180px;margin-top:0;" />
+        <input id="adminPin" type="password" placeholder="PIN (1212)" style="max-width:220px;margin-top:0;" />
         <button id="adminUnlockBtn" class="btn primary">ክፈት</button>
-        <button id="adminLoadBtn" class="btn info">አድስ</button>
       </div>
       <div id="adminNotice" class="notice" style="display:none;margin-top:10px;"></div>
 
@@ -563,7 +562,9 @@
 
     async function loadListings() {
       try {
-        const headers = SUPABASE_ANON_KEY ? { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } : {};
+        const headers = SUPABASE_ANON_KEY
+          ? { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+          : {};
         const res = await fetch(`${SUPABASE_URL}/rest/v1/listings_public?select=*&order=created_at.desc`, { headers });
         const rows = await res.json();
         listingsCache = Array.isArray(rows) ? rows : [];
@@ -654,7 +655,6 @@
       openModal("unlockModal");
     }
 
-    // Navigation
     document.querySelectorAll(".nav-btn[data-section]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-btn[data-section]").forEach(b => b.classList.remove("active"));
@@ -664,7 +664,6 @@
       });
     });
 
-    // Category chips
     document.querySelectorAll("#marketChips .chip").forEach(ch => {
       ch.addEventListener("click", () => {
         document.querySelectorAll("#marketChips .chip").forEach(c => c.classList.remove("active"));
@@ -698,7 +697,6 @@
       if (tapHistory.length >= 5) { tapHistory = []; openModal("adminModal"); }
     });
 
-    // Submit Goods Listing
     document.getElementById("sellForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const pay = getPayMethod("sellPayMethod");
@@ -734,7 +732,6 @@
       }
     });
 
-    // Submit Worker / Employer
     document.getElementById("workerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const kind = document.getElementById("workerKind").value;
@@ -771,7 +768,6 @@
       }
     });
 
-    // Phone unlock
     document.getElementById("submitUnlockBtn").addEventListener("click", async () => {
       if (!unlockTarget) return;
       const pay = getPayMethod("unlockPayMethod");
@@ -795,7 +791,6 @@
       }
     });
 
-    // Admin tabs
     document.querySelectorAll(".admin-tabs [data-pane]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".admin-tabs [data-pane]").forEach(b => b.classList.remove("active"));
@@ -870,7 +865,6 @@
     }
 
     document.getElementById("adminUnlockBtn").addEventListener("click", loadAdminData);
-    document.getElementById("adminLoadBtn").addEventListener("click", loadAdminData);
 
     document.getElementById("directPostForm").addEventListener("submit", async (e) => {
       if (!verifyLocalAdminPin()) return;
