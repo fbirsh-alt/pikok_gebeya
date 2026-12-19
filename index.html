@@ -321,7 +321,7 @@
       </div>
       <div class="row" style="margin-bottom:10px;">
         <button id="exportCsvBtn" class="btn info">CSV አውርድ</button>
-        <span class="muted">የገቢ ዝርዝር በአድሚን PIN (1212) ከተከፈተ በኋላ ይዘምናል።</span>
+        <span class="muted">የገቢ ዝርዝር በብራውዘር አድሚን PIN (1212) ከተከፈተ በኋላ ይታያል።</span>
       </div>
       <div id="incomeList"></div>
     </section>
@@ -421,16 +421,17 @@
     </div>
   </div>
 
-  <!-- Admin Panel Modal -->
+  <!-- Admin Panel Modal (Local Browser Only) -->
   <div id="adminModal" class="modal-bg">
     <div class="modal">
       <div class="row" style="justify-content:space-between;">
-        <h3 style="margin:0;">የአድሚን ፓነል</h3>
+        <h3 style="margin:0;">የአድሚን ፓነል (Local)</h3>
         <button class="btn" onclick="closeModal('adminModal')">ዝጋ</button>
       </div>
       <div class="row" style="margin-top:10px;">
         <input id="adminPin" type="password" placeholder="PIN (1212)" style="max-width:220px;margin-top:0;" />
         <button id="adminUnlockBtn" class="btn primary">ክፈት</button>
+        <button id="adminLogoutBtn" class="btn" style="display:none;">ውጣ</button>
       </div>
       <div id="adminNotice" class="notice" style="display:none;margin-top:10px;"></div>
 
@@ -485,8 +486,10 @@
     const CFG = window.DELALAW_CONFIG || {};
     const SUPABASE_URL = CFG.SUPABASE_URL || "";
     const SUPABASE_ANON_KEY = CFG.SUPABASE_ANON_KEY || "";
-    const FN_NAME = CFG.EDGE_FUNCTION_NAME || "clever-service";
     const LOCAL_ADMIN_PIN = "1212";
+    const STORAGE_PAYMENTS_KEY = "delalaw_local_payments_v1";
+    const STORAGE_LISTINGS_KEY = "delalaw_local_listings_v1";
+
     const METHODS = Array.isArray(CFG.PAYMENT_METHODS) && CFG.PAYMENT_METHODS.length
       ? CFG.PAYMENT_METHODS
       : [
@@ -496,14 +499,32 @@
         ];
 
     const GOODS_CATEGORIES = new Set(["ባጃጅ", "ቤት", "መኪና", "ኤሌክትሮኒክስ", "መሬት", "ሌላ እቃ"]);
-    let listingsCache = [];
-    let paymentsCache = [];
+    let remoteListings = [];
+    let localListings = loadJson(STORAGE_LISTINGS_KEY, []);
+    let paymentsCache = loadJson(STORAGE_PAYMENTS_KEY, []);
     let selectedMarketCat = "all";
     let unlockTarget = null;
     let tapHistory = [];
-    let adminUnlocked = false;
+    let adminUnlocked = sessionStorage.getItem("delalaw_admin_ok") === "1";
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : fallback;
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_PAYMENTS_KEY, JSON.stringify(paymentsCache));
+      localStorage.setItem(STORAGE_LISTINGS_KEY, JSON.stringify(localListings));
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+      if (id === "adminModal" && adminUnlocked) renderAdminWorkspace();
+    }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -513,10 +534,6 @@
       el.style.display = "block";
       el.className = isErr ? "notice err" : "notice";
       el.textContent = msg;
-    }
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
     function initPaySelects() {
@@ -538,48 +555,42 @@
     }
     async function copyPay(selectId, noticeId) {
       const m = getPayMethod(selectId);
-      await navigator.clipboard.writeText(m.account);
+      try { await navigator.clipboard.writeText(m.account); } catch {}
       setNotice(noticeId, `ተቀድቷል፡ ${m.label} (${m.account})`);
     }
 
-    async function callFn(payload) {
-      const headers = { "Content-Type": "application/json" };
-      if (SUPABASE_ANON_KEY) {
-        headers["apikey"] = SUPABASE_ANON_KEY;
-        headers["Authorization"] = `Bearer ${SUPABASE_ANON_KEY}`;
-      }
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/${FN_NAME}`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data?.error) {
-        throw new Error(data?.error || `የአገልጋይ ችግር (${res.status})`);
-      }
-      return data;
-    }
-
     async function loadListings() {
-      try {
-        const headers = SUPABASE_ANON_KEY
-          ? { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-          : {};
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/listings_public?select=*&order=created_at.desc`, { headers });
-        const rows = await res.json();
-        listingsCache = Array.isArray(rows) ? rows : [];
-        document.getElementById("statListings").textContent = String(listingsCache.length);
-        renderMarket();
-        renderWorkers();
-      } catch (e) {
-        setNotice("globalNotice", `ፖስቶችን መጫን አልተቻለም፡ ${e.message}`, true);
+      remoteListings = [];
+      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/listings_public?select=*&order=created_at.desc`, {
+            headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+          });
+          if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows)) remoteListings = rows;
+          }
+        } catch {}
       }
+      renderAllViews();
     }
 
-    function renderMarket() {
+    function getCombinedListings() {
+      return [...localListings, ...remoteListings];
+    }
+
+    function renderAllViews() {
+      const combined = getCombinedListings();
+      document.getElementById("statListings").textContent = String(combined.length);
+      renderMarket(combined);
+      renderWorkers(combined);
+      renderIncome();
+    }
+
+    function renderMarket(combined = getCombinedListings()) {
       const q = document.getElementById("globalSearch").value.trim().toLowerCase();
       const loc = document.getElementById("globalLocationFilter").value;
-      const items = listingsCache.filter(it => {
+      const items = combined.filter(it => {
         if (it.is_worker_listing || it.is_employer_job) return false;
         const cat = GOODS_CATEGORIES.has(it.category) ? it.category : "ሌላ እቃ";
         if (selectedMarketCat !== "all" && cat !== selectedMarketCat) return false;
@@ -597,17 +608,17 @@
               <strong>${esc(it.title || "")}</strong>
               <div class="price">${Number(it.price || 0).toLocaleString()} ETB</div>
               <div class="muted">${esc(it.details || "")}</div>
-              <button class="btn info" onclick='openUnlock(${JSON.stringify(it.id)}, ${JSON.stringify(it.title || "")})'>ስልክ ክፈት</button>
+              <button class="btn info" onclick='openUnlock(${JSON.stringify(String(it.id ?? ""))}, ${JSON.stringify(it.title || "")})'>ስልክ ክፈት</button>
             </div>
           `).join("")
         : `<div class="muted">በዚህ ምድብ ምንም የእቃ/ንብረት ፖስት የለም።</div>`;
     }
 
-    function renderWorkers() {
+    function renderWorkers(combined = getCombinedListings()) {
       const q = document.getElementById("globalSearch").value.trim().toLowerCase();
       const loc = document.getElementById("globalLocationFilter").value;
       const rf = document.getElementById("roleFilter").value;
-      const items = listingsCache.filter(it => {
+      const items = combined.filter(it => {
         const isW = Boolean(it.is_worker_listing);
         const isE = Boolean(it.is_employer_job);
         if (!isW && !isE) return false;
@@ -627,13 +638,19 @@
               <strong>${esc(it.title || "")}</strong>
               <div class="price">${Number(it.price || 0).toLocaleString()} ETB</div>
               <div class="muted">${esc(it.details || "")}</div>
-              <button class="btn info" onclick='openUnlock(${JSON.stringify(it.id)}, ${JSON.stringify(it.title || "")})'>ስልክ ክፈት</button>
+              <button class="btn info" onclick='openUnlock(${JSON.stringify(String(it.id ?? ""))}, ${JSON.stringify(it.title || "")})'>ስልክ ክፈት</button>
             </div>
           `).join("")
         : `<div class="muted">ምንም የሰራተኛ ወይም የአሰሪ ፖስት የለም።</div>`;
     }
 
     function renderIncome() {
+      if (!adminUnlocked) {
+        document.getElementById("statApproved").textContent = "0 ETB";
+        document.getElementById("statPending").textContent = "0 ETB";
+        document.getElementById("incomeList").innerHTML = `<div class="muted">የገቢ ዝርዝር ለማየት በአድሚን PIN (1212) ይክፈቱ።</div>`;
+        return;
+      }
       const ok = paymentsCache.filter(p => p.status === "approved");
       const pend = paymentsCache.filter(p => p.status === "pending");
       document.getElementById("statApproved").textContent = `${ok.reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString()} ETB`;
@@ -645,7 +662,7 @@
               <div class="muted">መጠን፡ ${Number(p.amount || 0).toLocaleString()} ETB | አይነት፡ ${esc(p.kind)} | ስልክ፡ ${esc(p.party_phone || "-")}</div>
             </div>
           `).join("")
-        : `<div class="muted">የገቢ ዝርዝር ለማየት የአድሚን ፓነልን በPIN (1212) ይክፈቱ።</div>`;
+        : `<div class="muted">ምንም የተመዘገበ ክፍያ የለም።</div>`;
     }
 
     function openUnlock(id, title) {
@@ -673,9 +690,9 @@
       });
     });
 
-    document.getElementById("globalSearch").addEventListener("input", () => { renderMarket(); renderWorkers(); });
-    document.getElementById("globalLocationFilter").addEventListener("change", () => { renderMarket(); renderWorkers(); });
-    document.getElementById("roleFilter").addEventListener("change", renderWorkers);
+    document.getElementById("globalSearch").addEventListener("input", () => renderAllViews());
+    document.getElementById("globalLocationFilter").addEventListener("change", () => renderAllViews());
+    document.getElementById("roleFilter").addEventListener("change", () => renderWorkers());
     document.getElementById("refreshBtn").addEventListener("click", loadListings);
 
     document.getElementById("openSellBtn").addEventListener("click", () => openModal("sellModal"));
@@ -697,11 +714,18 @@
       if (tapHistory.length >= 5) { tapHistory = []; openModal("adminModal"); }
     });
 
-    document.getElementById("sellForm").addEventListener("submit", async (e) => {
+    function addPendingPayment(record) {
+      paymentsCache.unshift(record);
+      saveLocalState();
+      renderIncome();
+    }
+
+    document.getElementById("sellForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const pay = getPayMethod("sellPayMethod");
       const txRef = document.getElementById("sellTxRef").value.trim();
       const payload = {
+        id: `loc-${Date.now()}`,
         category: document.getElementById("sellCategory").value,
         role: "",
         is_worker_listing: false,
@@ -710,34 +734,32 @@
         location: document.getElementById("sellLocation").value.trim(),
         price: Number(document.getElementById("sellPrice").value || 0),
         seller_phone: document.getElementById("sellPhone").value.trim(),
-        details: document.getElementById("sellDetails").value.trim(),
-        photos: []
+        details: document.getElementById("sellDetails").value.trim()
       };
-      try {
-        await callFn({
-          action: "submit_manual_payment",
-          tx_ref: txRef,
-          payment_method: pay.id,
-          amount: payload.price,
-          kind: "listing",
-          party_name: payload.title,
-          party_phone: payload.seller_phone,
-          payload
-        });
-        setNotice("sellNotice", `የእቃ ፖስት በPending ተልኳል (${txRef})።`);
-        e.target.reset();
-        syncPayInfo("sellPayMethod", "sellPayInfo");
-      } catch (err) {
-        setNotice("sellNotice", err.message, true);
-      }
+      addPendingPayment({
+        id: Date.now(),
+        tx_ref: txRef,
+        payment_method: pay.id,
+        amount: payload.price,
+        kind: "listing",
+        status: "pending",
+        party_name: payload.title,
+        party_phone: payload.seller_phone,
+        created_at: new Date().toISOString(),
+        payload
+      });
+      setNotice("sellNotice", `የእቃ ፖስት በPending ተመዝግቧል (${txRef})። በአድሚን ያጽድቁ።`);
+      e.target.reset();
+      syncPayInfo("sellPayMethod", "sellPayInfo");
     });
 
-    document.getElementById("workerForm").addEventListener("submit", async (e) => {
+    document.getElementById("workerForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const kind = document.getElementById("workerKind").value;
       const pay = getPayMethod("workerPayMethod");
       const txRef = document.getElementById("workerTxRef").value.trim();
       const payload = {
+        id: `loc-${Date.now()}`,
         category: kind === "worker" ? "ሰራተኛ" : "አሰሪ",
         role: kind,
         is_worker_listing: kind === "worker",
@@ -746,49 +768,43 @@
         location: document.getElementById("workerLocation").value.trim(),
         price: Number(document.getElementById("workerSalary").value || 0),
         seller_phone: document.getElementById("workerPhone").value.trim(),
-        details: document.getElementById("workerDetails").value.trim(),
-        photos: []
+        details: document.getElementById("workerDetails").value.trim()
       };
-      try {
-        await callFn({
-          action: "submit_manual_payment",
-          tx_ref: txRef,
-          payment_method: pay.id,
-          amount: payload.price,
-          kind: "worker_post",
-          party_name: payload.title,
-          party_phone: payload.seller_phone,
-          payload
-        });
-        setNotice("workerNotice", `የሰራተኛ/አሰሪ ፖስት በPending ተልኳል (${txRef})።`);
-        e.target.reset();
-        syncPayInfo("workerPayMethod", "workerPayInfo");
-      } catch (err) {
-        setNotice("workerNotice", err.message, true);
-      }
+      addPendingPayment({
+        id: Date.now(),
+        tx_ref: txRef,
+        payment_method: pay.id,
+        amount: payload.price,
+        kind: "worker_post",
+        status: "pending",
+        party_name: payload.title,
+        party_phone: payload.seller_phone,
+        created_at: new Date().toISOString(),
+        payload
+      });
+      setNotice("workerNotice", `የሰራተኛ/አሰሪ ፖስት በPending ተመዝግቧል (${txRef})። በአድሚን ያጽድቁ።`);
+      e.target.reset();
+      syncPayInfo("workerPayMethod", "workerPayInfo");
     });
 
-    document.getElementById("submitUnlockBtn").addEventListener("click", async () => {
+    document.getElementById("submitUnlockBtn").addEventListener("click", () => {
       if (!unlockTarget) return;
       const pay = getPayMethod("unlockPayMethod");
       const txRef = document.getElementById("unlockTxRef").value.trim();
       const buyerPhone = document.getElementById("buyerPhone").value.trim();
-      try {
-        const pinHash = await sha256Hex(buyerPhone || txRef);
-        await callFn({
-          action: "submit_manual_payment",
-          tx_ref: txRef,
-          payment_method: pay.id,
-          amount: 0,
-          kind: "phone_unlock",
-          target_listing_id: unlockTarget.id,
-          party_phone: buyerPhone,
-          buyer_pin_hash: pinHash
-        });
-        setNotice("unlockNotice", `የስልክ መክፈቻ ጥያቄ ተልኳል (${txRef})።`);
-      } catch (err) {
-        setNotice("unlockNotice", err.message, true);
-      }
+      addPendingPayment({
+        id: Date.now(),
+        tx_ref: txRef || `UNL-${Date.now()}`,
+        payment_method: pay.id,
+        amount: 0,
+        kind: "phone_unlock",
+        status: "pending",
+        party_name: unlockTarget.title,
+        party_phone: buyerPhone,
+        created_at: new Date().toISOString(),
+        target_listing_id: unlockTarget.id
+      });
+      setNotice("unlockNotice", `የስልክ መክፈቻ ጥያቄ ተመዝግቧል (${txRef})።`);
     });
 
     document.querySelectorAll(".admin-tabs [data-pane]").forEach(btn => {
@@ -800,80 +816,87 @@
       });
     });
 
-    function verifyLocalAdminPin() {
+    function unlockAdminLocal() {
       const pin = document.getElementById("adminPin").value.trim();
       if (pin !== LOCAL_ADMIN_PIN) {
         adminUnlocked = false;
+        sessionStorage.removeItem("delalaw_admin_ok");
         document.getElementById("adminWorkspace").style.display = "none";
+        document.getElementById("adminLogoutBtn").style.display = "none";
         setNotice("adminNotice", "የተሳሳተ PIN ነው (ትክክለኛው PIN: 1212)።", true);
-        return false;
+        return;
       }
       adminUnlocked = true;
+      sessionStorage.setItem("delalaw_admin_ok", "1");
+      renderAdminWorkspace();
+    }
+
+    function logoutAdminLocal() {
+      adminUnlocked = false;
+      sessionStorage.removeItem("delalaw_admin_ok");
+      document.getElementById("adminPin").value = "";
+      document.getElementById("adminWorkspace").style.display = "none";
+      document.getElementById("adminLogoutBtn").style.display = "none";
+      setNotice("adminNotice", "ወጥተዋል።");
+      renderIncome();
+    }
+
+    function renderAdminWorkspace() {
       document.getElementById("adminWorkspace").style.display = "block";
-      return true;
-    }
+      document.getElementById("adminLogoutBtn").style.display = "inline-block";
+      const pending = paymentsCache.filter(p => p.status === "pending");
+      setNotice("adminNotice", `በብራውዘር ተከፍቷል — ጠቅላላ፡ ${paymentsCache.length} | Pending፡ ${pending.length}`);
 
-    async function loadAdminData() {
-      if (!verifyLocalAdminPin()) return;
-      try {
-        const data = await callFn({
-          action: "admin_list_payments",
-          admin_pin: LOCAL_ADMIN_PIN,
-          status: "all"
-        });
-        paymentsCache = Array.isArray(data.payments) ? data.payments : [];
-        const pending = paymentsCache.filter(p => p.status === "pending");
-        setNotice("adminNotice", `ተከፍቷል — ጠቅላላ፡ ${paymentsCache.length} | Pending፡ ${pending.length}`);
-
-        document.getElementById("pendingList").innerHTML = pending.length
-          ? pending.map(p => `
-              <div class="box-item">
-                <strong>${esc(p.tx_ref)}</strong> — ${esc(p.payment_method)} (${esc(p.kind)})
-                <div class="muted">ስም፡ ${esc(p.party_name || "-")} | ስልክ፡ ${esc(p.party_phone || "-")} | ዋጋ፡ ${Number(p.amount || 0).toLocaleString()} ETB</div>
-                <div class="row" style="margin-top:8px;">
-                  <button class="btn primary" onclick="decide(${p.id}, 'admin_approve_payment')">አጽድቅ</button>
-                  <button class="btn danger" onclick="decide(${p.id}, 'admin_reject_payment')">ሰርዝ</button>
-                </div>
+      document.getElementById("pendingList").innerHTML = pending.length
+        ? pending.map(p => `
+            <div class="box-item">
+              <strong>${esc(p.tx_ref)}</strong> — ${esc(p.payment_method)} (${esc(p.kind)})
+              <div class="muted">ስም፡ ${esc(p.party_name || "-")} | ስልክ፡ ${esc(p.party_phone || "-")} | ዋጋ፡ ${Number(p.amount || 0).toLocaleString()} ETB</div>
+              <div class="row" style="margin-top:8px;">
+                <button class="btn primary" onclick="decideLocal(${p.id}, 'approved')">አጽድቅ</button>
+                <button class="btn danger" onclick="decideLocal(${p.id}, 'rejected')">ሰርዝ</button>
               </div>
-            `).join("")
-          : `<div class="muted">የሚጠበቅ ክፍያ የለም።</div>`;
+            </div>
+          `).join("")
+        : `<div class="muted">የሚጠበቅ ክፍያ የለም።</div>`;
 
-        document.getElementById("allPaymentsList").innerHTML = paymentsCache.length
-          ? paymentsCache.map(p => `
-              <div class="box-item">
-                <strong>${esc(p.tx_ref)}</strong> — ${esc(p.payment_method)} | <span class="tag">${esc(p.status)}</span>
-                <div class="muted">መጠን፡ ${Number(p.amount || 0).toLocaleString()} ETB | ስልክ፡ ${esc(p.party_phone || "-")}</div>
-              </div>
-            `).join("")
-          : `<div class="muted">ምንም ታሪክ የለም።</div>`;
+      document.getElementById("allPaymentsList").innerHTML = paymentsCache.length
+        ? paymentsCache.map(p => `
+            <div class="box-item">
+              <strong>${esc(p.tx_ref)}</strong> — ${esc(p.payment_method)} | <span class="tag">${esc(p.status)}</span>
+              <div class="muted">መጠን፡ ${Number(p.amount || 0).toLocaleString()} ETB | ስልክ፡ ${esc(p.party_phone || "-")}</div>
+            </div>
+          `).join("")
+        : `<div class="muted">ምንም ታሪክ የለም።</div>`;
 
-        renderIncome();
-      } catch (err) {
-        setNotice("adminNotice", err.message, true);
-      }
+      renderIncome();
     }
 
-    async function decide(id, action) {
-      if (!verifyLocalAdminPin()) return;
-      try {
-        await callFn({ action, admin_pin: LOCAL_ADMIN_PIN, payment_id: id });
-        await loadAdminData();
-        await loadListings();
-      } catch (err) {
-        setNotice("adminNotice", err.message, true);
+    function decideLocal(paymentId, status) {
+      if (!adminUnlocked) return;
+      const p = paymentsCache.find(x => x.id === paymentId);
+      if (!p) return;
+      p.status = status;
+      if (status === "approved" && (p.kind === "listing" || p.kind === "worker_post") && p.payload) {
+        localListings.unshift(p.payload);
       }
+      saveLocalState();
+      renderAdminWorkspace();
+      renderAllViews();
     }
 
-    document.getElementById("adminUnlockBtn").addEventListener("click", loadAdminData);
+    document.getElementById("adminUnlockBtn").addEventListener("click", unlockAdminLocal);
+    document.getElementById("adminLogoutBtn").addEventListener("click", logoutAdminLocal);
 
-    document.getElementById("directPostForm").addEventListener("submit", async (e) => {
-      if (!verifyLocalAdminPin()) return;
+    document.getElementById("directPostForm").addEventListener("submit", (e) => {
+      if (!adminUnlocked) return;
       e.preventDefault();
       const kind = document.getElementById("dirKind").value;
       const isW = kind === "worker";
       const isE = kind === "employer";
       const ref = `ADM-${Date.now()}`;
-      const payload = {
+      const item = {
+        id: `adm-${Date.now()}`,
         category: isW ? "ሰራተኛ" : isE ? "አሰሪ" : document.getElementById("dirCategory").value,
         role: isW ? "worker" : isE ? "employer" : "",
         is_worker_listing: isW,
@@ -882,35 +905,30 @@
         location: document.getElementById("dirLocation").value.trim(),
         price: Number(document.getElementById("dirPrice").value || 0),
         seller_phone: document.getElementById("dirPhone").value.trim(),
-        details: document.getElementById("dirDetails").value.trim(),
-        photos: []
+        details: document.getElementById("dirDetails").value.trim()
       };
-      try {
-        const res = await callFn({
-          action: "submit_manual_payment",
-          tx_ref: ref,
-          payment_method: "admin_direct",
-          amount: payload.price,
-          kind: isW || isE ? "worker_post" : "listing",
-          party_name: payload.title,
-          party_phone: payload.seller_phone,
-          payload
-        });
-        if (res?.payment?.id) {
-          await callFn({ action: "admin_approve_payment", admin_pin: LOCAL_ADMIN_PIN, payment_id: res.payment.id });
-        }
-        setNotice("adminNotice", `በቀጥታ ታትሟል (${ref})።`);
-        e.target.reset();
-        await loadAdminData();
-        await loadListings();
-      } catch (err) {
-        setNotice("adminNotice", err.message, true);
-      }
+      localListings.unshift(item);
+      paymentsCache.unshift({
+        id: Date.now(),
+        tx_ref: ref,
+        payment_method: "admin_direct",
+        amount: item.price,
+        kind: isW || isE ? "worker_post" : "listing",
+        status: "approved",
+        party_name: item.title,
+        party_phone: item.seller_phone,
+        created_at: new Date().toISOString()
+      });
+      saveLocalState();
+      setNotice("adminNotice", `በቀጥታ ታትሟል (${ref})።`);
+      e.target.reset();
+      renderAdminWorkspace();
+      renderAllViews();
     });
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       if (!adminUnlocked || !paymentsCache.length) {
-        setNotice("globalNotice", "መጀመሪያ በአድሚን PIN (1212) ገብተህ የገቢ ዝርዝር አስጫን።", true);
+        setNotice("globalNotice", "መጀመሪያ በአድሚን PIN (1212) ገብተህ የገቢ ዝርዝር ክፈት።", true);
         return;
       }
       const hdr = "tx_ref,method,kind,status,amount,phone,created_at";
