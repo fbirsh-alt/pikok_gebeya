@@ -1009,7 +1009,34 @@
       return data.signedUrl;
     }
 
-    /* Supabase Sync */
+    /* Supabase Listings Sync & Upsert */
+    async function upsertListingToSupabase(item) {
+      if (!sb || !item) return;
+      const row = {
+        id: item.id,
+        category: normalizeCategory(item.category),
+        role: item.role || "",
+        is_worker_listing: Boolean(item.isWorkerListing),
+        is_employer_job: Boolean(item.isEmployerJob),
+        title: item.title || "",
+        location: item.location || "",
+        price: Number(item.price || 0),
+        min_salary: item.minSalary ?? null,
+        max_salary: item.maxSalary ?? null,
+        negotiable: Boolean(item.negotiable),
+        urgent: Boolean(item.urgent),
+        details: item.details || "",
+        photos: Array.isArray(item.photos) ? item.photos : (item.photo ? [item.photo] : []),
+        phone: item.phone || null,
+        approved: !item.sold
+      };
+      const { error } = await sb.from("listings").upsert(row, { onConflict: "id" });
+      if (error) {
+        console.error("Supabase listings upsert error:", error);
+        showToast("ወደ Supabase listings ማስቀመጥ አልተቻለም፡ " + error.message, "error");
+      }
+    }
+
     async function syncListingsFromSupabase() {
       if (!sb) return showToast("Supabase አልተዋቀረም፤ localStorage እየተጠቀመ ነው።", "info");
       const { data, error } = await sb.from("listings_public").select("*").order("created_at", { ascending: false });
@@ -1539,7 +1566,9 @@
     async function approveWorker(id) {
       const w = workers.find((x) => x.id === id); if (!w?.payment?.verified) return showToast("መጀመሪያ ክፍያ ያረጋግጡ።", "error");
       const p = sanitizePhoto(w.photo);
-      listings.unshift({ id: crypto.randomUUID(), approved: true, category: "ሰራተኛና አሰሪ", isWorkerListing: true, role: w.role, urgent: w.urgent, title: `${w.name} — ${w.role}`, location: w.location, price: Number(w.salary||0), feePercent: 3, phone: w.phone, unlockedForPhones: [], photo: p, photos: p ? [p] : [], details: w.details, sold: false });
+      const newItem = { id: crypto.randomUUID(), approved: true, category: "ሰራተኛና አሰሪ", isWorkerListing: true, role: w.role, urgent: w.urgent, title: `${w.name} — ${w.role}`, location: w.location, price: Number(w.salary||0), feePercent: 3, phone: w.phone, unlockedForPhones: [], photo: p, photos: p ? [p] : [], details: w.details, sold: false };
+      listings.unshift(newItem);
+      await upsertListingToSupabase(newItem);
       await updateSupabaseSubmissionStatus(w.supabaseSubmissionId, "approved");
       workers = workers.filter((x) => x.id !== id); saveAll(); renderAll(); showToast("ታትሟል።");
     }
@@ -1552,7 +1581,9 @@
     async function approveEmployer(id) {
       const em = employers.find((x) => x.id === id); if (!em?.payment?.verified) return showToast("መጀመሪያ ክፍያ ያረጋግጡ።", "error");
       const p = sanitizePhoto(em.photo);
-      listings.unshift({ id: crypto.randomUUID(), approved: true, category: "ሰራተኛና አሰሪ", isEmployerJob: true, role: em.role, title: `${em.orgName} — ${em.role}`, location: em.location, price: Number(em.maxSalary||em.minSalary||0), minSalary: em.minSalary, maxSalary: em.maxSalary, feePercent: 3, phone: em.phone, unlockedForPhones: [], photo: p, photos: p ? [p] : [], details: em.details, sold: false });
+      const newItem = { id: crypto.randomUUID(), approved: true, category: "ሰራተኛና አሰሪ", isEmployerJob: true, role: em.role, title: `${em.orgName} — ${em.role}`, location: em.location, price: Number(em.maxSalary||em.minSalary||0), minSalary: em.minSalary, maxSalary: em.maxSalary, feePercent: 3, phone: em.phone, unlockedForPhones: [], photo: p, photos: p ? [p] : [], details: em.details, sold: false };
+      listings.unshift(newItem);
+      await upsertListingToSupabase(newItem);
       await updateSupabaseSubmissionStatus(em.supabaseSubmissionId, "approved");
       employers = employers.filter((x) => x.id !== id); saveAll(); renderAll(); showToast("ታትሟል።");
     }
@@ -1565,7 +1596,9 @@
     async function approveSubmission(id) {
       const s = submissions.find((x) => x.id === id); if (!s?.payment?.verified) return showToast("መጀመሪያ ክፍያ ያረጋግጡ።", "error");
       const photos = getPhotos(s);
-      listings.unshift({ id: crypto.randomUUID(), approved: true, category: normalizeCategory(s.category), urgent: s.urgent, negotiable: Boolean(s.negotiable), title: s.title, location: s.location, price: s.price, feePercent: s.commissionPercent || 3, phone: s.sellerPhone, unlockedForPhones: [], photo: photos[0]||"", photos, details: s.details, sold: false });
+      const newItem = { id: crypto.randomUUID(), approved: true, category: normalizeCategory(s.category), urgent: s.urgent, negotiable: Boolean(s.negotiable), title: s.title, location: s.location, price: s.price, feePercent: s.commissionPercent || 3, phone: s.sellerPhone, unlockedForPhones: [], photo: photos[0]||"", photos, details: s.details, sold: false };
+      listings.unshift(newItem);
+      await upsertListingToSupabase(newItem);
       await updateSupabaseSubmissionStatus(s.supabaseSubmissionId, "approved");
       submissions = submissions.filter((x) => x.id !== id); saveAll(); renderAll(); showToast("ታትሟል።");
     }
@@ -1575,8 +1608,22 @@
       await updateSupabaseSubmissionStatus(s?.supabaseSubmissionId, "rejected", reason);
       submissions = submissions.filter((x) => x.id !== id); saveAll(); renderAll();
     }
-    const toggleSold = (id) => { listings = listings.map((x) => x.id === id ? { ...x, sold: !x.sold } : x); saveAll(); renderAll(); };
-    const deleteListing = (id) => { listings = listings.filter((x) => x.id !== id); saveAll(); renderAll(); };
+    const toggleSold = async (id) => {
+      const target = listings.find((x) => x.id === id);
+      const nextSold = target ? !target.sold : false;
+      listings = listings.map((x) => x.id === id ? { ...x, sold: nextSold } : x);
+      if (sb && target) {
+        await sb.from("listings").update({ approved: !nextSold }).eq("id", id);
+      }
+      saveAll(); renderAll();
+    };
+    const deleteListing = async (id) => {
+      listings = listings.filter((x) => x.id !== id);
+      if (sb) {
+        await sb.from("listings").delete().eq("id", id);
+      }
+      saveAll(); renderAll();
+    };
 
     async function confirmInquiryPayment(id) {
       const inq = inquiries.find((x) => x.id === id); if (!inq?.payment) return;
