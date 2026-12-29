@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="am" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ኒሻን ገበያ — አድሚን | Nishan Admin</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
+    body { margin: 0; background: #0b1120; color: #f8fafc; min-height: 100vh; }
+    header { background: #071324; border-bottom: 1px solid #1e293b; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: #38bdf8; text-decoration: none; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+    .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+    button, a.btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; background: #22c55e; color: #052e16; }
+    button.secondary, a.btn.secondary { background: #334155; color: #f8fafc; }
+    button.danger { background: #dc2626; color: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .stat { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
+    .stat-val { font-size: 1.2rem; font-weight: 800; color: #4ade80; margin-top: 4px; }
+    .box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .muted { color: #94a3b8; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">⚡ ኒሻን ገበያ — አድሚን</a>
+    <div style="display:flex;gap:8px;">
+      <a class="btn secondary" href="index.html">← ወደ ገበያ</a>
+      <button type="button" class="danger" onclick="lockAdmin()">ውጣ</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card" id="loginCard">
+      <h2 style="margin-top:0;">የአድሚን መግቢያ</h2>
+      <form id="adminLoginForm">
+        <div class="form-grid">
+          <div><label>ኢሜይል</label><input id="admEmail" type="email" value="fbirsh@gmail.com" required /></div>
+          <div><label>ፓስወርድ / PIN</label><input id="admPass" type="password" required placeholder="Supabase Password ወይም PIN" /></div>
+        </div>
+        <div class="actions"><button type="submit">ግባ</button></div>
+      </form>
+    </div>
+
+    <div id="panel" style="display:none;">
+      <div class="stats">
+        <div class="stat"><div class="muted">ንቁ ፖስቶች</div><div class="stat-val" id="stActive">0</div></div>
+        <div class="stat"><div class="muted">የሽጥ ጥያቄዎች</div><div class="stat-val" id="stSub">0</div></div>
+        <div class="stat"><div class="muted">ሰራተኞች</div><div class="stat-val" id="stWorkers">0</div></div>
+      </div>
+      <div class="card"><h2>የሽጥ ጥያቄዎች</h2><div id="subList"></div></div>
+      <div class="card"><h2>የሰራተኞች ምዝገባ</h2><div id="workerList"></div></div>
+      <div class="card"><h2>ንቁ ፖስቶች</h2><div id="listingList"></div></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://qeebpdbiyzyfopyfwbkf.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS";
+    const sb = (window.supabase && SUPABASE_URL.startsWith("http")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const K = { listings: "nishan_v1_listings", submissions: "nishan_v1_submissions", workers: "nishan_v1_workers", pin: "nishan_v1_admin_pin" };
+    let listings = [], submissions = [], workers = [];
+    const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
+    const save = () => { localStorage.setItem(K.listings, JSON.stringify(listings)); localStorage.setItem(K.submissions, JSON.stringify(submissions)); localStorage.setItem(K.workers, JSON.stringify(workers)); };
+    const esc = (s) => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("admEmail").value.trim(), pass = document.getElementById("admPass").value;
+      let ok = false;
+      if (sb) {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+        if (!error && data?.user) {
+          const { data: role } = await sb.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle();
+          if (role?.role === "admin") ok = true;
+        }
+      }
+      if (!ok && pass.trim() === (localStorage.getItem(K.pin) || "1234")) ok = true;
+      if (!ok) return alert("የአድሚን መግቢያ አልተሳካም።");
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("panel").style.display = "block";
+      render();
+    });
+
+    function lockAdmin() { if (sb) sb.auth.signOut().catch(() => {}); document.getElementById("panel").style.display = "none"; document.getElementById("loginCard").style.display = "block"; }
+
+    function render() {
+      listings = load(K.listings); submissions = load(K.submissions); workers = load(K.workers);
+      document.getElementById("stActive").textContent = String(listings.filter((x) => !x.sold).length);
+      document.getElementById("stSub").textContent = String(submissions.length);
+      document.getElementById("stWorkers").textContent = String(workers.length);
+
+      document.getElementById("subList").innerHTML = submissions.length ? submissions.map((s) => `<div class="box"><strong>${esc(s.title)}</strong> — ${Number(s.price||0).toLocaleString()} ብር <div class="muted">${esc(s.category)} | ${esc(s.sellerPhone)} | Ref: ${esc(s.payment?.ref || "-")}</div><div class="actions"><button onclick="approveSub('${s.id}')">አጽድቅ</button><button class="danger" onclick="delSub('${s.id}')">ሰርዝ</button></div></div>`).join("") : `<p class="muted">—</p>`;
+      document.getElementById("workerList").innerHTML = workers.length ? workers.map((w) => `<div class="box"><strong>${esc(w.name)}</strong> — ${esc(w.role)} <div class="muted">${esc(w.location)} | ${esc(w.phone)} | Ref: ${esc(w.payment?.ref || "-")}</div><div class="actions"><button onclick="approveWorker('${w.id}')">አጽድቅ</button><button class="danger" onclick="delWorker('${w.id}')">ሰርዝ</button></div></div>`).join("") : `<p class="muted">—</p>`;
+      document.getElementById("listingList").innerHTML = listings.length ? listings.map((l) => `<div class="box"><strong>${esc(l.title)}</strong> — ${Number(l.price||0).toLocaleString()} ብር <div class="muted">${esc(l.category)} | ${esc(l.location)}</div><div class="actions"><button class="danger" onclick="delListing('${l.id}')">ሰርዝ</button></div></div>`).join("") : `<p class="muted">—</p>`;
+    }
+
+    async function approveSub(id) { const s = submissions.find((x) => x.id === id); if (!s) return; const item = { id: crypto.randomUUID(), category: s.category, title: s.title, location: s.location, price: s.price, phone: s.sellerPhone, details: s.details, sold: false }; listings.unshift(item); submissions = submissions.filter((x) => x.id !== id); save(); if (sb) await sb.from("listings").upsert({ id: item.id, category: item.category, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true }); render(); }
+    function delSub(id) { submissions = submissions.filter((x) => x.id !== id); save(); render(); }
+    async function approveWorker(id) { const w = workers.find((x) => x.id === id); if (!w) return; const item = { id: crypto.randomUUID(), category: "Servants & Staff", role: w.role, isWorkerListing: true, title: `${w.name} — ${w.role}`, location: w.location, price: w.salary, phone: w.phone, details: w.details, sold: false }; listings.unshift(item); workers = workers.filter((x) => x.id !== id); save(); if (sb) await sb.from("listings").upsert({ id: item.id, category: item.category, role: item.role, is_worker_listing: true, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true }); render(); }
+    function delWorker(id) { workers = workers.filter((x) => x.id !== id); save(); render(); }
+    async function delListing(id) { listings = listings.filter((x) => x.id !== id); save(); if (sb) await sb.from("listings").delete().eq("id", id); render(); }
+  </script>
+</body>
+</html>
