@@ -151,7 +151,10 @@
     button.info, a.call-btn { background: var(--buyer); }
     button.danger { background: #dc2626; }
 
-    .copy-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; font-weight: 600; margin-left: 4px; }
+    .copy-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; font-weight: 600; margin-left: 4px; text-decoration: none; }
+    .receipt-check-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; font-size: 0.8rem; }
+    .receipt-status-msg { font-size: 0.8rem; font-weight: 600; }
+
     .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; box-shadow: var(--shadow); }
     .stat-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
@@ -172,12 +175,12 @@
     .tab-pill { background: var(--card-alt); color: var(--text); border: 1px solid var(--border); padding: 8px 13px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
     .tab-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .promo-cards-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .promo-option-card { border: 2px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; background: var(--card-alt); transition: all 0.18s; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .promo-cards-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .promo-option-card { border: 2px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; background: var(--card-alt); transition: all 0.18s; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
     .promo-option-card.selected { border-color: var(--primary); background: var(--badge-bg); }
     .promo-option-title { font-weight: 800; font-size: 0.92rem; }
     .promo-option-sub { font-size: 0.76rem; color: var(--muted); }
-    .promo-option-price { font-weight: 800; color: var(--primary); font-size: 0.9rem; white-space: nowrap; }
+    .promo-option-price { font-weight: 800; color: var(--primary); font-size: 0.9rem; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
     .modal-backdrop.open { display: flex; }
@@ -292,7 +295,7 @@
 
       <div class="card" style="padding:12px 14px;">
         <div class="filters-row">
-          <input id="filterLocation" type="text" placeholder="📍 ቦታ / ቀበሌ" />
+          <input id="filterLocation" type="text" placeholder="📍 ቦታ / ቀበሌ (ምሳሌ፡ ወጀል፣ ምሥራቅ ጎጃም)" />
           <input id="filterMinPrice" type="number" min="0" step="100" placeholder="ዝቅተኛ ዋጋ" />
           <input id="filterMaxPrice" type="number" min="0" step="100" placeholder="ከፍተኛ ዋጋ" />
           <select id="sortListings" onchange="renderBuyerPage()">
@@ -307,7 +310,7 @@
 
       <div class="card" style="padding:11px 14px;">
         <div class="account-strip">
-          <span class="muted" id="buyerSessionSummary">የተከፈቱ ስልኮችን ለማየት በመለያዎ ይግቡ።</span>
+          <span class="muted" id="buyerSessionSummary">በመለያዎ (ስልክ + PIN) ገብተው ስልክ ቁጥር በነጻ ይመልከቱ።</span>
           <div style="display:flex;gap:8px;">
             <button type="button" class="action-btn secondary" id="btnSavedFilter" onclick="toggleSavedOnly()">❤️ ተወዳጆች</button>
             <button type="button" class="action-btn info" onclick="openAccountModal()">መለያ</button>
@@ -331,7 +334,7 @@
         <form id="sellerForm">
           <div class="form-grid">
             <div class="form-group"><label for="sellerName">የሻጭ ስም (አማራጭ)</label><input id="sellerName" type="text" /></div>
-            <div class="form-group"><label for="sellerPhone">ስልክ ቁጥር (ተደብቆ ይቆያል)</label><input id="sellerPhone" type="tel" required placeholder="09..." /></div>
+            <div class="form-group"><label for="sellerPhone">ስልክ ቁጥር (በገዢ መለያ ሲገቡ ይታያል)</label><input id="sellerPhone" type="tel" required placeholder="09... / 07..." /></div>
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -353,20 +356,28 @@
           </div>
 
           <div class="form-group">
-            <label>የማስታወቂያ አይነት</label>
+            <label>የማስታወቂያ አይነት (Promotion)</label>
             <input id="sellerUrgentSale" type="checkbox" style="display:none;" onchange="syncRoleFeeSuggestion('seller')" />
+            <input id="sellerPromoDays" type="hidden" value="0" />
             <div class="promo-cards-wrap">
-              <div class="promo-option-card selected" id="promoCardNormal" onclick="setSellerPromo(false)">
+              <div class="promo-option-card selected" id="promoCardNormal" onclick="setSellerPromo(0)">
                 <div>
-                  <div class="promo-option-title">መደበኛ</div>
+                  <div class="promo-option-title">መደበኛ (No promo)</div>
                   <div class="promo-option-sub">በመደበኛ ቅደም ተከተል</div>
                 </div>
                 <div class="promo-option-price">መደበኛ</div>
               </div>
-              <div class="promo-option-card" id="promoCardUrgent" onclick="setSellerPromo(true)">
+              <div class="promo-option-card" id="promoCard7d" onclick="setSellerPromo(7)">
                 <div>
-                  <div class="promo-option-title">🔥 TOP Promo</div>
-                  <div class="promo-option-sub">በገበያው አናት ላይ</div>
+                  <div class="promo-option-title">🔥 TOP Promo (7 ቀን)</div>
+                  <div class="promo-option-sub">በገበያው አናት ላይ ለ7 ቀን</div>
+                </div>
+                <div class="promo-option-price">500 ብር</div>
+              </div>
+              <div class="promo-option-card" id="promoCard30d" onclick="setSellerPromo(30)">
+                <div>
+                  <div class="promo-option-title">⚡ TOP Promo (30 ቀን)</div>
+                  <div class="promo-option-sub">በገበያው አናት ላይ ለ30 ቀን</div>
                 </div>
                 <div class="promo-option-price">1,000 ብር</div>
               </div>
@@ -388,19 +399,24 @@
             <div class="broker-accounts-box" data-accounts-summary></div>
             <div class="form-grid">
               <div class="form-group">
-                <label for="sellerPayMethod">የክፍያ ዘዴ</label>
-                <select id="sellerPayMethod" required onchange="updateSelectedAccountBanner('seller')">
-                  <option value="ቴሌብር">ቴሌብር</option>
-                  <option value="ንግድ ባንክ">ንግድ ባንክ</option>
-                  <option value="አቢሲኒያ">አቢሲኒያ</option>
+                <label for="sellerPayMethod">Select your payment method</label>
+                <select id="sellerPayMethod" required onchange="updateSelectedAccountBanner('seller'); renderReceiptHelper('seller')">
+                  <option value="ቴሌብር">ቴሌብር (Telebirr)</option>
+                  <option value="ንግድ ባንክ">ንግድ ባንክ (CBE)</option>
+                  <option value="አቢሲኒያ">አቢሲኒያ (Bank of Abyssinia)</option>
+                  <option value="ኤም-ፔሳ">ኤም-ፔሳ (M-Pesa)</option>
                 </select>
               </div>
               <div class="form-group"><label for="sellerPayAmount">የተላከ ገንዘብ (ብር)</label><input id="sellerPayAmount" type="number" min="1" step="0.01" required /></div>
             </div>
             <div class="selected-account-banner" id="sellerSelectedAccount"></div>
             <div class="form-grid">
-              <div class="form-group"><label for="sellerPayRef">ትራንዛክሽን አይዲ</label><input id="sellerPayRef" type="text" placeholder="FT..." /></div>
-              <div class="form-group"><label for="sellerPayScreenshot">ስክሪንሹት</label><input id="sellerPayScreenshot" type="file" accept="image/*" /></div>
+              <div class="form-group">
+                <label for="sellerPayRef">ትራንዛክሽን አይዲ (Copy-Paste)</label>
+                <input id="sellerPayRef" type="text" placeholder="FT... ወይም ቴሌብር ID" oninput="renderReceiptHelper('seller')" />
+                <div class="receipt-check-bar" id="sellerReceiptHelper"></div>
+              </div>
+              <div class="form-group"><label for="sellerPayScreenshot">ስክሪንሹት (አማራጭ/ተጨማሪ)</label><input id="sellerPayScreenshot" type="file" accept="image/*" /></div>
             </div>
           </div>
           <button type="submit" class="action-btn accent full">ክፍያ አያይዘህ ላክ</button>
@@ -415,7 +431,7 @@
       <div class="card worker-sub-bar">
         <div>
           <strong>ሰራተኞችና የስራ ማስታወቂያዎች</strong>
-          <div class="muted">ስልክ ቁጥር ክፍያ ተረጋግጦ በመለያ ሲገቡ ብቻ ይከፈታል።</div>
+          <div class="muted">ገዢዎች/አሰሪዎች በመለያ ሲገቡ ስልክ ቁጥር በነጻ ይታያል።</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="action-btn worker-btn" onclick="setWorkerViewMode('browse')">ሰራተኞች</button>
@@ -467,7 +483,7 @@
           <form id="workerForm">
             <div class="form-grid">
               <div class="form-group"><label for="workerName">ስም</label><input id="workerName" type="text" required /></div>
-              <div class="form-group"><label for="workerPhone">ስልክ</label><input id="workerPhone" type="tel" required placeholder="09..." /></div>
+              <div class="form-group"><label for="workerPhone">ስልክ</label><input id="workerPhone" type="tel" required placeholder="09... / 07..." /></div>
             </div>
             <div class="form-grid">
               <div class="form-group">
@@ -506,18 +522,23 @@
               <div class="broker-accounts-box" data-accounts-summary></div>
               <div class="form-grid">
                 <div class="form-group">
-                  <label for="workerPayMethod">የክፍያ ዘዴ</label>
-                  <select id="workerPayMethod" required onchange="updateSelectedAccountBanner('worker')">
-                    <option value="ቴሌብር">ቴሌብር</option>
-                    <option value="ንግድ ባንክ">ንግድ ባንክ</option>
-                    <option value="አቢሲኒያ">አቢሲኒያ</option>
+                  <label for="workerPayMethod">Select your payment method</label>
+                  <select id="workerPayMethod" required onchange="updateSelectedAccountBanner('worker'); renderReceiptHelper('worker')">
+                    <option value="ቴሌብር">ቴሌብር (Telebirr)</option>
+                    <option value="ንግድ ባንክ">ንግድ ባንክ (CBE)</option>
+                    <option value="አቢሲኒያ">አቢሲኒያ (Bank of Abyssinia)</option>
+                    <option value="ኤም-ፔሳ">ኤም-ፔሳ (M-Pesa)</option>
                   </select>
                 </div>
                 <div class="form-group"><label for="workerPayAmount">የተላከ ገንዘብ (ብር)</label><input id="workerPayAmount" type="number" min="1" step="0.01" required /></div>
               </div>
               <div class="selected-account-banner" id="workerSelectedAccount"></div>
               <div class="form-grid">
-                <div class="form-group"><label for="workerPayRef">ትራንዛክሽን አይዲ</label><input id="workerPayRef" type="text" placeholder="FT..." /></div>
+                <div class="form-group">
+                  <label for="workerPayRef">ትራንዛክሽን አይዲ</label>
+                  <input id="workerPayRef" type="text" placeholder="FT..." oninput="renderReceiptHelper('worker')" />
+                  <div class="receipt-check-bar" id="workerReceiptHelper"></div>
+                </div>
                 <div class="form-group"><label for="workerPayScreenshot">ስክሪንሹት</label><input id="workerPayScreenshot" type="file" accept="image/*" /></div>
               </div>
             </div>
@@ -532,7 +553,7 @@
           <form id="employerForm">
             <div class="form-grid">
               <div class="form-group"><label for="employerOrgName">የድርጅት / ሆቴል ስም</label><input id="employerOrgName" type="text" required /></div>
-              <div class="form-group"><label for="employerPhone">ስልክ</label><input id="employerPhone" type="tel" required placeholder="09..." /></div>
+              <div class="form-group"><label for="employerPhone">ስልክ</label><input id="employerPhone" type="tel" required placeholder="09... / 07..." /></div>
             </div>
             <div class="form-grid">
               <div class="form-group">
@@ -568,18 +589,23 @@
               <div class="broker-accounts-box" data-accounts-summary></div>
               <div class="form-grid">
                 <div class="form-group">
-                  <label for="employerPayMethod">የክፍያ ዘዴ</label>
-                  <select id="employerPayMethod" required onchange="updateSelectedAccountBanner('employer')">
-                    <option value="ቴሌብር">ቴሌብር</option>
-                    <option value="ንግድ ባንክ">ንግድ ባንክ</option>
-                    <option value="አቢሲኒያ">አቢሲኒያ</option>
+                  <label for="employerPayMethod">Select your payment method</label>
+                  <select id="employerPayMethod" required onchange="updateSelectedAccountBanner('employer'); renderReceiptHelper('employer')">
+                    <option value="ቴሌብር">ቴሌብር (Telebirr)</option>
+                    <option value="ንግድ ባንክ">ንግድ ባንክ (CBE)</option>
+                    <option value="አቢሲኒያ">አቢሲኒያ (Bank of Abyssinia)</option>
+                    <option value="ኤም-ፔሳ">ኤም-ፔሳ (M-Pesa)</option>
                   </select>
                 </div>
                 <div class="form-group"><label for="employerPayAmount">የተላከ ገንዘብ (ብር)</label><input id="employerPayAmount" type="number" min="1" step="0.01" required /></div>
               </div>
               <div class="selected-account-banner" id="employerSelectedAccount"></div>
               <div class="form-grid">
-                <div class="form-group"><label for="employerPayRef">ትራንዛክሽን አይዲ</label><input id="employerPayRef" type="text" placeholder="FT..." /></div>
+                <div class="form-group">
+                  <label for="employerPayRef">ትራንዛክሽን አይዲ</label>
+                  <input id="employerPayRef" type="text" placeholder="FT..." oninput="renderReceiptHelper('employer')" />
+                  <div class="receipt-check-bar" id="employerReceiptHelper"></div>
+                </div>
                 <div class="form-group"><label for="employerPayScreenshot">ስክሪንሹት</label><input id="employerPayScreenshot" type="file" accept="image/*" /></div>
               </div>
             </div>
@@ -652,9 +678,9 @@
   <!-- Account Modal -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box" style="max-width:460px;">
-      <h2 style="margin-top:0;">የገዢ መለያ</h2>
+      <h2 style="margin-top:0;">የገዢ መለያ (ነጻ የስልክ መክፈቻ)</h2>
       <div class="form-grid">
-        <div class="form-group"><label for="buyerAccountPhone">ስልክ</label><input id="buyerAccountPhone" type="tel" placeholder="09..." /></div>
+        <div class="form-group"><label for="buyerAccountPhone">ስልክ</label><input id="buyerAccountPhone" type="tel" placeholder="09... / 07..." /></div>
         <div class="form-group"><label for="buyerAccountPin">PIN</label><input id="buyerAccountPin" type="password" placeholder="••••" /></div>
       </div>
       <div class="actions">
@@ -700,7 +726,8 @@
           <div class="form-group"><label for="feeHireWorker">አሰሪ / ሰራተኛ ጥያቄ</label><input id="feeHireWorker" type="number" min="1" required /></div>
           <div class="form-group"><label for="feeBajajBuy">ተሽከርካሪ ጥያቄ</label><input id="feeBajajBuy" type="number" min="1" required /></div>
           <div class="form-group"><label for="feeBajajSell">ንብረት ማስገቢያ</label><input id="feeBajajSell" type="number" min="1" required /></div>
-          <div class="form-group"><label for="feeUrgentSale">TOP Promo</label><input id="feeUrgentSale" type="number" min="1" required /></div>
+          <div class="form-group"><label for="feeUrgent7d">TOP Promo (7 ቀን)</label><input id="feeUrgent7d" type="number" min="1" required /></div>
+          <div class="form-group"><label for="feeUrgentSale">TOP Promo (30 ቀን)</label><input id="feeUrgentSale" type="number" min="1" required /></div>
         </div>
         <div class="actions">
           <button type="submit" class="action-btn">አስቀምጥ</button>
@@ -715,8 +742,9 @@
     <div class="modal-box">
       <h2 style="margin-top:0;">የስልክ ክፍያና መመሪያ</h2>
       <form id="phoneFeeForm">
-        <div class="form-group"><label for="cfgPhoneAmount">ክፍያ (ብር)</label><input id="cfgPhoneAmount" type="number" min="1" required /></div>
-        <div class="form-group"><label for="cfgPhoneGuide">መመሪያ</label><textarea id="cfgPhoneGuide" required></textarea></div>
+        <div class="form-group"><label for="cfgPhoneAmount">ክፍያ (ብር)</label><input id="cfgPhoneAmount" type="number" min="0" required /></div>
+        <div class="form-group"><label for="cfgPhoneGuide">መመሪያ (አማርኛ)</label><textarea id="cfgPhoneGuide" required></textarea></div>
+        <div class="form-group"><label for="cfgPhoneGuideEn">Guide (English)</label><textarea id="cfgPhoneGuideEn" required></textarea></div>
         <div class="actions">
           <button type="submit" class="action-btn">አስቀምጥ</button>
           <button type="button" class="action-btn secondary" onclick="closePhoneFeeModal()">ተመለስ</button>
@@ -735,7 +763,10 @@
           <div class="form-group"><label for="cfgTelebirr">ቴሌብር</label><input id="cfgTelebirr" type="text" required /></div>
           <div class="form-group"><label for="cfgCbe">ንግድ ባንክ</label><input id="cfgCbe" type="text" required /></div>
         </div>
-        <div class="form-group"><label for="cfgAbyssinia">አቢሲኒያ</label><input id="cfgAbyssinia" type="text" required /></div>
+        <div class="form-grid">
+          <div class="form-group"><label for="cfgAbyssinia">አቢሲኒያ</label><input id="cfgAbyssinia" type="text" required /></div>
+          <div class="form-group"><label for="cfgMpesa">ኤም-ፔሳ (M-Pesa)</label><input id="cfgMpesa" type="text" required /></div>
+        </div>
         <div class="actions">
           <button type="submit" class="action-btn">አስቀምጥ</button>
           <button type="button" class="action-btn secondary" onclick="closeAccountsModal()">ተመለስ</button>
@@ -744,7 +775,7 @@
     </div>
   </div>
 
-  <!-- Inquiry Modal -->
+  <!-- Inquiry Modal (Legacy / Optional) -->
   <div class="modal-backdrop" id="inquiryModal">
     <div class="modal-box" style="max-width:500px;">
       <h2 style="margin-top:0;">ክፍያ ፈጽምና ስልክ ክፈት</h2>
@@ -755,7 +786,7 @@
         <input type="hidden" id="inquiryListingId" />
         <div class="form-group"><label for="buyerName">ስም</label><input id="buyerName" type="text" required /></div>
         <div class="form-grid">
-          <div class="form-group"><label for="buyerPhone">ስልክ</label><input id="buyerPhone" type="tel" required placeholder="09..." /></div>
+          <div class="form-group"><label for="buyerPhone">ስልክ</label><input id="buyerPhone" type="tel" required placeholder="09... / 07..." /></div>
           <div class="form-group"><label for="buyerPin">PIN</label><input id="buyerPin" type="password" required minlength="4" /></div>
         </div>
         <div class="form-group"><label for="buyerNote">መልዕክት</label><textarea id="buyerNote"></textarea></div>
@@ -764,18 +795,23 @@
           <div class="broker-accounts-box" data-accounts-summary></div>
           <div class="form-grid">
             <div class="form-group">
-              <label for="buyerPayMethod">የክፍያ ዘዴ</label>
-              <select id="buyerPayMethod" required onchange="updateSelectedAccountBanner('buyer')">
-                <option value="ቴሌብር">ቴሌብር</option>
-                <option value="ንግድ ባንክ">ንግድ ባንክ</option>
-                <option value="አቢሲኒያ">አቢሲኒያ</option>
+              <label for="buyerPayMethod">Select your payment method</label>
+              <select id="buyerPayMethod" required onchange="updateSelectedAccountBanner('buyer'); renderReceiptHelper('buyer')">
+                <option value="ቴሌብር">ቴሌብር (Telebirr)</option>
+                <option value="ንግድ ባንክ">ንግድ ባንክ (CBE)</option>
+                <option value="አቢሲኒያ">አቢሲኒያ (Bank of Abyssinia)</option>
+                <option value="ኤም-ፔሳ">ኤም-ፔሳ (M-Pesa)</option>
               </select>
             </div>
             <div class="form-group"><label for="buyerPayAmount">የተከፈለ ገንዘብ (ብር)</label><input id="buyerPayAmount" type="number" min="1" step="0.01" required /></div>
           </div>
           <div class="selected-account-banner" id="buyerSelectedAccount"></div>
           <div class="form-grid">
-            <div class="form-group"><label for="buyerPayRef">ትራንዛክሽን አይዲ</label><input id="buyerPayRef" type="text" placeholder="FT..." /></div>
+            <div class="form-group">
+              <label for="buyerPayRef">ትራንዛክሽን አይዲ</label>
+              <input id="buyerPayRef" type="text" placeholder="FT..." oninput="renderReceiptHelper('buyer')" />
+              <div class="receipt-check-bar" id="buyerReceiptHelper"></div>
+            </div>
             <div class="form-group"><label for="buyerPayScreenshot">ስክሪንሹት</label><input id="buyerPayScreenshot" type="file" accept="image/*" /></div>
           </div>
         </div>
@@ -799,18 +835,24 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = "https://qeebpdbiyzyfopyfwbkf.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS";
-    const sb = (window.supabase && SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY)
+    const SUPABASE_URL = "https://xropyvwefnwrjxmsdvre.supabase.co";
+    const SUPABASE_ANON_KEY = "PASTE_FULL_PUBLISHABLE_KEY_FROM_SUPABASE";
+    const sb = (window.supabase && SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith("PASTE_"))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const ALLOWED_PAYMENTS = ["ቴሌብር", "ንግድ ባንክ", "አቢሲኒያ"];
-    const DEFAULT_BROKER_ACCOUNTS = { receiverName: "ብርሃኑ ከፌ", "ቴሌብር": "0977 74 18 16", "ንግድ ባንክ": "100097543546", "አቢሲኒያ": "11656722" };
-    const DEFAULT_ROLE_FEES = { homeApplianceSell: 200, bajajBuy: 200, hireWorker: 300, bajajSell: 500, workerRegister: 150, urgentSale: 1000 };
+    const ALLOWED_PAYMENTS = ["ቴሌብር", "ንግድ ባንክ", "አቢሲኒያ", "ኤም-ፔሳ"];
+    const DEFAULT_BROKER_ACCOUNTS = {
+      receiverName: "ብርሃኑ ከፌ",
+      "ቴሌብር": "0977 74 18 16",
+      "ንግድ ባንክ": "100097543546",
+      "አቢሲኒያ": "11656722",
+      "ኤም-ፔሳ": "07..."
+    };
+    const DEFAULT_ROLE_FEES = { homeApplianceSell: 200, bajajBuy: 200, hireWorker: 300, bajajSell: 500, urgent7d: 500, urgentSale: 1000, workerRegister: 150 };
     const DEFAULT_PHONE_SERVICE = {
-      am: { amount: 100, guide: "ክፍያው በአድሚን ከተረጋገጠ በኋላ በመለያዎ (ስልክ + PIN) ሲገቡ ስልክ ይከፈታል።" },
-      en: { amount: 100, guide: "Phone unlocks after admin verifies your payment." }
+      am: { amount: 0, guide: "በመለያዎ (ስልክ + PIN) ገብተው ስልክ ቁጥር በነጻ ይመልከቱና ይደውሉ።" },
+      en: { amount: 0, guide: "Sign in with your phone + PIN to view and call numbers for free." }
     };
     const KEYS = {
       listings: "nishan_v1_listings", submissions: "nishan_v1_submissions", workers: "nishan_v1_workers",
@@ -824,23 +866,24 @@
         brand: "ኒሻን ገበያ", langBtn: "EN",
         heroTitle: "በኒሻን ገበያ ቤት፣ ባጃጅ፣ መኪና፣ ሳይክል፣ የቤት ዕቃና ሰራተኛ በቀላሉ ያግኙ",
         emptyBuyer: "በዚህ ማጣሪያ ፖስት አልተገኘም።", emptyWorker: "ሰራተኛ አልተገኘም።", emptyJob: "የጸደቀ የስራ ማስታወቂያ የለም።",
-        phoneLocked: "ስልክ ተደብቋል", phoneUnlocked: "ስልክ፡", inquiryBtn: "📞 ስልክ ክፈት",
+        phoneLocked: "በመለያ ገብተው በነጻ ይመልከቱ", phoneUnlocked: "ስልክ፡", inquiryBtn: "📞 ስልክ በነጻ ክፈት",
         currencySuffix: "ብር", serviceFeeLabel: "የስልክ ክፍያ፡", guideLabel: "መመሪያ፡",
-        mandatoryNotice: "⚠️ ሁሉም ፖስቶች በገበያው ይታያሉ፤ ስልክ በአድሚን ማረጋገጫ ብቻ ይከፈታል።",
+        mandatoryNotice: "⚠️ የሻጭ/ሰራተኛ/አሰሪ ክፍያ በአድሚን ይረጋገጣል፤ የገዢ ስልክ መክፈቻ ነጻ ነው።",
         copyrightText: "© 2026 <strong>ኒሻን ገበያ</strong> — መብቱ በህግ የተጠበቀ ነው።"
       },
       en: {
         brand: "Nishan Market", langBtn: "አማ",
         heroTitle: "Find houses, bajajs, cars, bikes, home items, and workers on Nishan Market",
         emptyBuyer: "No listings match.", emptyWorker: "No workers match.", emptyJob: "No approved jobs yet.",
-        phoneLocked: "Phone locked", phoneUnlocked: "Phone:", inquiryBtn: "📞 Unlock Phone",
+        phoneLocked: "Sign in to view for free", phoneUnlocked: "Phone:", inquiryBtn: "📞 Unlock Free",
         currencySuffix: "ETB", serviceFeeLabel: "Phone Fee:", guideLabel: "Guide:",
-        mandatoryNotice: "⚠️ Listings are public; phone unlocks after admin verification.",
+        mandatoryNotice: "⚠️ Seller/worker/employer fees are verified by admin; buyer phone unlock is free.",
         copyrightText: "© 2026 <strong>Nishan Market</strong> — All rights reserved."
       }
     };
 
     const lightboxStore = new Map();
+    const autoVerifyCache = new Map();
     let isAdminUnlocked = false, adminEmailSession = "", workerViewMode = "browse", adminSectionMode = "all", activeInquiryListingId = "", loggedInBuyerPhone = "", savedOnlyMode = false;
     let currentTheme = localStorage.getItem(KEYS.theme) === "night" ? "night" : "day";
     let currentLang = localStorage.getItem(KEYS.lang) === "en" ? "en" : "am";
@@ -865,6 +908,62 @@
     const getAdminPin = () => localStorage.getItem(KEYS.pin) || "1234";
     const getActivePhoneService = () => phoneService[currentLang] || phoneService.am;
 
+    function normalizeTxRef(ref) { return String(ref || "").trim().toUpperCase(); }
+    function buildOfficialReceiptUrl(method, rawRef) {
+      const ref = normalizeTxRef(rawRef);
+      if (!ref) return "";
+      if (method === "ቴሌብር") return `https://transactioninfo.ethiotelecom.et/receipt/${encodeURIComponent(ref)}`;
+      if (method === "ንግድ ባንክ") return `https://apps.cbe.com.et:100/?id=${encodeURIComponent(ref)}`;
+      return "";
+    }
+    function validateTxFormat(method, rawRef) {
+      const ref = normalizeTxRef(rawRef);
+      if (!ref) return { ok: false, msg: "ትራንዛክሽን አይዲ ባዶ ነው።" };
+      if (method === "ቴሌብር" && ref.length < 8) return { ok: false, msg: "የቴሌብር አይዲ ቢያንስ 8 ቁምፊ መሆን አለበት።" };
+      if (method === "ንግድ ባንክ" && (!ref.startsWith("FT") || ref.length < 10)) return { ok: false, msg: "የንግድ ባንክ (CBE) አይዲ በ FT መጀመር አለበት።" };
+      return { ok: true, msg: "ቅርጹ ትክክል ነው።" };
+    }
+    function renderReceiptHelper(role) {
+      const methodEl = document.getElementById(`${role}PayMethod`);
+      const refEl = document.getElementById(`${role}PayRef`);
+      const bar = document.getElementById(`${role}ReceiptHelper`);
+      if (!methodEl || !refEl || !bar) return;
+      const method = methodEl.value;
+      const ref = normalizeTxRef(refEl.value);
+      if (!ref) { bar.innerHTML = ""; return; }
+      const fmt = validateTxFormat(method, ref);
+      const url = buildOfficialReceiptUrl(method, ref);
+      const dupLocal = isDuplicateRef(ref);
+      bar.innerHTML = `
+        <span class="receipt-status-msg" style="color:${dupLocal ? "var(--danger-text)" : (fmt.ok ? "var(--primary)" : "var(--accent)")};">
+          ${dupLocal ? "❌ ቀድሞ ተመዝግቧል" : (fmt.ok ? "✅ " + fmt.msg : "⚠️ " + fmt.msg)}
+        </span>
+        ${url ? `<a class="copy-pill" href="${escapeHtml(url)}" target="_blank" rel="noopener">🔗 ኦንላይን ሪሲት ክፈት</a>` : ""}
+        <button type="button" class="copy-pill" onclick="checkDuplicateInSupabase('${role}')">🔍 DB ቼክ</button>
+      `;
+    }
+    async function checkDuplicateInSupabase(role) {
+      const ref = normalizeTxRef(document.getElementById(`${role}PayRef`)?.value);
+      if (!ref) return showToast("መጀመሪያ Transaction ID ያስገቡ።", "error");
+      if (isDuplicateRef(ref)) return showToast("ይህ Transaction ID በአካባቢ ተመዝግቧል።", "error");
+      if (!sb) return showToast("Supabase አልተገናኘም፤ በአካባቢ ተፈትሿል።", "info");
+      const { data, error } = await sb.from("payment_submissions").select("id, status").ilike("tx_ref", ref).limit(1);
+      if (error) return showToast("DB ቼክ አልተሳካም፡ " + error.message, "error");
+      if (data && data.length) showToast(`❌ ይህ tx_ref በpayment_submissions ውስጥ አለ (${data[0].status})።`, "error");
+      else showToast("✅ አዲስ Transaction ID ነው፤ ድግግሞሽ የለም።");
+    }
+    async function runEdgeReceiptVerify(method, txRef, expectedAmount) {
+      if (!sb) return { ok: false, message: "Supabase አልተዋቀረም።" };
+      const acctSuffix = method === "ንግድ ባንክ"
+        ? String(brokerAccounts["ንግድ ባንክ"] || "").slice(-4)
+        : String(brokerAccounts["ቴሌብር"] || "").replace(/\s+/g, "").slice(-4);
+      const { data, error } = await sb.functions.invoke("verify-receipt", {
+        body: { bankType: method === "ቴሌብር" ? "telebirr" : "cbe", txId: normalizeTxRef(txRef), expectedAmount: Number(expectedAmount || 0), yourAccountSuffix: acctSuffix }
+      });
+      if (error) return { ok: false, message: error.message || "Edge Function አልተገኘም።" };
+      return { ok: Boolean(data?.verified), message: data?.message || "ተረጋግጧል።", receiptUrl: data?.receiptUrl || "" };
+    }
+
     function loadArray(k, f) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return Array.isArray(v) ? v : [...f]; } catch { return [...f]; } }
     function loadBuyerAccounts() { try { return JSON.parse(localStorage.getItem(KEYS.buyerAccounts) || "{}"); } catch { return {}; } }
     function loadAccounts() { try { return { ...DEFAULT_BROKER_ACCOUNTS, ...JSON.parse(localStorage.getItem(KEYS.accounts) || "{}") }; } catch { return { ...DEFAULT_BROKER_ACCOUNTS }; } }
@@ -872,7 +971,7 @@
     function loadPhoneService() {
       try {
         const p = JSON.parse(localStorage.getItem(KEYS.phoneService) || "{}");
-        const amt = Number(p.amount) > 0 ? Number(p.amount) : DEFAULT_PHONE_SERVICE.am.amount;
+        const amt = Number(p.amount) >= 0 ? Number(p.amount) : DEFAULT_PHONE_SERVICE.am.amount;
         return { am: { amount: amt, guide: p.guideAm || DEFAULT_PHONE_SERVICE.am.guide }, en: { amount: amt, guide: p.guideEn || DEFAULT_PHONE_SERVICE.en.guide } };
       } catch { return { am: { ...DEFAULT_PHONE_SERVICE.am }, en: { ...DEFAULT_PHONE_SERVICE.en } }; }
     }
@@ -900,7 +999,7 @@
       const div = document.createElement("div");
       div.className = `toast ${type}`; div.textContent = msg;
       document.getElementById("toastContainer").appendChild(div);
-      setTimeout(() => { div.style.opacity = "0"; setTimeout(() => div.remove(), 260); }, 3000);
+      setTimeout(() => { div.style.opacity = "0"; setTimeout(() => div.remove(), 260); }, 3200);
     }
 
     async function copyText(text, label) {
@@ -945,63 +1044,32 @@
     }
     function toggleLanguage() { currentLang = currentLang === "am" ? "en" : "am"; applyLanguage(); renderAll(); }
 
-    /* Supabase Auth & Storage Helpers */
     async function signInAdmin(email, password) {
       if (!sb) throw new Error("Supabase አልተዋቀረም።");
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: email.trim(),
-        password
-      });
+      const { data, error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
-
-      const { data: roleRow, error: roleErr } = await sb
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", data.user.id)
-        .maybeSingle();
-
-      if (roleErr) {
-        await sb.auth.signOut();
-        throw new Error("user_roles ንባብ ስህተት፡ " + roleErr.message);
-      }
-      if (roleRow?.role !== "admin") {
-        await sb.auth.signOut();
-        throw new Error("ይህ መለያ የአድሚን ፈቃድ የለውም (role=" + (roleRow?.role || "none") + ")።");
-      }
+      const { data: roleRow, error: roleErr } = await sb.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle();
+      if (roleErr) { await sb.auth.signOut(); throw new Error("user_roles ንባብ ስህተት፡ " + roleErr.message); }
+      if (roleRow?.role !== "admin") { await sb.auth.signOut(); throw new Error("ይህ መለያ የአድሚን ፈቃድ የለውም (role=" + (roleRow?.role || "none") + ")።"); }
       return data.user;
     }
-
-    async function signOutAdmin() {
-      if (sb) await sb.auth.signOut();
-      adminEmailSession = "";
-    }
-
+    async function signOutAdmin() { if (sb) await sb.auth.signOut(); adminEmailSession = ""; }
     async function checkExistingSession() {
       if (!sb) return;
       const { data: { session } } = await sb.auth.getSession();
       if (!session?.user) return;
       const { data: roleRow } = await sb.from("user_roles").select("role").eq("user_id", session.user.id).maybeSingle();
-      if (roleRow?.role === "admin") {
-        isAdminUnlocked = true;
-        adminEmailSession = session.user.email || "";
-        updateAdminNavVisibility();
-        renderBrokerAccountDisplays();
-      }
+      if (roleRow?.role === "admin") { isAdminUnlocked = true; adminEmailSession = session.user.email || ""; updateAdminNavVisibility(); renderBrokerAccountDisplays(); }
     }
-
     async function uploadToBucket(bucket, file, folder = "items") {
       if (!sb || !file) return { path: null, publicUrl: null };
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
       const path = `${folder}/${crypto.randomUUID()}.${ext}`;
       const { error } = await sb.storage.from(bucket).upload(path, file, { cacheControl: "3600", upsert: false });
       if (error) throw error;
-      if (bucket === "listings") {
-        const { data } = sb.storage.from(bucket).getPublicUrl(path);
-        return { path, publicUrl: data.publicUrl };
-      }
+      if (bucket === "listings") { const { data } = sb.storage.from(bucket).getPublicUrl(path); return { path, publicUrl: data.publicUrl }; }
       return { path, publicUrl: null };
     }
-
     async function getAdminSignedUrl(bucket, path, expiresInSec = 300) {
       if (!sb || !path) return null;
       const { data, error } = await sb.storage.from(bucket).createSignedUrl(path, expiresInSec);
@@ -1009,34 +1077,20 @@
       return data.signedUrl;
     }
 
-    /* Supabase Listings Sync & Upsert */
     async function upsertListingToSupabase(item) {
       if (!sb || !item) return;
       const row = {
-        id: item.id,
-        category: normalizeCategory(item.category),
-        role: item.role || "",
-        is_worker_listing: Boolean(item.isWorkerListing),
-        is_employer_job: Boolean(item.isEmployerJob),
-        title: item.title || "",
-        location: item.location || "",
-        price: Number(item.price || 0),
-        min_salary: item.minSalary ?? null,
-        max_salary: item.maxSalary ?? null,
-        negotiable: Boolean(item.negotiable),
-        urgent: Boolean(item.urgent),
-        details: item.details || "",
+        id: item.id, category: normalizeCategory(item.category), role: item.role || "",
+        is_worker_listing: Boolean(item.isWorkerListing), is_employer_job: Boolean(item.isEmployerJob),
+        title: item.title || "", location: item.location || "", price: Number(item.price || 0),
+        min_salary: item.minSalary ?? null, max_salary: item.maxSalary ?? null,
+        negotiable: Boolean(item.negotiable), urgent: Boolean(item.urgent), details: item.details || "",
         photos: Array.isArray(item.photos) ? item.photos : (item.photo ? [item.photo] : []),
-        phone: item.phone || null,
-        approved: !item.sold
+        phone: item.phone || null, approved: !item.sold
       };
       const { error } = await sb.from("listings").upsert(row, { onConflict: "id" });
-      if (error) {
-        console.error("Supabase listings upsert error:", error);
-        showToast("ወደ Supabase listings ማስቀመጥ አልተቻለም፡ " + error.message, "error");
-      }
+      if (error) { console.error("Supabase listings upsert error:", error); showToast("ወደ Supabase listings ማስቀመጥ አልተቻለም፡ " + error.message, "error"); }
     }
-
     async function syncListingsFromSupabase() {
       if (!sb) return showToast("Supabase አልተዋቀረም፤ localStorage እየተጠቀመ ነው።", "info");
       const { data, error } = await sb.from("listings_public").select("*").order("created_at", { ascending: false });
@@ -1051,54 +1105,66 @@
           minSalary: row.min_salary, maxSalary: row.max_salary, negotiable: Boolean(row.negotiable),
           urgent: Boolean(row.urgent), details: row.details || "",
           photos: Array.isArray(row.photos) ? row.photos : [],
-          photo: Array.isArray(row.photos) && row.photos[0] ? row.photos[0] : "", sold: false
+          photo: Array.isArray(row.photos) && row.photos[0] ? row.photos[0] : "",
+          phone: prev.phone || row.phone || "",
+          unlockedForPhones: Array.isArray(prev.unlockedForPhones) ? prev.unlockedForPhones : [],
+          sold: false
         };
       });
       saveAll(); renderAll(); showToast("ከ Supabase ተዘምኗል።");
     }
-
     async function submitPaymentToSupabase({ kind, targetListingId = null, partyName, partyPhone, pinHash = null, payment, payload = {} }) {
       if (!sb) return null;
       const { data, error } = await sb.from("payment_submissions").insert({
-        tx_ref: payment.ref || null, kind, target_listing_id: targetListingId,
+        tx_ref: payment.ref ? normalizeTxRef(payment.ref) : null,
+        kind, target_listing_id: targetListingId,
         party_name: partyName || null, party_phone: sanitizePhone(partyPhone) || null,
         buyer_pin_hash: pinHash, pay_method: payment.method, payment_method: payment.method,
         pay_amount: Number(payment.amount || 0), amount: Number(payment.amount || 0),
         receipt_path: payment.receiptPath || null, id_path: payment.idPath || null,
         payload, status: "pending"
       }).select("id, status").single();
-      if (error) { showToast("Supabase የክፍያ ምዝገባ አልተሳካም፤ በአካባቢ ተቀምጧል።", "info"); return null; }
+      if (error) {
+        if (error.code === "23505" || String(error.message || "").toLowerCase().includes("unique")) {
+          showToast("❌ ይህ Transaction ID (tx_ref) ቀድሞ ተመዝግቧል።", "error");
+        } else {
+          showToast("የክፍያ ምዝገባ በSupabase ዘገየ፤ በአካባቢ ተቀምጧል።", "info");
+        }
+        return null;
+      }
       return data || null;
     }
-
     async function updateSupabaseSubmissionStatus(submissionId, status, rejectionReason = null) {
       if (!sb || !submissionId) return;
       const patch = { status, verified_at: status === "verified" ? new Date().toISOString() : null };
       if (rejectionReason) patch.rejection_reason = rejectionReason;
       await sb.from("payment_submissions").update(patch).eq("id", submissionId);
     }
-
     async function fetchUnlockedPhoneFromSupabase(listingId, buyerPhone, submissionId = null) {
-      if (!sb || !listingId || !buyerPhone) return null;
+      if (!sb || !listingId) return null;
       const { data, error } = await sb.rpc("get_unlocked_listing_phone", {
-        p_listing_id: listingId, p_buyer_phone: sanitizePhone(buyerPhone), p_submission_id: submissionId
+        p_listing_id: listingId,
+        p_buyer_phone: buyerPhone ? sanitizePhone(buyerPhone) : null,
+        p_submission_id: submissionId
       });
       return (!error && Array.isArray(data) && data[0]) ? data[0] : null;
     }
 
-    /* Modals */
     function openAccountModal() { renderBuyerAccountModal(); document.getElementById("accountModal").classList.add("open"); }
     function closeAccountModal() { document.getElementById("accountModal").classList.remove("open"); }
     function openPinModal() { document.getElementById("pinError").style.display = "none"; document.getElementById("adminPasswordInput").value = ""; document.getElementById("pinModal").classList.add("open"); }
     function closePinModal() { document.getElementById("pinModal").classList.remove("open"); }
     function editRoleFeeSchedule() {
-      Object.entries({ feeHomeApplianceSell: "homeApplianceSell", feeWorkerRegister: "workerRegister", feeHireWorker: "hireWorker", feeBajajBuy: "bajajBuy", feeBajajSell: "bajajSell", feeUrgentSale: "urgentSale" })
-        .forEach(([id, k]) => { document.getElementById(id).value = roleFees[k]; });
+      Object.entries({ feeHomeApplianceSell: "homeApplianceSell", feeWorkerRegister: "workerRegister", feeHireWorker: "hireWorker", feeBajajBuy: "bajajBuy", feeBajajSell: "bajajSell", feeUrgent7d: "urgent7d", feeUrgentSale: "urgentSale" })
+        .forEach(([id, k]) => { document.getElementById(id).value = roleFees[k] ?? DEFAULT_ROLE_FEES[k]; });
       document.getElementById("roleFeesModal").classList.add("open");
     }
     function closeRoleFeesModal() { document.getElementById("roleFeesModal").classList.remove("open"); }
     function editPhoneUnlockSettings() {
-      const ps = getActivePhoneService(); document.getElementById("cfgPhoneAmount").value = ps.amount; document.getElementById("cfgPhoneGuide").value = phoneService.am.guide;
+      const ps = getActivePhoneService();
+      document.getElementById("cfgPhoneAmount").value = ps.amount;
+      document.getElementById("cfgPhoneGuide").value = phoneService.am.guide;
+      document.getElementById("cfgPhoneGuideEn").value = phoneService.en.guide;
       document.getElementById("phoneFeeModal").classList.add("open");
     }
     function closePhoneFeeModal() { document.getElementById("phoneFeeModal").classList.remove("open"); }
@@ -1107,6 +1173,7 @@
       document.getElementById("cfgTelebirr").value = brokerAccounts["ቴሌብር"];
       document.getElementById("cfgCbe").value = brokerAccounts["ንግድ ባንክ"];
       document.getElementById("cfgAbyssinia").value = brokerAccounts["አቢሲኒያ"];
+      document.getElementById("cfgMpesa").value = brokerAccounts["ኤም-ፔሳ"] || "";
       document.getElementById("accountsModal").classList.add("open");
     }
     function closeAccountsModal() { document.getElementById("accountsModal").classList.remove("open"); }
@@ -1114,11 +1181,13 @@
     document.getElementById("roleFeesForm").addEventListener("submit", (e) => {
       e.preventDefault();
       roleFees = {
+        ...roleFees,
         homeApplianceSell: Number(document.getElementById("feeHomeApplianceSell").value),
         workerRegister: Number(document.getElementById("feeWorkerRegister").value),
         hireWorker: Number(document.getElementById("feeHireWorker").value),
         bajajBuy: Number(document.getElementById("feeBajajBuy").value),
         bajajSell: Number(document.getElementById("feeBajajSell").value),
+        urgent7d: Number(document.getElementById("feeUrgent7d").value),
         urgentSale: Number(document.getElementById("feeUrgentSale").value)
       };
       saveAll(); renderAll(); closeRoleFeesModal(); showToast("ተመኖች ተቀምጠዋል።");
@@ -1128,6 +1197,7 @@
       const amt = Number(document.getElementById("cfgPhoneAmount").value);
       phoneService.am.amount = phoneService.en.amount = amt;
       phoneService.am.guide = document.getElementById("cfgPhoneGuide").value.trim();
+      phoneService.en.guide = document.getElementById("cfgPhoneGuideEn").value.trim();
       saveAll(); renderAll(); closePhoneFeeModal(); showToast("ተቀምጧል።");
     });
     document.getElementById("accountsForm").addEventListener("submit", (e) => {
@@ -1136,12 +1206,12 @@
         receiverName: document.getElementById("cfgReceiverName").value.trim(),
         "ቴሌብር": document.getElementById("cfgTelebirr").value.trim(),
         "ንግድ ባንክ": document.getElementById("cfgCbe").value.trim(),
-        "አቢሲኒያ": document.getElementById("cfgAbyssinia").value.trim()
+        "አቢሲኒያ": document.getElementById("cfgAbyssinia").value.trim(),
+        "ኤም-ፔሳ": document.getElementById("cfgMpesa").value.trim()
       };
       saveAll(); renderBrokerAccountDisplays(); closeAccountsModal(); showToast("አካውንቶች ተዘምነዋል።");
     });
 
-    /* Buyer Account */
     async function registerOrVerifyBuyerAccount(rawPhone, rawPin) {
       const phone = sanitizePhone(rawPhone), pin = String(rawPin || "").trim();
       if (!phone) return { ok: false, error: "ትክክለኛ ስልክ ያስገቡ።" };
@@ -1158,45 +1228,57 @@
       loggedInBuyerPhone = res.phone;
       if (sb) {
         for (const item of listings) {
-          const myInq = inquiries.find((q) => q.listingId === item.id && normalizePhone(q.buyerPhone) === loggedInBuyerPhone);
-          const unlocked = await fetchUnlockedPhoneFromSupabase(item.id, loggedInBuyerPhone, myInq?.supabaseSubmissionId || null);
-          if (unlocked?.phone) {
-            item.phone = unlocked.phone;
-            item.unlockedForPhones = Array.from(new Set([...(item.unlockedForPhones || []), loggedInBuyerPhone]));
-          }
+          if (item.sold) continue;
+          const unlocked = await fetchUnlockedPhoneFromSupabase(item.id, loggedInBuyerPhone, null);
+          if (unlocked?.phone) item.phone = unlocked.phone;
+          item.unlockedForPhones = Array.from(new Set([...(item.unlockedForPhones || []), loggedInBuyerPhone]));
         }
+      } else {
+        listings.forEach((item) => {
+          if (!item.sold) item.unlockedForPhones = Array.from(new Set([...(item.unlockedForPhones || []), loggedInBuyerPhone]));
+        });
       }
-      saveAll(); renderBuyerAccountModal(); renderBuyerPage(); showToast("ገብተዋል።");
+      saveAll(); renderBuyerAccountModal(); renderAll(); closeAccountModal(); showToast("ገብተዋል። ስልክ ቁጥሮች በነጻ ተከፍተዋል።");
     }
     function logoutBuyerAccount() {
       loggedInBuyerPhone = ""; savedOnlyMode = false;
       document.getElementById("btnSavedFilter").classList.remove("active");
       document.getElementById("buyerAccountPhone").value = ""; document.getElementById("buyerAccountPin").value = "";
-      renderBuyerAccountModal(); renderBuyerPage(); showToast("ወጥተዋል።", "info");
+      renderBuyerAccountModal(); renderAll(); showToast("ወጥተዋል።", "info");
+    }
+    async function unlockPhoneFree(listingId) {
+      const item = listings.find((x) => x.id === listingId);
+      if (!item) return;
+      if (!loggedInBuyerPhone) {
+        showToast("ስልክ ቁጥር በነጻ ለማየት በመለያዎ (ስልክ + PIN) ይግቡ።", "info");
+        openAccountModal();
+        return;
+      }
+      if (sb) {
+        const unlocked = await fetchUnlockedPhoneFromSupabase(listingId, loggedInBuyerPhone, null);
+        if (unlocked?.phone) item.phone = unlocked.phone;
+      }
+      item.unlockedForPhones = Array.from(new Set([...(item.unlockedForPhones || []), loggedInBuyerPhone]));
+      saveAll(); renderAll();
+      if (sanitizePhone(item.phone)) showToast("ስልክ ቁጥሩ ተከፍቷል።");
+      else showToast("በSupabase RPC/listings ላይ ስልክ ገና አልተመዘገበም።", "info");
     }
     function renderBuyerAccountModal() {
       const statusEl = document.getElementById("buyerSessionStatus"), histEl = document.getElementById("buyerHistoryBox"), logoutBtn = document.getElementById("btnBuyerLogout");
       const sumEl = document.getElementById("buyerSessionSummary");
       if (loggedInBuyerPhone) {
-        const myInq = inquiries.filter((q) => normalizePhone(q.buyerPhone) === loggedInBuyerPhone);
-        const unlockedCnt = listings.filter((i) => i.unlockedForPhones?.includes(loggedInBuyerPhone)).length;
+        const unlockedCnt = listings.filter((i) => !i.sold && i.unlockedForPhones?.includes(loggedInBuyerPhone)).length;
         logoutBtn.style.display = "inline-flex";
-        statusEl.textContent = `መለያ፡ ${loggedInBuyerPhone} | የተከፈቱ ስልኮች፡ ${unlockedCnt} | ጥያቄዎች፡ ${myInq.length}`;
-        sumEl.textContent = `መለያ ${loggedInBuyerPhone} (${unlockedCnt} ስልክ ተከፍቷል)`;
-        histEl.style.display = myInq.length ? "block" : "none";
-        histEl.innerHTML = myInq.map((q) => {
-          const item = listings.find((x) => x.id === q.listingId);
-          const st = q.rejected ? "❌ ተሰርዟል" : (q.payment?.verified ? "✅ ተረጋግጧል" : "⏳ በምርመራ");
-          return `<div class="list-box" style="padding:8px 10px;font-size:0.82rem;"><strong>${escapeHtml(item?.title || "ፖስት")}</strong> — ${formatBirr(q.payment?.amount)} — ${st}${q.rejectionReason ? `<div class="muted">ምክንያት፡ ${escapeHtml(q.rejectionReason)}</div>` : ""}</div>`;
-        }).join("");
+        statusEl.textContent = `መለያ፡ ${loggedInBuyerPhone} | ነጻ የተከፈቱ ፖስቶች፡ ${unlockedCnt}`;
+        sumEl.textContent = `መለያ ${loggedInBuyerPhone} (ነጻ ስልክ ክፍት)`;
+        histEl.style.display = "none";
       } else {
         logoutBtn.style.display = "none"; histEl.style.display = "none";
-        statusEl.textContent = "በስልክና PIN በመግባት የተከፈቱ ስልኮችን ያረጋግጡ።";
-        sumEl.textContent = "የተከፈቱ ስልኮችን ለማየት በመለያዎ ይግቡ።";
+        statusEl.textContent = "በስልክና PIN በመግባት የሁሉንም ፖስቶች ስልክ ቁጥር በነጻ ይመልከቱ።";
+        sumEl.textContent = "በመለያዎ (ስልክ + PIN) ገብተው ስልክ ቁጥር በነጻ ይመልከቱ።";
       }
     }
 
-    /* Navigation & Categories */
     function syncBottomNavState(pageName) {
       document.querySelectorAll(".bottom-nav-btn").forEach((b) => {
         const key = b.dataset.bnav;
@@ -1212,13 +1294,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
       renderAll();
     }
-    async function lockAdmin() {
-      await signOutAdmin();
-      isAdminUnlocked = false;
-      updateAdminNavVisibility();
-      switchPage("buyer");
-      showToast("ተቆልፏል።", "info");
-    }
+    async function lockAdmin() { await signOutAdmin(); isAdminUnlocked = false; updateAdminNavVisibility(); switchPage("buyer"); showToast("ተቆልፏል።", "info"); }
     function selectCategoryCard(cat) {
       document.getElementById("filterCategory").value = cat;
       document.querySelectorAll(".cat-card").forEach((c) => c.classList.toggle("active", c.dataset.cat === cat));
@@ -1262,20 +1338,12 @@
       const pass = document.getElementById("adminPasswordInput").value;
       try {
         const user = await signInAdmin(email, pass);
-        isAdminUnlocked = true;
-        adminEmailSession = user.email || email;
-        updateAdminNavVisibility();
-        closePinModal();
-        setAdminSection(adminSectionMode);
-        switchPage("admin");
+        isAdminUnlocked = true; adminEmailSession = user.email || email;
+        updateAdminNavVisibility(); closePinModal(); setAdminSection(adminSectionMode); switchPage("admin");
         showToast("እንደ አድሚን በSupabase Auth ገብተዋል።");
       } catch (err) {
         if (pass.trim() === getAdminPin()) {
-          isAdminUnlocked = true;
-          updateAdminNavVisibility();
-          closePinModal();
-          setAdminSection(adminSectionMode);
-          switchPage("admin");
+          isAdminUnlocked = true; updateAdminNavVisibility(); closePinModal(); setAdminSection(adminSectionMode); switchPage("admin");
           showToast("በአካባቢ PIN ገብተዋል (ለStorage/RLS Supabase Auth ያስፈልጋል)።", "info");
         } else {
           document.getElementById("pinError").textContent = err?.message || "መግቢያ አልተሳካም።";
@@ -1290,16 +1358,20 @@
       localStorage.setItem(KEYS.pin, n.trim()); showToast("PIN ተቀይሯል።");
     }
 
-    /* Fees & Accounts */
-    function setSellerPromo(isUrgent) {
-      document.getElementById("sellerUrgentSale").checked = Boolean(isUrgent);
-      document.getElementById("promoCardNormal")?.classList.toggle("selected", !isUrgent);
-      document.getElementById("promoCardUrgent")?.classList.toggle("selected", Boolean(isUrgent));
+    function setSellerPromo(days) {
+      const d = Number(days || 0);
+      document.getElementById("sellerPromoDays").value = String(d);
+      document.getElementById("sellerUrgentSale").checked = d > 0;
+      document.getElementById("promoCardNormal")?.classList.toggle("selected", d === 0);
+      document.getElementById("promoCard7d")?.classList.toggle("selected", d === 7);
+      document.getElementById("promoCard30d")?.classList.toggle("selected", d === 30);
       syncRoleFeeSuggestion("seller");
     }
-    function getSuggestedFeeForRole(context, item) {
+    function getSuggestedFeeForRole(context) {
       if (context === "seller") {
-        if (document.getElementById("sellerUrgentSale")?.checked) return { amount: roleFees.urgentSale, reason: `TOP Promo፡ ${formatBirr(roleFees.urgentSale)}` };
+        const days = Number(document.getElementById("sellerPromoDays")?.value || 0);
+        if (days === 30) return { amount: roleFees.urgentSale, reason: `TOP Promo (30 ቀን)፡ ${formatBirr(roleFees.urgentSale)}` };
+        if (days === 7) return { amount: roleFees.urgent7d ?? 500, reason: `TOP Promo (7 ቀን)፡ ${formatBirr(roleFees.urgent7d ?? 500)}` };
         return document.getElementById("sellerCategory")?.value === "ፍሪጅና የቤት ዕቃ"
           ? { amount: roleFees.homeApplianceSell, reason: `የቤት ዕቃ ሻጭ፡ ${formatBirr(roleFees.homeApplianceSell)}` }
           : { amount: roleFees.bajajSell, reason: `ንብረት ማስገቢያ፡ ${formatBirr(roleFees.bajajSell)}` };
@@ -1309,13 +1381,10 @@
         return { amount: amt, reason: `የሰራተኛ ተመን፡ ${formatBirr(amt)}` };
       }
       if (context === "employer") return { amount: roleFees.hireWorker, reason: `የአሰሪ ተመን፡ ${formatBirr(roleFees.hireWorker)}` };
-      if (item?.category === "ሰራተኛና አሰሪ" || item?.isWorkerListing || item?.isEmployerJob) return { amount: roleFees.hireWorker, reason: `ሰራተኛ/ስራ ጥያቄ፡ ${formatBirr(roleFees.hireWorker)}` };
-      if (item?.category === "ባጃጅ" || item?.category === "መኪና") return { amount: roleFees.bajajBuy, reason: `ተሽከርካሪ ጥያቄ፡ ${formatBirr(roleFees.bajajBuy)}` };
-      const ps = getActivePhoneService(); return { amount: ps.amount, reason: `የስልክ ክፍያ፡ ${formatBirr(ps.amount)}` };
+      return { amount: 0, reason: "ነጻ (በመለያ ሲገቡ)" };
     }
     function syncRoleFeeSuggestion(role) {
-      const target = role === "buyer" ? listings.find((x) => x.id === activeInquiryListingId) : null;
-      const info = getSuggestedFeeForRole(role, target);
+      const info = getSuggestedFeeForRole(role);
       const b = document.getElementById(`${role}RecommendedFeeBanner`); if (b) b.innerHTML = `💡 <strong>${escapeHtml(info.reason)}</strong>`;
       const inp = document.getElementById(`${role}PayAmount`); if (inp) inp.value = String(info.amount);
     }
@@ -1325,24 +1394,23 @@
       banner.innerHTML = `${escapeHtml(chosen)} | <code>${escapeHtml(acc)}</code> | <strong>${escapeHtml(brokerAccounts.receiverName)}</strong> <button type="button" class="copy-pill" onclick="copyText('${escapeHtml(acc)}','${escapeHtml(chosen)}')">📋</button>`;
     }
     function renderBrokerAccountDisplays() {
-      const html = `<strong>የክፍያ ዘዴ ይምረጡ</strong> — <span class="muted">ቴሌብር፣ ንግድ ባንክ፣ አቢሲኒያ</span>`;
+      const html = `<strong>Select your payment method</strong> — <span class="muted">ቴሌብር፣ ንግድ ባንክ፣ አቢሲኒያ፣ ኤም-ፔሳ</span>`;
       document.querySelectorAll("[data-accounts-summary]").forEach((el) => { el.innerHTML = html; });
       const sbStatus = sb ? (adminEmailSession ? `Auth: ${adminEmailSession}` : "Connected") : "Local";
-      document.getElementById("adminBrokerAccountsCard").innerHTML = `<strong>ተቀባይ:</strong> ${escapeHtml(brokerAccounts.receiverName)} | <strong>ቴሌብር:</strong> ${escapeHtml(brokerAccounts["ቴሌብር"])} | <strong>CBE:</strong> ${escapeHtml(brokerAccounts["ንግድ ባንክ"])} | <strong>አቢሲኒያ:</strong> ${escapeHtml(brokerAccounts["አቢሲኒያ"])} | <strong>Supabase:</strong> ${escapeHtml(sbStatus)}`;
+      document.getElementById("adminBrokerAccountsCard").innerHTML = `<strong>ተቀባይ:</strong> ${escapeHtml(brokerAccounts.receiverName)} | <strong>ቴሌብር:</strong> ${escapeHtml(brokerAccounts["ቴሌብር"])} | <strong>CBE:</strong> ${escapeHtml(brokerAccounts["ንግድ ባንክ"])} | <strong>አቢሲኒያ:</strong> ${escapeHtml(brokerAccounts["አቢሲኒያ"])} | <strong>M-Pesa:</strong> ${escapeHtml(brokerAccounts["ኤም-ፔሳ"] || "")} | <strong>Supabase:</strong> ${escapeHtml(sbStatus)}`;
       const authBadge = document.getElementById("adminAuthBadge");
       if (authBadge) authBadge.textContent = adminEmailSession ? `Auth: ${adminEmailSession}` : "Alt + A ወይም ራስጌ 5 ጊዜ | Supabase Auth: fbirsh@gmail.com";
-      ["seller", "worker", "employer", "buyer"].forEach((r) => { updateSelectedAccountBanner(r); syncRoleFeeSuggestion(r); });
+      ["seller", "worker", "employer", "buyer"].forEach((r) => { updateSelectedAccountBanner(r); syncRoleFeeSuggestion(r); renderReceiptHelper(r); });
     }
 
-    /* Payments & Media */
     function sanitizePayment(p) {
       if (!p) return null;
       const m = ALLOWED_PAYMENTS.includes(p.method) ? p.method : "ቴሌብር";
-      return { enabled: true, method: m, receiverName: String(p.receiverName || brokerAccounts.receiverName).trim(), accountNumber: String(p.accountNumber || brokerAccounts[m] || "").trim(), amount: Math.max(0, Number(p.amount || 0)), ref: String(p.ref || "").trim(), screenshot: sanitizePhoto(p.screenshot), receiptPath: p.receiptPath || null, idPath: p.idPath || null, verified: Boolean(p.verified) };
+      return { enabled: true, method: m, receiverName: String(p.receiverName || brokerAccounts.receiverName).trim(), accountNumber: String(p.accountNumber || brokerAccounts[m] || "").trim(), amount: Math.max(0, Number(p.amount || 0)), ref: normalizeTxRef(p.ref), screenshot: sanitizePhoto(p.screenshot), receiptPath: p.receiptPath || null, idPath: p.idPath || null, verified: Boolean(p.verified), autoVerifyNote: p.autoVerifyNote || "" };
     }
     const isDuplicateRef = (ref) => {
-      const c = String(ref || "").trim().toLowerCase();
-      return c ? [...submissions, ...workers, ...employers, ...inquiries].some((e) => String(e?.payment?.ref || "").trim().toLowerCase() === c) : false;
+      const c = normalizeTxRef(ref);
+      return c ? [...submissions, ...workers, ...employers, ...inquiries].some((e) => normalizeTxRef(e?.payment?.ref) === c) : false;
     };
     function readImageFile(inp) {
       return new Promise((res) => {
@@ -1362,7 +1430,7 @@
     }
     async function collectMandatoryPayment(role, suggestedAmount = 0, idFile = null) {
       const method = document.getElementById(`${role}PayMethod`).value, amount = Number(document.getElementById(`${role}PayAmount`).value || 0);
-      const ref = document.getElementById(`${role}PayRef`).value.trim();
+      const ref = normalizeTxRef(document.getElementById(`${role}PayRef`).value);
       const fileInp = document.getElementById(`${role}PayScreenshot`);
       const screenshot = await readImageFile(fileInp);
       if (!Number.isFinite(amount) || amount <= 0) { showToast("የገንዘብ መጠን ትክክል አይደለም።", "error"); return { error: true }; }
@@ -1371,33 +1439,49 @@
       }
       if (!ref && !screenshot) { showToast("Transaction ID ወይም ስክሪንሹት ያስገቡ።", "error"); return { error: true }; }
       if (ref && isDuplicateRef(ref)) { showToast("ይህ Transaction ID ተመዝግቧል።", "error"); return { error: true }; }
-
+      if (ref && sb) {
+        const { data: dupRows } = await sb.from("payment_submissions").select("id").ilike("tx_ref", ref).limit(1);
+        if (dupRows && dupRows.length) { showToast("❌ ይህ Transaction ID በSupabase ዳታቤዝ ውስጥ ቀድሞ አለ።", "error"); return { error: true }; }
+      }
       let receiptPath = null, idPath = null;
       if (sb && fileInp?.files?.[0]) {
-        try { const up = await uploadToBucket("receipts", fileInp.files[0], role); receiptPath = up.path; } catch {}
+        try { const up = await uploadToBucket("receipts", fileInp.files[0], role); receiptPath = up.path; }
+        catch (err) { showToast("ደረሰኝ ወደ Supabase Storage አልተጫነም፤ በአካባቢ ተይዟል።", "info"); }
       }
       if (sb && idFile) {
-        try { const up = await uploadToBucket("ids", idFile, role); idPath = up.path; } catch {}
+        try { const up = await uploadToBucket("ids", idFile, role); idPath = up.path; }
+        catch (err) { showToast("መታወቂያ ወደ Supabase Storage አልተጫነም፤ በአካባቢ ተይዟል።", "info"); }
       }
       return { payment: sanitizePayment({ method, receiverName: brokerAccounts.receiverName, accountNumber: brokerAccounts[method], amount, ref, screenshot, receiptPath, idPath, verified: false }), error: false };
     }
-    function renderPaymentProof(pay, key) {
+    function renderPaymentProof(pay, key, type = "", id = "") {
       if (!pay) return "";
       const imgHtml = pay.screenshot ? `<img src="${pay.screenshot}" class="receipt-preview" onclick="openLightboxByKey('${key}', 0)" />` : "";
+      const officialUrl = buildOfficialReceiptUrl(pay.method, pay.ref);
       const signedBtns = [
+        officialUrl ? `<a class="copy-pill" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener">🔗 Verify Online</a>` : "",
+        (type && id && pay.ref && (pay.method === "ቴሌብር" || pay.method === "ንግድ ባንክ"))
+          ? `<button type="button" class="copy-pill" onclick="autoVerifySubmission('${type}','${id}')">⚡ Auto-Verify</button>` : "",
         pay.receiptPath ? `<button type="button" class="copy-pill" onclick="openSignedStorageUrl('receipts','${escapeHtml(pay.receiptPath)}')">ደረሰኝ (Signed)</button>` : "",
         pay.idPath ? `<button type="button" class="copy-pill" onclick="openSignedStorageUrl('ids','${escapeHtml(pay.idPath)}')">መታወቂያ (Signed)</button>` : ""
       ].join("");
-      return `<div class="commission-box"><strong>${escapeHtml(pay.method)}</strong> (${escapeHtml(pay.accountNumber)}) — <strong>${formatBirr(pay.amount)}</strong>${pay.ref ? `<br/>ID: <code>${escapeHtml(pay.ref)}</code>` : ""}<br/><span class="badge ${pay.verified ? "verified" : "swap"}">${pay.verified ? "ተረጋግጧል" : "ለምርመራ"}</span> ${signedBtns}${imgHtml}</div>`;
+      const noteHtml = pay.autoVerifyNote ? `<div class="muted" style="margin-top:4px;">${escapeHtml(pay.autoVerifyNote)}</div>` : "";
+      return `<div class="commission-box"><strong>${escapeHtml(pay.method)}</strong> (${escapeHtml(pay.accountNumber)}) — <strong>${formatBirr(pay.amount)}</strong>${pay.ref ? `<br/>tx_ref: <code>${escapeHtml(pay.ref)}</code>` : ""}<br/><span class="badge ${pay.verified ? "verified" : "swap"}">${pay.verified ? "ተረጋግጧል" : "ለምርመራ"}</span> ${signedBtns}${noteHtml}${imgHtml}</div>`;
+    }
+    async function autoVerifySubmission(type, id) {
+      const col = type === "worker" ? workers : type === "employer" ? employers : (type === "inquiry" ? inquiries : submissions);
+      const entry = col.find((x) => x.id === id);
+      if (!entry?.payment?.ref) return showToast("tx_ref የለውም።", "error");
+      showToast("ኦንላይን ሪሲት በመፈተሽ ላይ...", "info");
+      const res = await runEdgeReceiptVerify(entry.payment.method, entry.payment.ref, entry.payment.amount);
+      entry.payment = { ...sanitizePayment(entry.payment), autoVerifyNote: res.message, verified: res.ok ? true : entry.payment.verified };
+      if (res.ok) await updateSupabaseSubmissionStatus(entry.supabaseSubmissionId, "verified");
+      saveAll(); renderAll();
+      showToast(res.message, res.ok ? "success" : "error");
     }
     async function openSignedStorageUrl(bucket, path) {
-      try {
-        const url = await getAdminSignedUrl(bucket, path, 300);
-        if (!url) return showToast("ፋይል አልተገኘም።", "error");
-        window.open(url, "_blank", "noopener");
-      } catch (err) {
-        showToast("Signed URL ስህተት፡ " + (err?.message || err), "error");
-      }
+      try { const url = await getAdminSignedUrl(bucket, path, 300); if (!url) return showToast("ፋይል አልተገኘም።", "error"); window.open(url, "_blank", "noopener"); }
+      catch (err) { showToast("Signed URL ስህተት፡ " + (err?.message || err), "error"); }
     }
     function toggleCustomRole(selId, grpId, inpId) {
       const other = document.getElementById(selId)?.value === "ሌሎች";
@@ -1406,16 +1490,19 @@
     }
     const getSelectedRole = (selId, inpId) => document.getElementById(selId).value === "ሌሎች" ? (document.getElementById(inpId)?.value.trim() || "ሌሎች") : document.getElementById(selId).value;
 
-    /* Rendering */
     const canBuyerSeePhone = (item) => Boolean(item && sanitizePhone(item.phone) && loggedInBuyerPhone && item.unlockedForPhones?.includes(loggedInBuyerPhone));
     function buildListingCard(item, btnClass = "") {
-      const t = I18N[currentLang], ps = getActivePhoneService(), photos = getPhotos(item), cat = normalizeCategory(item.category);
+      const t = I18N[currentLang], photos = getPhotos(item), cat = normalizeCategory(item.category);
       const priceText = item.isEmployerJob ? `${Number(item.minSalary || 0).toLocaleString()} - ${Number(item.maxSalary || 0).toLocaleString()} ${t.currencySuffix}` : formatBirr(item.price);
       const isSaved = savedIds.includes(item.id), lbKey = registerLightboxPhotos(`item_${item.id}`, photos);
+      const promoLabel = item.promoDays ? `TOP ${item.promoDays}d` : "TOP";
       const phoneBox = canBuyerSeePhone(item)
         ? `<div class="phone-box unlocked">✅ ${escapeHtml(t.phoneUnlocked)} ${escapeHtml(item.phone)} <div style="margin-top:5px;">${callLink(item.phone)}</div></div>`
-        : `<div class="phone-box">🔒 ${escapeHtml(t.phoneLocked)} (${escapeHtml(formatBirr(ps.amount))})</div>`;
-      return `<div class="item-card"><div class="item-img-wrap">${photos.length ? `<img src="${photos[0]}" class="listing-photo" onclick="openLightboxByKey('${lbKey}',0)" />` : `<div class="no-photo-placeholder">📷</div>`}<div class="img-badges"><span class="badge ${item.isWorkerListing || item.isEmployerJob ? "worker-tag" : ""}">${escapeHtml(cat)}</span>${item.urgent ? `<span class="badge urgent">TOP</span>` : ""}</div><button type="button" class="save-btn ${isSaved ? "saved" : ""}" onclick="toggleSaved('${item.id}')">${isSaved ? "♥" : "♡"}</button>${photos.length > 1 ? `<span class="photo-count-pill">📷 ${photos.length}</span>` : ""}</div><div class="item-body"><div class="price-row"><span class="price">${priceText}</span>${item.negotiable ? `<span class="nego-tag">ድርድር</span>` : ""}</div><h4 class="item-title">${escapeHtml(item.title)}</h4><div class="item-loc">📍 ${escapeHtml(item.location)}</div><p class="item-desc">${escapeHtml(item.details)}</p>${phoneBox}</div><div class="item-footer"><button type="button" class="action-btn ${btnClass} full" onclick="openInquiryModal('${item.id}')">${escapeHtml(t.inquiryBtn)}</button></div></div>`;
+        : `<div class="phone-box">🔒 ${escapeHtml(t.phoneLocked)}</div>`;
+      const footerBtn = canBuyerSeePhone(item)
+        ? callLink(item.phone) || `<button type="button" class="action-btn ${btnClass} full" onclick="unlockPhoneFree('${item.id}')">${escapeHtml(t.inquiryBtn)}</button>`
+        : `<button type="button" class="action-btn ${btnClass} full" onclick="unlockPhoneFree('${item.id}')">${escapeHtml(t.inquiryBtn)}</button>`;
+      return `<div class="item-card"><div class="item-img-wrap">${photos.length ? `<img src="${photos[0]}" class="listing-photo" onclick="openLightboxByKey('${lbKey}',0)" />` : `<div class="no-photo-placeholder">📷</div>`}<div class="img-badges"><span class="badge ${item.isWorkerListing || item.isEmployerJob ? "worker-tag" : ""}">${escapeHtml(cat)}</span>${item.urgent ? `<span class="badge urgent">${escapeHtml(promoLabel)}</span>` : ""}</div><button type="button" class="save-btn ${isSaved ? "saved" : ""}" onclick="toggleSaved('${item.id}')">${isSaved ? "♥" : "♡"}</button>${photos.length > 1 ? `<span class="photo-count-pill">📷 ${photos.length}</span>` : ""}</div><div class="item-body"><div class="price-row"><span class="price">${priceText}</span>${item.negotiable ? `<span class="nego-tag">ድርድር</span>` : ""}</div><h4 class="item-title">${escapeHtml(item.title)}</h4><div class="item-loc">📍 ${escapeHtml(item.location)}</div><p class="item-desc">${escapeHtml(item.details)}</p>${phoneBox}</div><div class="item-footer">${footerBtn}</div></div>`;
     }
 
     function renderBuyerPage() {
@@ -1424,8 +1511,7 @@
       const locQ = document.getElementById("filterLocation").value.trim().toLowerCase();
       const minP = document.getElementById("filterMinPrice").value !== "" ? Number(document.getElementById("filterMinPrice").value) : -Infinity;
       const maxP = document.getElementById("filterMaxPrice").value !== "" ? Number(document.getElementById("filterMaxPrice").value) : Infinity;
-      const sort = document.getElementById("sortListings").value;
-      const rawCat = document.getElementById("filterCategory").value;
+      const sort = document.getElementById("sortListings").value, rawCat = document.getElementById("filterCategory").value;
       let items = listings.filter((i) => {
         if (i.sold) return false;
         if (savedOnlyMode && !savedIds.includes(i.id)) return false;
@@ -1447,9 +1533,10 @@
 
     function renderWorkerBrowse() {
       const q = document.getElementById("workerSearchInput").value.trim().toLowerCase(), locQ = document.getElementById("workerLocationInput").value.trim().toLowerCase(), role = document.getElementById("workerFilterRole").value;
-      const minS = document.getElementById("workerMinSalary").value !== "" ? Number(document.getElementById("workerMinSalary").value) : -Infinity;
-      const maxS = document.getElementById("workerMaxSalary").value !== "" ? Number(document.getElementById("workerMaxSalary").value) : Infinity;
-      const items = listings.filter((i) => !i.sold && i.isWorkerListing && (role === "all" || i.role === role || (i.title || "").toLowerCase().includes(role.toLowerCase())) && (!locQ || (i.location || "").toLowerCase().includes(locQ)) && (!q || `${i.role || ""} ${i.details || ""}`.toLowerCase().includes(q)) && Number(i.price || 0) >= minS && Number(i.price || 0) <= maxS);
+      const hasMin = document.getElementById("workerMinSalary").value !== "", hasMax = document.getElementById("workerMaxSalary").value !== "";
+      const minS = hasMin ? Number(document.getElementById("workerMinSalary").value) : -Infinity;
+      const maxS = hasMax ? Number(document.getElementById("workerMaxSalary").value) : Infinity;
+      const items = listings.filter((i) => !i.sold && i.isWorkerListing && (role === "all" || i.role === role || (i.title || "").toLowerCase().includes(role.toLowerCase())) && (!locQ || (i.location || "").toLowerCase().includes(locQ)) && (!q || `${i.role || ""} ${i.details || ""}`.toLowerCase().includes(q)) && (!hasMin || Number(i.price || 0) >= minS) && (!hasMax || Number(i.price || 0) <= maxS));
       document.getElementById("workerBrowseGrid").innerHTML = items.length ? items.map((i) => buildListingCard(i, "worker-btn")).join("") : `<div class="card" style="grid-column:1/-1;text-align:center;"><p class="muted">${escapeHtml(I18N[currentLang].emptyWorker)}</p></div>`;
     }
     function resetWorkerFilter() { ["workerSearchInput","workerLocationInput","workerMinSalary","workerMaxSalary"].forEach((id) => document.getElementById(id).value = ""); document.getElementById("workerFilterRole").value = "all"; renderWorkerBrowse(); }
@@ -1469,7 +1556,7 @@
       document.getElementById("expectedCommission").textContent = formatBirr(active.reduce((s, x) => s + calcFee(x.price, x.feePercent), 0));
       document.getElementById("earnedCommission").textContent = formatBirr(done.reduce((s, x) => s + calcFee(x.price, x.feePercent), 0));
       let verifiedTotal = 0;
-      const byMethod = { "ቴሌብር": 0, "ንግድ ባንክ": 0, "አቢሲኒያ": 0 };
+      const byMethod = { "ቴሌብር": 0, "ንግድ ባንክ": 0, "አቢሲኒያ": 0, "ኤም-ፔሳ": 0 };
       [...submissions, ...workers, ...employers, ...inquiries].forEach((e) => {
         if (e.payment?.verified) {
           const amt = Number(e.payment.amount || 0);
@@ -1478,20 +1565,20 @@
         }
       });
       document.getElementById("verifiedOnlineTotal").textContent = formatBirr(verifiedTotal);
-      document.getElementById("methodBreakdownTotal").innerHTML = `ቴሌብር: ${Number(byMethod["ቴሌብር"]).toLocaleString()}<br/>CBE: ${Number(byMethod["ንግድ ባንክ"]).toLocaleString()}<br/>አቢሲኒያ: ${Number(byMethod["አቢሲኒያ"]).toLocaleString()}`;
+      document.getElementById("methodBreakdownTotal").innerHTML = `ቴሌብር: ${Number(byMethod["ቴሌብር"]).toLocaleString()}<br/>CBE: ${Number(byMethod["ንግድ ባንክ"]).toLocaleString()}<br/>አቢሲኒያ: ${Number(byMethod["አቢሲኒያ"]).toLocaleString()}<br/>M-Pesa: ${Number(byMethod["ኤም-ፔሳ"]).toLocaleString()}`;
 
       const renderSub = (arr, type, titleFn, actionFn) => arr.length ? arr.map((x) => {
         const pay = sanitizePayment(x.payment), key = registerLightboxPhotos(`pay_${type}_${x.id}`, [pay?.screenshot, x.idCard].filter(Boolean));
         const idImg = x.idCard ? `<div style="margin-top:6px;"><span class="badge verified">ID</span><img src="${x.idCard}" class="receipt-preview" onclick="openLightboxByKey('${key}',${pay?.screenshot ? 1 : 0})" /></div>` : "";
-        return `<div class="list-box">${titleFn(x)}${idImg}${renderPaymentProof(pay, key)}<div class="actions">${pay && !pay.verified ? `<button type="button" class="action-btn secondary" onclick="verifySubmissionPayment('${type}','${x.id}')">ክፍያ አረጋግጥ</button>` : ""}${actionFn(x)}</div></div>`;
+        return `<div class="list-box">${titleFn(x)}${idImg}${renderPaymentProof(pay, key, type, x.id)}<div class="actions">${pay && !pay.verified ? `<button type="button" class="action-btn secondary" onclick="verifySubmissionPayment('${type}','${x.id}')">ክፍያ አረጋግጥ</button>` : ""}${actionFn(x)}</div></div>`;
       }).join("") : `<p class="muted">—</p>`;
 
       document.getElementById("workerSubmissionsList").innerHTML = renderSub(workers, "worker", (w) => `<strong>${escapeHtml(w.name)}</strong> — ${escapeHtml(w.role)} (${formatBirr(w.salary)})<div class="muted">${escapeHtml(w.location)} | ${escapeHtml(w.phone)}</div>`, (w) => `<button type="button" class="action-btn" onclick="approveWorker('${w.id}')">አጽድቅ</button><button type="button" class="action-btn danger" onclick="rejectWorker('${w.id}')">ሰርዝ</button>`);
       document.getElementById("employerSubmissionsList").innerHTML = renderSub(employers, "employer", (em) => `<strong>${escapeHtml(em.orgName)}</strong> — ${escapeHtml(em.role)} (${Number(em.minSalary||0).toLocaleString()} - ${Number(em.maxSalary||0).toLocaleString()} ብር)<div class="muted">${escapeHtml(em.location)} | ${escapeHtml(em.phone)}</div>`, (em) => `<button type="button" class="action-btn" onclick="approveEmployer('${em.id}')">አጽድቅ</button><button type="button" class="action-btn danger" onclick="rejectEmployer('${em.id}')">ሰርዝ</button>`);
-      document.getElementById("sellerSubmissionsList").innerHTML = renderSub(submissions, "seller", (s) => `<strong>${escapeHtml(s.title)}</strong> — ${formatBirr(s.price)} (${escapeHtml(normalizeCategory(s.category))})<div class="muted">${escapeHtml(s.location)} | ${escapeHtml(s.sellerPhone)}</div>`, (s) => `<button type="button" class="action-btn" onclick="approveSubmission('${s.id}')">አጽድቅ</button><button type="button" class="action-btn danger" onclick="rejectSubmission('${s.id}')">ሰርዝ</button>`);
+      document.getElementById("sellerSubmissionsList").innerHTML = renderSub(submissions, "seller", (s) => `<strong>${escapeHtml(s.title)}</strong> — ${formatBirr(s.price)} (${escapeHtml(normalizeCategory(s.category))}${s.promoDays ? ` • TOP ${s.promoDays}d` : ""})<div class="muted">${escapeHtml(s.location)} | ${escapeHtml(s.sellerPhone)}</div>`, (s) => `<button type="button" class="action-btn" onclick="approveSubmission('${s.id}')">አጽድቅ</button><button type="button" class="action-btn danger" onclick="rejectSubmission('${s.id}')">ሰርዝ</button>`);
       document.getElementById("inquiriesList").innerHTML = inquiries.length ? inquiries.map((inq) => {
         const target = listings.find((x) => x.id === inq.listingId), pay = sanitizePayment(inq.payment), key = registerLightboxPhotos(`inq_${inq.id}`, [pay?.screenshot]);
-        return `<div class="list-box"><strong>${escapeHtml(inq.buyerName)}</strong> — ${escapeHtml(inq.buyerPhone)} <span class="muted">(${escapeHtml(target?.title || "ፖስት")})</span>${renderPaymentProof(pay, key)}<div class="actions"><button type="button" class="action-btn" onclick="confirmInquiryPayment('${inq.id}')">አረጋግጥና ስልክ ክፈት</button><button type="button" class="action-btn danger" onclick="cancelAndRevokeInquiry('${inq.id}')">ስረዝ</button></div></div>`;
+        return `<div class="list-box"><strong>${escapeHtml(inq.buyerName)}</strong> — ${escapeHtml(inq.buyerPhone)} <span class="muted">(${escapeHtml(target?.title || "ፖስት")})</span>${renderPaymentProof(pay, key, "inquiry", inq.id)}<div class="actions"><button type="button" class="action-btn" onclick="confirmInquiryPayment('${inq.id}')">አረጋግጥና ስልክ ክፈት</button><button type="button" class="action-btn danger" onclick="cancelAndRevokeInquiry('${inq.id}')">ስረዝ</button></div></div>`;
       }).join("") : `<p class="muted">—</p>`;
 
       document.getElementById("adminListingsGrid").innerHTML = listings.length ? listings.map((i) => `<div class="item-card"><div class="item-body"><span class="badge">${escapeHtml(normalizeCategory(i.category))}</span><h4 class="item-title" style="margin-top:6px;">${escapeHtml(i.title)}</h4><div class="item-loc">📍 ${escapeHtml(i.location)}</div><div class="price">${formatBirr(i.price)}</div></div><div class="item-footer"><div class="actions" style="margin:0;"><button type="button" class="action-btn secondary" style="flex:1;" onclick="toggleSold('${i.id}')">${i.sold ? "መልስ" : "ተጠናቋል"}</button><button type="button" class="action-btn danger" style="flex:1;" onclick="deleteListing('${i.id}')">ሰርዝ</button></div></div></div>`).join("") : `<div class="card"><p class="muted">—</p></div>`;
@@ -1503,7 +1590,6 @@
       renderBuyerPage(); renderWorkerBrowse(); renderJobBrowse(); renderAdminPage();
     }
 
-    /* Forms & Admin Actions */
     document.getElementById("sellerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const suggested = getSuggestedFeeForRole("seller").amount;
@@ -1517,11 +1603,12 @@
       }
       const { payment, error } = await collectMandatoryPayment("seller", suggested); if (error) return;
       const finalPhotos = uploadedUrls.length ? uploadedUrls : photos;
-      const entry = { id: crypto.randomUUID(), sellerName: document.getElementById("sellerName").value.trim(), sellerPhone: document.getElementById("sellerPhone").value.trim(), category: normalizeCategory(document.getElementById("sellerCategory").value), urgent: document.getElementById("sellerUrgentSale").checked, negotiable: document.getElementById("sellerNegotiable").checked, price: Number(document.getElementById("sellerPrice").value), commissionPercent: 3, title: document.getElementById("sellerTitle").value.trim(), location: document.getElementById("sellerLocation").value.trim(), photo: finalPhotos[0] || "", photos: finalPhotos, details: document.getElementById("sellerDetails").value.trim(), payment };
+      const promoDays = Number(document.getElementById("sellerPromoDays").value || 0);
+      const entry = { id: crypto.randomUUID(), sellerName: document.getElementById("sellerName").value.trim(), sellerPhone: document.getElementById("sellerPhone").value.trim(), category: normalizeCategory(document.getElementById("sellerCategory").value), urgent: promoDays > 0, promoDays, negotiable: document.getElementById("sellerNegotiable").checked, price: Number(document.getElementById("sellerPrice").value), commissionPercent: 3, title: document.getElementById("sellerTitle").value.trim(), location: document.getElementById("sellerLocation").value.trim(), photo: finalPhotos[0] || "", photos: finalPhotos, details: document.getElementById("sellerDetails").value.trim(), payment };
       submissions.unshift(entry); if (!saveAll()) return submissions.shift();
       const sbRow = await submitPaymentToSupabase({ kind: "seller", partyName: entry.sellerName, partyPhone: entry.sellerPhone, payment, payload: entry });
       if (sbRow?.id) { entry.supabaseSubmissionId = sbRow.id; saveAll(); }
-      e.target.reset(); setSellerPromo(false); renderBrokerAccountDisplays(); showToast("ክፍያው ተመዝግቧል።");
+      e.target.reset(); setSellerPromo(0); renderBrokerAccountDisplays(); showToast("ክፍያው ተመዝግቧል።");
     });
 
     document.getElementById("workerForm").addEventListener("submit", async (e) => {
@@ -1567,9 +1654,7 @@
       const w = workers.find((x) => x.id === id); if (!w?.payment?.verified) return showToast("መጀመሪያ ክፍያ ያረጋግጡ።", "error");
       const p = sanitizePhoto(w.photo);
       const newItem = { id: crypto.randomUUID(), approved: true, category: "ሰራተኛና አሰሪ", isWorkerListing: true, role: w.role, urgent: w.urgent, title: `${w.name} — ${w.role}`, location: w.location, price: Number(w.salary||0), feePercent: 3, phone: w.phone, unlockedForPhones: [], photo: p, photos: p ? [p] : [], details: w.details, sold: false };
-      listings.unshift(newItem);
-      await upsertListingToSupabase(newItem);
-      await updateSupabaseSubmissionStatus(w.supabaseSubmissionId, "approved");
+      listings.unshift(newItem); await upsertListingToSupabase(newItem); await updateSupabaseSubmissionStatus(w.supabaseSubmissionId, "approved");
       workers = workers.filter((x) => x.id !== id); saveAll(); renderAll(); showToast("ታትሟል።");
     }
     async function rejectWorker(id) {
@@ -1582,9 +1667,7 @@
       const em = employers.find((x) => x.id === id); if (!em?.payment?.verified) return showToast("መጀመሪያ ክፍያ ያረጋግጡ።", "error");
       const p = sanitizePhoto(em.photo);
       const newItem = { id: crypto.randomUUID(), approved: true, category: "ሰራተኛና አሰሪ", isEmployerJob: true, role: em.role, title: `${em.orgName} — ${em.role}`, location: em.location, price: Number(em.maxSalary||em.minSalary||0), minSalary: em.minSalary, maxSalary: em.maxSalary, feePercent: 3, phone: em.phone, unlockedForPhones: [], photo: p, photos: p ? [p] : [], details: em.details, sold: false };
-      listings.unshift(newItem);
-      await upsertListingToSupabase(newItem);
-      await updateSupabaseSubmissionStatus(em.supabaseSubmissionId, "approved");
+      listings.unshift(newItem); await upsertListingToSupabase(newItem); await updateSupabaseSubmissionStatus(em.supabaseSubmissionId, "approved");
       employers = employers.filter((x) => x.id !== id); saveAll(); renderAll(); showToast("ታትሟል።");
     }
     async function rejectEmployer(id) {
@@ -1596,10 +1679,8 @@
     async function approveSubmission(id) {
       const s = submissions.find((x) => x.id === id); if (!s?.payment?.verified) return showToast("መጀመሪያ ክፍያ ያረጋግጡ።", "error");
       const photos = getPhotos(s);
-      const newItem = { id: crypto.randomUUID(), approved: true, category: normalizeCategory(s.category), urgent: s.urgent, negotiable: Boolean(s.negotiable), title: s.title, location: s.location, price: s.price, feePercent: s.commissionPercent || 3, phone: s.sellerPhone, unlockedForPhones: [], photo: photos[0]||"", photos, details: s.details, sold: false };
-      listings.unshift(newItem);
-      await upsertListingToSupabase(newItem);
-      await updateSupabaseSubmissionStatus(s.supabaseSubmissionId, "approved");
+      const newItem = { id: crypto.randomUUID(), approved: true, category: normalizeCategory(s.category), urgent: s.urgent, promoDays: s.promoDays || 0, negotiable: Boolean(s.negotiable), title: s.title, location: s.location, price: s.price, feePercent: s.commissionPercent || 3, phone: s.sellerPhone, unlockedForPhones: [], photo: photos[0]||"", photos, details: s.details, sold: false };
+      listings.unshift(newItem); await upsertListingToSupabase(newItem); await updateSupabaseSubmissionStatus(s.supabaseSubmissionId, "approved");
       submissions = submissions.filter((x) => x.id !== id); saveAll(); renderAll(); showToast("ታትሟል።");
     }
     async function rejectSubmission(id) {
@@ -1612,24 +1693,19 @@
       const target = listings.find((x) => x.id === id);
       const nextSold = target ? !target.sold : false;
       listings = listings.map((x) => x.id === id ? { ...x, sold: nextSold } : x);
-      if (sb && target) {
-        await sb.from("listings").update({ approved: !nextSold }).eq("id", id);
-      }
+      if (sb && target) await sb.from("listings").update({ approved: !nextSold }).eq("id", id);
       saveAll(); renderAll();
     };
     const deleteListing = async (id) => {
       listings = listings.filter((x) => x.id !== id);
-      if (sb) {
-        await sb.from("listings").delete().eq("id", id);
-      }
+      if (sb) await sb.from("listings").delete().eq("id", id);
       saveAll(); renderAll();
     };
 
     async function confirmInquiryPayment(id) {
       const inq = inquiries.find((x) => x.id === id); if (!inq?.payment) return;
       if (!listings.some((item) => item.id === inq.listingId)) return showToast("ፖስቱ ተወግዷል።", "error");
-      inq.payment = { ...inq.payment, verified: true };
-      inq.rejected = false;
+      inq.payment = { ...inq.payment, verified: true }; inq.rejected = false;
       const c = normalizePhone(inq.buyerPhone);
       listings = listings.map((i) => i.id === inq.listingId ? { ...i, unlockedForPhones: Array.from(new Set([...(i.unlockedForPhones||[]), c])) } : i);
       await updateSupabaseSubmissionStatus(inq.supabaseSubmissionId, "verified");
@@ -1657,15 +1733,13 @@
     document.getElementById("inquiryForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const listingId = document.getElementById("inquiryListingId").value;
-      const targetItem = listings.find((x) => x.id === listingId);
-      const suggested = getSuggestedFeeForRole("buyer", targetItem).amount;
+      const suggested = getSuggestedFeeForRole("buyer").amount;
       const acc = await registerOrVerifyBuyerAccount(document.getElementById("buyerPhone").value, document.getElementById("buyerPin").value);
       if (!acc.ok) return showToast(acc.error, "error");
       const { payment, error } = await collectMandatoryPayment("buyer", suggested); if (error) return;
       const nameVal = document.getElementById("buyerName").value.trim(), noteVal = document.getElementById("buyerNote").value.trim();
       const entry = { id: crypto.randomUUID(), listingId, buyerName: nameVal, buyerPhone: acc.phone, note: noteVal, payment, createdAt: new Date().toLocaleString() };
-      inquiries.unshift(entry);
-      loggedInBuyerPhone = acc.phone;
+      inquiries.unshift(entry); loggedInBuyerPhone = acc.phone;
       if (!saveAll()) return inquiries.shift();
       const sbRow = await submitPaymentToSupabase({ kind: "inquiry", targetListingId: listingId, partyName: nameVal, partyPhone: acc.phone, pinHash: acc.pinHash, payment, payload: { note: noteVal } });
       if (sbRow?.id) { entry.supabaseSubmissionId = sbRow.id; saveAll(); }
@@ -1693,6 +1767,7 @@
           if (src.buyerAccounts) buyerAccounts = src.buyerAccounts;
           if (src.accounts) brokerAccounts = { ...brokerAccounts, ...src.accounts };
           if (src.roleFees) roleFees = { ...roleFees, ...src.roleFees };
+          if (src.phoneService) phoneService = loadPhoneService();
           if (saveAll()) { renderAll(); showToast("ባክአፕ ተመልሷል።"); }
         } catch { showToast("የJSON ፋይል ትክክል አይደለም።", "error"); }
       };
