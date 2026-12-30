@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="am" data-theme="night">
 <head>
@@ -7,27 +8,41 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
     body { margin: 0; background: #0b1120; color: #f8fafc; min-height: 100vh; }
-    header { background: #071324; border-bottom: 1px solid #1e293b; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: #38bdf8; text-decoration: none; }
-    .container { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+    header { background: #071324; border-bottom: 1px solid #1e293b; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 40; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; color: #38bdf8; text-decoration: none; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 18px 16px 50px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn { background: #111827; color: #cbd5e1; border: 1px solid #1e293b; padding: 9px 14px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+    .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
     .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
-    button, a.btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; background: #22c55e; color: #052e16; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.92rem; }
+    textarea { min-height: 92px; resize: vertical; }
+    button, a.btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; background: #22c55e; color: #052e16; font-size: 0.88rem; }
     button.secondary, a.btn.secondary { background: #334155; color: #f8fafc; }
+    button.info { background: #0284c7; color: #fff; }
     button.danger { background: #dc2626; color: #fff; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .stat { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .stat { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
     .stat-val { font-size: 1.2rem; font-weight: 800; color: #4ade80; margin-top: 4px; }
     .box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .muted { color: #94a3b8; font-size: 0.85rem; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(34,197,94,0.16); color: #4ade80; margin-left: 6px; }
+    .tag.warn { background: rgba(251,146,60,0.18); color: #fb923c; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid #1e293b; padding: 8px 10px; text-align: left; }
+    th { color: #7dd3fc; background: #0f172a; }
+    .table-wrap { overflow-x: auto; }
   </style>
 </head>
 <body>
   <header>
     <a class="brand" href="index.html">⚡ ኒሻን ገበያ — አድሚን</a>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a class="btn secondary" href="index.html">← ወደ ገበያ</a>
       <button type="button" class="danger" onclick="lockAdmin()">ውጣ</button>
     </div>
@@ -46,14 +61,131 @@
     </div>
 
     <div id="panel" style="display:none;">
-      <div class="stats">
-        <div class="stat"><div class="muted">ንቁ ፖስቶች</div><div class="stat-val" id="stActive">0</div></div>
-        <div class="stat"><div class="muted">የሽጥ ጥያቄዎች</div><div class="stat-val" id="stSub">0</div></div>
-        <div class="stat"><div class="muted">ሰራተኞች</div><div class="stat-val" id="stWorkers">0</div></div>
+      <div class="tabs" id="adminTabs">
+        <button type="button" class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 ዳሽቦርድ &amp; ገቢ</button>
+        <button type="button" class="tab-btn" data-tab="pricing" onclick="switchTab('pricing')">🏷️ ካታጎሪ ዋጋ ተመን</button>
+        <button type="button" class="tab-btn" data-tab="accounts" onclick="switchTab('accounts')">💳 አካውንት &amp; ደህንነት</button>
+        <button type="button" class="tab-btn" data-tab="submissions" onclick="switchTab('submissions')">📥 የሽጥ ጥያቄዎች</button>
+        <button type="button" class="tab-btn" data-tab="workers" onclick="switchTab('workers')">🧑‍🍳 ሰራተኞች</button>
+        <button type="button" class="tab-btn" data-tab="listings" onclick="switchTab('listings')">✅ ንቁ ፖስቶች</button>
+        <button type="button" class="tab-btn" data-tab="messages" onclick="switchTab('messages')">✉️ የመልእክት ፎርም</button>
       </div>
-      <div class="card"><h2>የሽጥ ጥያቄዎች</h2><div id="subList"></div></div>
-      <div class="card"><h2>የሰራተኞች ምዝገባ</h2><div id="workerList"></div></div>
-      <div class="card"><h2>ንቁ ፖስቶች</h2><div id="listingList"></div></div>
+
+      <!-- 1. DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="card">
+          <h2 style="margin-top:0;">📊 የገቢ ማጠቃለያ</h2>
+          <div class="stats">
+            <div class="stat"><div class="muted">የተረጋገጠ ገቢ (Verified)</div><div class="stat-val" id="stVerifiedRev">0.00 ብር</div></div>
+            <div class="stat"><div class="muted">ጠቅላላ የተመዘገበ ክፍያ</div><div class="stat-val" id="stTotalRev">0.00 ብር</div></div>
+            <div class="stat"><div class="muted">ንቁ / የጸደቁ ፖስቶች</div><div class="stat-val" id="stActive">0</div></div>
+            <div class="stat"><div class="muted">የሽጥ ጥያቄዎች</div><div class="stat-val" id="stSub">0</div></div>
+            <div class="stat"><div class="muted">ሰራተኞች</div><div class="stat-val" id="stWorkers">0</div></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="secondary" onclick="exportRevenueJson()">የገቢ ሪፖርት አውርድ (JSON)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CATEGORY & SUBCATEGORY PRICING -->
+      <section class="tab-panel" id="tab-pricing">
+        <div class="card">
+          <h2 style="margin-top:0;">🏷️ በካታጎሪና ሰብ-ካታጎሪ የፖስት ዋጋ መተመኛ</h2>
+          <p class="muted">ለእያንዳንዱ ካታጎሪ ወይም ልዩ ሰብ-ካታጎሪ የመደበኛ፣ የ 7-ቀን TOP፣ የ 30-ቀን TOP እና የ Boost ዋጋ በቴክስት/ቁጥር ሳጥን ያስቀምጡ።</p>
+          <div class="form-grid">
+            <div><label>ካታጎሪ</label><select id="feeCategory" onchange="onFeeCategoryChange()"></select></div>
+            <div><label>ሰብ-ካታጎሪ (አማራጭ — ባዶ/አጠቃላይ ከሆነ ለሙሉ ካታጎሪ)</label><select id="feeSubCategory" onchange="loadFeeInputsForSelection()"></select></div>
+            <div><label>መደበኛ ክፍያ (ብር)</label><input id="feeNormal" type="number" min="0" step="1" /></div>
+            <div><label>TOP / 7-ቀን ክፍያ (ብር)</label><input id="feeTop7" type="number" min="0" step="1" /></div>
+            <div><label>TOP / 30-ቀን ክፍያ (ብር)</label><input id="feeTop30" type="number" min="0" step="1" /></div>
+            <div><label>Boost ክፍያ (ብር)</label><input id="feeBoost" type="number" min="0" step="1" /></div>
+          </div>
+          <div class="actions">
+            <button type="button" onclick="saveCategoryFee()">የካታጎሪ ዋጋ አስቀምጥ</button>
+            <button type="button" class="danger" onclick="deleteCategoryFee()">ሰርዝ (ወደ ነባር መልስ)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">የተቀመጡ የካታጎሪ / ሰብ-ካታጎሪ ዋጋዎች</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ካታጎሪ</th>
+                  <th>ሰብ-ካታጎሪ</th>
+                  <th>መደበኛ</th>
+                  <th>TOP 7d</th>
+                  <th>TOP 30d</th>
+                  <th>Boost</th>
+                  <th>እርምጃ</th>
+                </tr>
+              </thead>
+              <tbody id="feeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ACCOUNTS & SECURITY -->
+      <section class="tab-panel" id="tab-accounts">
+        <div class="card">
+          <h2 style="margin-top:0;">💳 የመክፈያ አካውንቶችና ደህንነት</h2>
+          <div class="form-grid">
+            <div><label>የተቀባይ ስም</label><input id="accReceiver" type="text" /></div>
+            <div><label>ቴሌብር አካውንት</label><input id="accTelebirr" type="text" /></div>
+            <div><label>ንግድ ባንክ (CBE) አካውንት</label><input id="accCbe" type="text" /></div>
+            <div><label>የአድሚን PIN ቀይር</label><input id="newAdminPin" type="text" placeholder="ለምሳሌ 1234" /></div>
+          </div>
+          <div class="actions">
+            <button type="button" onclick="saveAccountsAndPin()">አካውንትና PIN አስቀምጥ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SUBMISSIONS -->
+      <section class="tab-panel" id="tab-submissions">
+        <div class="card"><h2 style="margin-top:0;">📥 የሽጥ ጥያቄዎች (Auto-Checked)</h2><div id="subList"></div></div>
+      </section>
+
+      <!-- 5. WORKERS -->
+      <section class="tab-panel" id="tab-workers">
+        <div class="card"><h2 style="margin-top:0;">🧑‍🍳 የሰራተኞች ምዝገባ</h2><div id="workerList"></div></div>
+      </section>
+
+      <!-- 6. LISTINGS -->
+      <section class="tab-panel" id="tab-listings">
+        <div class="card"><h2 style="margin-top:0;">✅ ንቁ ፖስቶች</h2><div id="listingList"></div></div>
+      </section>
+
+      <!-- 7. DEDICATED MESSAGE FORM -->
+      <section class="tab-panel" id="tab-messages">
+        <div class="card">
+          <h2 style="margin-top:0;">✉️ ራሱን የቻለ የመልእክት ፎርም</h2>
+          <form id="adminMsgForm">
+            <div class="form-grid">
+              <div><label>ተቀባይ ስም / ስልክ / መለያ</label><input id="msgTarget" type="text" required placeholder="ምሳሌ፡ ሁሉም ወይም 0977..." /></div>
+              <div>
+                <label>የመልእክት ዓይነት</label>
+                <select id="msgKind">
+                  <option value="notice">ማሳወቂያ (Notice)</option>
+                  <option value="payment">የክፍያ ማረጋገጫ</option>
+                  <option value="warning">ማስጠንቀቂያ</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:10px;"><label>ርዕስ</label><input id="msgSubject" type="text" required placeholder="የመልእክቱ ርዕስ" /></div>
+            <div style="margin-top:10px;"><label>መልእክት</label><textarea id="msgBody" required placeholder="ግልጽ መልእክት እዚህ ይጻፉ..."></textarea></div>
+            <div class="actions"><button type="submit">መልእክት ላክ / አስቀምጥ</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">የተላኩ መልእክቶች</h3>
+          <div id="msgList"></div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -62,11 +194,70 @@
     const SUPABASE_URL = "https://qeebpdbiyzyfopyfwbkf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS";
     const sb = (window.supabase && SUPABASE_URL.startsWith("http")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-    const K = { listings: "nishan_v1_listings", submissions: "nishan_v1_submissions", workers: "nishan_v1_workers", pin: "nishan_v1_admin_pin" };
-    let listings = [], submissions = [], workers = [];
-    const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
-    const save = () => { localStorage.setItem(K.listings, JSON.stringify(listings)); localStorage.setItem(K.submissions, JSON.stringify(submissions)); localStorage.setItem(K.workers, JSON.stringify(workers)); };
+
+    const CATEGORIES_META = [
+      { name: "Servants & Staff", label: "ሰራተኛ / ሰርቫንት", subs: ["__ALL__", "የቤት ሰራተኛ", "ሞግዚት", "ወጥ ቤት / ሼፍ", "ጠባቂ / ዘበኛ", "ሹፌር"] },
+      { name: "Vehicles", label: "ተሽከርካሪዎች", subs: ["__ALL__", "መኪና", "ባጃጅ", "ሞተር ሳይክል", "የመኪና ዕቃ"] },
+      { name: "Property", label: "ንብረት / ቤት", subs: ["__ALL__", "የሚሸጥ ቤት", "የሚከራይ ቤት", "ቦታ / መሬት", "ሱቅ / ቢሮ"] },
+      { name: "Phones & Tablets", label: "ስልክና ታብሌት", subs: ["__ALL__", "ሞባይል ስልክ", "ታብሌት", "አክሰሰሪ"] },
+      { name: "Electronics", label: "ኤሌክትሮኒክስ", subs: ["__ALL__", "ላፕቶፕ", "ቴሌቪዥን", "ካሜራ", "ፕሪንተር"] },
+      { name: "Home, Furniture & Appliances", label: "የቤት ዕቃ", subs: ["__ALL__", "ፍሪጅ", "ሶፋ", "አልጋ", "ምድጃ"] },
+      { name: "Jobs", label: "ክፍት ስራ", subs: ["__ALL__", "የሆቴል ስራ", "ሽያጭ", "ሹፌር", "ጽዳት"] },
+      { name: "Services", label: "አገልግሎቶች", subs: ["__ALL__", "ፎቶና ህትመት", "ትራንስፖርት", "ጥገና", "ዲዛይን"] },
+      { name: "Fashion & Beauty", label: "ፋሽንና ውበት", subs: ["__ALL__", "ልብስ", "ጫማ", "ሽቶ", "ኮስሞቲክስ"] },
+      { name: "Health & Wellness", label: "ጤና", subs: ["__ALL__", "መድሃኒት/ምክር", "ጂም", "የህክምና መሳሪያ"] },
+      { name: "Baby & Kids", label: "ህጻናት", subs: ["__ALL__", "የህጻናት ልብስ", "መጫወቻ", "ጋሪ"] },
+      { name: "Agriculture & Livestock", label: "እርሻና እንስሳት", subs: ["__ALL__", "ከብት", "በግ/ፍየል", "ዶሮ", "ዘር/ማዳበሪያ"] },
+      { name: "Food & Beverages", label: "ምግብና መጠጥ", subs: ["__ALL__", "ቡና/ቅመም", "ማር/ቅቤ", "ኬተሪንግ"] },
+      { name: "Construction & Materials", label: "ግንባታ ዕቃ", subs: ["__ALL__", "ሲሚንቶ", "ብረት", "ቀለም", "ቆርቆሮ"] },
+      { name: "Office & Commercial", label: "ቢሮና ንግድ", subs: ["__ALL__", "የቢሮ ዕቃ", "POS/ካሽ", "ማሽነሪ"] },
+      { name: "Sports & Hobbies", label: "ስፖርት", subs: ["__ALL__", "ኳስ/ትጥቅ", "ቢስክሌት", "ሙዚቃ መሳሪያ"] },
+      { name: "Books & Education", label: "መጽሐፍት", subs: ["__ALL__", "መጽሐፍ", "ኮርስ", "ትምህርት ዕቃ"] },
+      { name: "Pets & Animals", label: "የቤት እንስሳት", subs: ["__ALL__", "ውሻ", "ድመት", "ምግብ"] }
+    ];
+
+    const K = {
+      listings: "nishan_v1_listings",
+      submissions: "nishan_v1_submissions",
+      workers: "nishan_v1_workers",
+      pin: "nishan_v1_admin_pin",
+      accounts: "nishan_v1_accounts",
+      categoryFees: "nishan_v1_category_fees",
+      messages: "nishan_v1_messages"
+    };
+    const DEFAULT_ACCOUNTS = { receiverName: "ብርሃኑ ከፌ", "ቴሌብር": "0977 74 18 16", "ንግድ ባንክ": "100097543546" };
+
+    let listings = [], submissions = [], workers = [], messages = [];
+    let accounts = { ...DEFAULT_ACCOUNTS }, categoryFees = {};
+
+    const loadArr = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+    const loadObj = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+    const save = () => {
+      localStorage.setItem(K.listings, JSON.stringify(listings));
+      localStorage.setItem(K.submissions, JSON.stringify(submissions));
+      localStorage.setItem(K.workers, JSON.stringify(workers));
+    };
     const esc = (s) => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+    const fmtBirr = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ብር";
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
+    }
+
+    function buildReceiptUrl(method, ref) {
+      const r = String(ref || "").trim();
+      if (!r) return "";
+      if (method === "ቴሌብር") return `https://transactioninfo.ethiotelecom.et/receipt/${encodeURIComponent(r)}`;
+      if (method === "ንግድ ባንክ") return `https://apps.cbe.com.et:100/?id=${encodeURIComponent(r)}`;
+      return "";
+    }
+
+    async function purgeServerSms(id, ref) {
+      if (!sb) return;
+      try { if (typeof sb.rpc === "function") await sb.rpc("purge_payment_sms", { p_id: id, p_ref: ref || "" }); } catch (_) {}
+      try { await sb.from("payment_sms_logs").delete().eq("ref", ref || ""); } catch (_) {}
+    }
 
     document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -83,27 +274,199 @@
       if (!ok) return alert("የአድሚን መግቢያ አልተሳካም።");
       document.getElementById("loginCard").style.display = "none";
       document.getElementById("panel").style.display = "block";
+      initFeeSelectors();
+      loadAccountInputs();
       render();
     });
 
-    function lockAdmin() { if (sb) sb.auth.signOut().catch(() => {}); document.getElementById("panel").style.display = "none"; document.getElementById("loginCard").style.display = "block"; }
+    function lockAdmin() {
+      if (sb) sb.auth.signOut().catch(() => {});
+      document.getElementById("panel").style.display = "none";
+      document.getElementById("loginCard").style.display = "block";
+    }
+
+    function initFeeSelectors() {
+      const sel = document.getElementById("feeCategory");
+      sel.innerHTML = CATEGORIES_META.map(c => `<option value="${esc(c.name)}">${esc(c.label)}</option>`).join("");
+      onFeeCategoryChange();
+    }
+    function onFeeCategoryChange() {
+      const cat = CATEGORIES_META.find(c => c.name === document.getElementById("feeCategory").value) || CATEGORIES_META[0];
+      document.getElementById("feeSubCategory").innerHTML = cat.subs.map(s => `<option value="${esc(s)}">${s === "__ALL__" ? "ሁሉም (ካታጎሪ ደረጃ)" : esc(s)}</option>`).join("");
+      loadFeeInputsForSelection();
+    }
+    function feeKey(cat, sub) { return `${cat}::${sub || "__ALL__"}`; }
+    function loadFeeInputsForSelection() {
+      categoryFees = loadObj(K.categoryFees);
+      const k = feeKey(document.getElementById("feeCategory").value, document.getElementById("feeSubCategory").value);
+      const f = categoryFees[k] || { normal: 50, top7: 150, top30: 500, boost: 800 };
+      document.getElementById("feeNormal").value = f.normal ?? 50;
+      document.getElementById("feeTop7").value = f.top7 ?? 150;
+      document.getElementById("feeTop30").value = f.top30 ?? 500;
+      document.getElementById("feeBoost").value = f.boost ?? 800;
+    }
+    function saveCategoryFee() {
+      categoryFees = loadObj(K.categoryFees);
+      const cat = document.getElementById("feeCategory").value;
+      const sub = document.getElementById("feeSubCategory").value;
+      categoryFees[feeKey(cat, sub)] = {
+        category: cat,
+        subCategory: sub,
+        normal: Math.max(0, Number(document.getElementById("feeNormal").value || 0)),
+        top7: Math.max(0, Number(document.getElementById("feeTop7").value || 0)),
+        top30: Math.max(0, Number(document.getElementById("feeTop30").value || 0)),
+        boost: Math.max(0, Number(document.getElementById("feeBoost").value || 0))
+      };
+      localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
+      renderFeeTable();
+      alert("የካታጎሪ ዋጋ ተቀምጧል።");
+    }
+    function deleteCategoryFee(customKey) {
+      categoryFees = loadObj(K.categoryFees);
+      const k = customKey || feeKey(document.getElementById("feeCategory").value, document.getElementById("feeSubCategory").value);
+      delete categoryFees[k];
+      localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
+      loadFeeInputsForSelection();
+      renderFeeTable();
+    }
+    function renderFeeTable() {
+      categoryFees = loadObj(K.categoryFees);
+      const catMap = new Map(CATEGORIES_META.map(c => [c.name, c.label]));
+      const entries = Object.entries(categoryFees);
+      document.getElementById("feeTableBody").innerHTML = entries.length ? entries.map(([k, v]) => `
+        <tr>
+          <td>${esc(catMap.get(v.category) || v.category)}</td>
+          <td>${v.subCategory === "__ALL__" ? "ሁሉም" : esc(v.subCategory)}</td>
+          <td>${fmtBirr(v.normal)}</td>
+          <td>${fmtBirr(v.top7)}</td>
+          <td>${fmtBirr(v.top30)}</td>
+          <td>${fmtBirr(v.boost)}</td>
+          <td><button type="button" class="danger" onclick="deleteCategoryFee('${esc(k)}')">ሰርዝ</button></td>
+        </tr>
+      `).join("") : `<tr><td colspan="7" class="muted">ገና የተቀመጠ ዋጋ የለም።</td></tr>`;
+    }
+
+    function loadAccountInputs() {
+      accounts = { ...DEFAULT_ACCOUNTS, ...loadObj(K.accounts) };
+      document.getElementById("accReceiver").value = accounts.receiverName || "";
+      document.getElementById("accTelebirr").value = accounts["ቴሌብር"] || "";
+      document.getElementById("accCbe").value = accounts["ንግድ ባንክ"] || "";
+      document.getElementById("newAdminPin").value = localStorage.getItem(K.pin) || "1234";
+    }
+    function saveAccountsAndPin() {
+      accounts = {
+        receiverName: document.getElementById("accReceiver").value.trim() || DEFAULT_ACCOUNTS.receiverName,
+        "ቴሌብር": document.getElementById("accTelebirr").value.trim() || DEFAULT_ACCOUNTS["ቴሌብር"],
+        "ንግድ ባንክ": document.getElementById("accCbe").value.trim() || DEFAULT_ACCOUNTS["ንግድ ባንክ"]
+      };
+      localStorage.setItem(K.accounts, JSON.stringify(accounts));
+      const pin = document.getElementById("newAdminPin").value.trim();
+      if (pin.length >= 4) localStorage.setItem(K.pin, pin);
+      alert("አካውንትና PIN ተቀምጠዋል።");
+    }
+
+    function exportRevenueJson() {
+      const allPayments = [...submissions, ...workers, ...listings].map(x => x.payment).filter(Boolean);
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), payments: allPayments }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "nishan-revenue-report.json";
+      a.click();
+    }
+
+    document.getElementById("adminMsgForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      messages = loadArr(K.messages);
+      messages.unshift({
+        id: crypto.randomUUID(),
+        target: document.getElementById("msgTarget").value.trim(),
+        kind: document.getElementById("msgKind").value,
+        subject: document.getElementById("msgSubject").value.trim(),
+        body: document.getElementById("msgBody").value.trim(),
+        createdAt: new Date().toLocaleString()
+      });
+      localStorage.setItem(K.messages, JSON.stringify(messages));
+      document.getElementById("adminMsgForm").reset();
+      renderMessages();
+    });
+    function delMessage(id) {
+      messages = loadArr(K.messages).filter(m => m.id !== id);
+      localStorage.setItem(K.messages, JSON.stringify(messages));
+      renderMessages();
+    }
+    function renderMessages() {
+      messages = loadArr(K.messages);
+      document.getElementById("msgList").innerHTML = messages.length ? messages.map(m => `
+        <div class="box">
+          <strong>${esc(m.subject)}</strong> <span class="tag">${esc(m.kind)}</span>
+          <div class="muted">ለ፡ ${esc(m.target)} | ${esc(m.createdAt)}</div>
+          <div style="margin-top:6px;">${esc(m.body)}</div>
+          <div class="actions"><button type="button" class="danger" onclick="delMessage('${m.id}')">ሰርዝ</button></div>
+        </div>
+      `).join("") : `<p class="muted">መልእክት የለም።</p>`;
+    }
 
     function render() {
-      listings = load(K.listings); submissions = load(K.submissions); workers = load(K.workers);
-      document.getElementById("stActive").textContent = String(listings.filter((x) => !x.sold).length);
+      listings = loadArr(K.listings); submissions = loadArr(K.submissions); workers = loadArr(K.workers);
+      const allPays = [...submissions, ...workers, ...listings].map(x => x.payment).filter(Boolean);
+      const totalRev = allPays.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const verifiedRev = allPays.filter(p => p.verified).reduce((s, p) => s + Number(p.amount || 0), 0);
+
+      document.getElementById("stVerifiedRev").textContent = fmtBirr(verifiedRev);
+      document.getElementById("stTotalRev").textContent = fmtBirr(totalRev);
+      document.getElementById("stActive").textContent = String(listings.filter((x) => !x.sold && !x.pendingAdmin).length);
       document.getElementById("stSub").textContent = String(submissions.length);
       document.getElementById("stWorkers").textContent = String(workers.length);
 
-      document.getElementById("subList").innerHTML = submissions.length ? submissions.map((s) => `<div class="box"><strong>${esc(s.title)}</strong> — ${Number(s.price||0).toLocaleString()} ብር <div class="muted">${esc(s.category)} | ${esc(s.sellerPhone)} | Ref: ${esc(s.payment?.ref || "-")}</div><div class="actions"><button onclick="approveSub('${s.id}')">አጽድቅ</button><button class="danger" onclick="delSub('${s.id}')">ሰርዝ</button></div></div>`).join("") : `<p class="muted">—</p>`;
-      document.getElementById("workerList").innerHTML = workers.length ? workers.map((w) => `<div class="box"><strong>${esc(w.name)}</strong> — ${esc(w.role)} <div class="muted">${esc(w.location)} | ${esc(w.phone)} | Ref: ${esc(w.payment?.ref || "-")}</div><div class="actions"><button onclick="approveWorker('${w.id}')">አጽድቅ</button><button class="danger" onclick="delWorker('${w.id}')">ሰርዝ</button></div></div>`).join("") : `<p class="muted">—</p>`;
-      document.getElementById("listingList").innerHTML = listings.length ? listings.map((l) => `<div class="box"><strong>${esc(l.title)}</strong> — ${Number(l.price||0).toLocaleString()} ብር <div class="muted">${esc(l.category)} | ${esc(l.location)}</div><div class="actions"><button class="danger" onclick="delListing('${l.id}')">ሰርዝ</button></div></div>`).join("") : `<p class="muted">—</p>`;
+      renderFeeTable();
+      renderMessages();
+
+      document.getElementById("subList").innerHTML = submissions.length ? submissions.map((s) => {
+        const method = s.payment?.method || "-", ref = s.payment?.ref || "-";
+        const url = s.payment?.receiptUrl || buildReceiptUrl(method, ref);
+        const smsText = s.payment?.sms ? `<div class="muted" style="margin-top:4px;">SMS: ${esc(s.payment.sms.slice(0, 140))}</div>` : `<div class="muted" style="margin-top:4px;">SMS: ጸድቋል / ተወግዷል</div>`;
+        const tag = s.payment?.verified ? `<span class="tag">Verified</span>` : (s.payment?.autoVerified ? `<span class="tag">Auto-OK</span>` : `<span class="tag warn">Pending</span>`);
+        return `<div class="box"><strong>${esc(s.title)}</strong> — ${Number(s.price||0).toLocaleString()} ብር ${tag}<div class="muted">${esc(s.category)} | ${esc(s.sellerPhone)} | ${esc(method)} | Ref: ${esc(ref)} | ክፍያ: ${fmtBirr(s.payment?.amount || 0)}</div>${smsText}<div class="actions">${url ? `<a class="btn secondary" href="${esc(url)}" target="_blank" rel="noopener">🔍 ሪሲት ቼክ</a>` : ""}<button class="info" onclick="verifySub('${s.id}')">ክፍያ አረጋግጥ</button><button onclick="approveSub('${s.id}')">አጽድቅ &amp; SMS አጽዳ</button><button class="danger" onclick="delSub('${s.id}')">ሰርዝ</button></div></div>`;
+      }).join("") : `<p class="muted">—</p>`;
+
+      document.getElementById("workerList").innerHTML = workers.length ? workers.map((w) => {
+        const method = w.payment?.method || "-", ref = w.payment?.ref || "-";
+        const url = w.payment?.receiptUrl || buildReceiptUrl(method, ref);
+        return `<div class="box"><strong>${esc(w.name)}</strong> — ${esc(w.role)}<div class="muted">${esc(w.location)} | ${esc(w.phone)} | ${esc(method)} | Ref: ${esc(ref)} | ክፍያ: ${fmtBirr(w.payment?.amount || 0)}</div><div class="actions">${url ? `<a class="btn secondary" href="${esc(url)}" target="_blank" rel="noopener">🔍 ሪሲት ቼክ</a>` : ""}<button onclick="approveWorker('${w.id}')">አጽድቅ &amp; SMS አጽዳ</button><button class="danger" onclick="delWorker('${w.id}')">ሰርዝ</button></div></div>`;
+      }).join("") : `<p class="muted">—</p>`;
+
+      document.getElementById("listingList").innerHTML = listings.length ? listings.map((l) => {
+        const st = l.pendingAdmin ? `<span class="tag warn">Pending Review</span>` : `<span class="tag">Approved</span>`;
+        return `<div class="box"><strong>${esc(l.title)}</strong> — ${Number(l.price||0).toLocaleString()} ብር ${st}<div class="muted">${esc(l.category)} | ${esc(l.location)}</div><div class="actions">${l.pendingAdmin ? `<button onclick="approveListing('${l.id}')">አጽድቅ</button>` : ""}<button class="danger" onclick="delListing('${l.id}')">ሰርዝ</button></div></div>`;
+      }).join("") : `<p class="muted">—</p>`;
     }
 
-    async function approveSub(id) { const s = submissions.find((x) => x.id === id); if (!s) return; const item = { id: crypto.randomUUID(), category: s.category, title: s.title, location: s.location, price: s.price, phone: s.sellerPhone, details: s.details, sold: false }; listings.unshift(item); submissions = submissions.filter((x) => x.id !== id); save(); if (sb) await sb.from("listings").upsert({ id: item.id, category: item.category, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true }); render(); }
-    function delSub(id) { submissions = submissions.filter((x) => x.id !== id); save(); render(); }
-    async function approveWorker(id) { const w = workers.find((x) => x.id === id); if (!w) return; const item = { id: crypto.randomUUID(), category: "Servants & Staff", role: w.role, isWorkerListing: true, title: `${w.name} — ${w.role}`, location: w.location, price: w.salary, phone: w.phone, details: w.details, sold: false }; listings.unshift(item); workers = workers.filter((x) => x.id !== id); save(); if (sb) await sb.from("listings").upsert({ id: item.id, category: item.category, role: item.role, is_worker_listing: true, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true }); render(); }
-    function delWorker(id) { workers = workers.filter((x) => x.id !== id); save(); render(); }
+    function verifySub(id) { const s = submissions.find((x) => x.id === id); if (!s) return; s.payment = { ...(s.payment || {}), verified: true }; save(); render(); }
+    async function approveSub(id) {
+      const s = submissions.find((x) => x.id === id); if (!s) return;
+      const existingIdx = listings.findIndex((x) => x.id === s.id);
+      const item = { id: s.id, category: s.category, title: s.title, location: s.location, price: s.price, phone: s.sellerPhone, details: s.details, photo: s.photo || "", sold: false, pendingAdmin: false, payment: { method: s.payment?.method || "", ref: s.payment?.ref || "", amount: s.payment?.amount || 0, verified: true, smsPurged: true } };
+      if (existingIdx >= 0) listings[existingIdx] = item; else listings.unshift(item);
+      submissions = submissions.filter((x) => x.id !== id); save();
+      await purgeServerSms(s.id, s.payment?.ref);
+      if (sb) await sb.from("listings").upsert({ id: item.id, category: item.category, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true, payment_sms: null });
+      render();
+    }
+    async function delSub(id) { const s = submissions.find((x) => x.id === id); submissions = submissions.filter((x) => x.id !== id); listings = listings.filter((x) => x.id !== id); save(); if (s?.payment?.ref) await purgeServerSms(id, s.payment.ref); render(); }
+    async function approveWorker(id) {
+      const w = workers.find((x) => x.id === id); if (!w) return;
+      const existingIdx = listings.findIndex((x) => x.id === w.id);
+      const item = { id: w.id, category: w.category || "Servants & Staff", role: w.role, isWorkerListing: true, title: `${w.name} — ${w.role}`, location: w.location, price: w.salary, phone: w.phone, details: w.details, sold: false, pendingAdmin: false, payment: { method: w.payment?.method || "", ref: w.payment?.ref || "", amount: w.payment?.amount || 0, verified: true, smsPurged: true } };
+      if (existingIdx >= 0) listings[existingIdx] = item; else listings.unshift(item);
+      workers = workers.filter((x) => x.id !== id); save();
+      await purgeServerSms(w.id, w.payment?.ref);
+      if (sb) await sb.from("listings").upsert({ id: item.id, category: item.category, role: item.role, is_worker_listing: true, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true, payment_sms: null });
+      render();
+    }
+    async function delWorker(id) { const w = workers.find((x) => x.id === id); workers = workers.filter((x) => x.id !== id); listings = listings.filter((x) => x.id !== id); save(); if (w?.payment?.ref) await purgeServerSms(id, w.payment.ref); render(); }
+    async function approveListing(id) { const l = listings.find((x) => x.id === id); if (!l) return; l.pendingAdmin = false; if (l.payment) { delete l.payment.sms; l.payment.verified = true; l.payment.smsPurged = true; } save(); await purgeServerSms(id, l.payment?.ref); if (sb) await sb.from("listings").update({ approved: true, payment_sms: null }).eq("id", id); render(); }
     async function delListing(id) { listings = listings.filter((x) => x.id !== id); save(); if (sb) await sb.from("listings").delete().eq("id", id); render(); }
   </script>
 </body>
 </html>
+
