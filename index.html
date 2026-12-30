@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="am" data-theme="day">
 <head>
@@ -6,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ኒሻን ገበያ | Nishan Market</title>
   <style>
+    /* የቀን እና የሌሊት ገጽታ ተለዋዋጮች */
     :root, [data-theme="day"] {
       --primary: #00a843; --header-grad: linear-gradient(135deg, #071324 0%, #0f2544 100%);
       --accent: #f57c00; --buyer: #0284c7; --worker: #334155; --bg: #f1f5f9;
@@ -22,6 +22,8 @@
       --warn-bg: rgba(251, 146, 60, 0.15); --warn-border: rgba(251, 146, 60, 0.35); --danger-bg: rgba(239, 68, 68, 0.16); --danger-text: #f87171;
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
+
+    /* መሠረታዊ አቀማመጥ */
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.45; }
     header { background: var(--header-grad); color: #fff; padding: 10px 18px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(56, 189, 248, 0.28); }
@@ -35,6 +37,8 @@
     .nav-pill-btn { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.3); padding: 7px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
     .nav-pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .sell-cta-btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; }
+
+    /* ጀምበር/ፍለጋ እና ካታጎሪዎች */
     .hero-banner { background: var(--header-grad); color: #fff; padding: 24px 16px 30px; text-align: center; }
     .hero-search-box { max-width: 900px; margin: 12px auto 0; background: #fff; border-radius: 10px; padding: 6px; display: flex; gap: 6px; }
     .hero-search-box input { flex: 1; border: none; background: transparent; color: #0f172a; padding: 10px 14px; font-size: 0.96rem; outline: none; }
@@ -46,6 +50,8 @@
     .cat-card.active { background: var(--badge-bg); border-color: var(--primary); color: var(--badge-text); }
     .cat-icon { font-size: 1.45rem; display: block; margin-bottom: 4px; }
     .cat-name { font-size: 0.75rem; font-weight: 700; line-height: 1.25; }
+
+    /* ገጾች፣ ካርዶች እና ፎርሞች */
     .page { display: none; }
     .page.active { display: block; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
@@ -63,7 +69,7 @@
     .price { font-size: 1.12rem; font-weight: 800; color: var(--primary); }
     .item-title { margin: 4px 0; font-size: 0.98rem; font-weight: 700; }
     .item-loc, .muted { font-size: 0.84rem; color: var(--muted); }
-    .item-desc { margin: 6px 0 0; font-size: 0.84rem; color: var(--text); }
+    .item-desc { margin: 6px 0 0; font-size: 0.84rem; color: var(--text); white-space: pre-line; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .form-group { margin-bottom: 13px; }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
@@ -78,6 +84,8 @@
     button.action-btn.full { width: 100%; }
     button.secondary { background: #64748b; }
     button.accent { background: var(--accent); }
+
+    /* የክፍያ ፓነል እና ፕሮሞሽን */
     .pay-panel { background: var(--card-alt); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 14px; }
     .mandatory-pay-banner { background: var(--danger-bg); border: 1px solid var(--danger-text); color: var(--danger-text); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.84rem; font-weight: 700; }
     .role-fee-highlight, .selected-account-banner { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; padding: 9px 12px; margin-bottom: 10px; font-size: 0.86rem; }
@@ -89,6 +97,8 @@
     .promo-dur-btn { flex: 1; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 8px; padding: 6px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .promo-dur-btn.active { background: var(--primary); color: #fff; }
     .seller-summary-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card-alt); border: 1px solid var(--border); margin-bottom: 12px; font-size: 0.85rem; }
+
+    /* ፕሮፋይል እና ሞዳል */
     .profile-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .profile-tile { background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: left; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; text-decoration: none; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
@@ -100,6 +110,7 @@
   </style>
 </head>
 <body>
+  <!-- የላይኛው አሞሌ (7-tap admin.html መክፈቻ በብራንድ ላይ) -->
   <header>
     <div class="header-inner">
       <div class="brand-left" onclick="onBrandClick()">
@@ -122,6 +133,7 @@
     </div>
   </header>
 
+  <!-- የገበያ ገጽ -->
   <section id="page-buyer" class="page active">
     <div class="hero-banner">
       <h2 data-i18n="heroTitle">በኒሻን ገበያ በሁሉም ካታጎሪዎች ዕቃ፣ አገልግሎት፣ ንብረትና ሰራተኛ ያግኙ</h2>
@@ -133,7 +145,6 @@
     </div>
     <div class="container">
       <div class="cat-grid" id="categoryGrid"></div>
-
       <div class="card" style="padding:12px 14px;">
         <div class="filters-row">
           <select id="filterRegion" onchange="onRegionChange()"></select>
@@ -144,7 +155,6 @@
           <button type="button" class="action-btn secondary" id="resetBtn" data-i18n="resetBtn">ዳግም</button>
         </div>
       </div>
-
       <div class="section-header">
         <h3 data-i18n="listingsHeading">የገበያ ማስታወቂያዎች</h3>
         <span class="muted" id="listingCountLabel">0 ማስታወቂያዎች</span>
@@ -153,6 +163,7 @@
     </div>
   </section>
 
+  <!-- የምዝገባ / ሽያጭ ገጽ -->
   <section id="page-seller" class="page">
     <div class="container">
       <div class="card">
@@ -169,19 +180,27 @@
               <label class="nego-pill" id="postKindEmployerPill"><input type="radio" name="sellerPostKind" value="employer" onchange="onSellerPostKindChange('employer')" /> <span data-i18n="kindEmployer">🏢 አሰሪ ድርጅት ምዝገባ</span></label>
             </div>
           </div>
-          <div class="form-grid">
-            <div class="form-group"><label for="sellerName" data-i18n="nameLabel">ስም / የድርጅት ስም*</label><input id="sellerName" type="text" required /></div>
-            <div class="form-group"><label for="sellerPhone" data-i18n="phoneLabel">ስልክ ቁጥር*</label><input id="sellerPhone" type="tel" required /></div>
-          </div>
+
           <div class="form-grid">
             <div class="form-group"><label for="sellerCategory" data-i18n="catLabel">ካተጎሪ*</label><select id="sellerCategory" required onchange="onSellerCategoryChange()"></select></div>
-            <div class="form-group"><label for="sellerSubCategory" data-i18n="subCatLabel">ሰብ ካተጎሪ*</label><select id="sellerSubCategory" required></select></div>
+            <div class="form-group"><label for="sellerSubCategory" data-i18n="subCatLabel">ሰብ ካተጎሪ*</label><select id="sellerSubCategory" required onchange="onSellerSubCategoryChange()"></select></div>
           </div>
+
+          <!-- በካታጎሪና በሰብ-ካታጎሪ የተለዩ ስፔሲፊክ መስኮች -->
+          <div id="dynamicSpecsBox" class="box" style="display:none; margin-bottom:13px;"></div>
+
+          <div class="form-group"><label id="sellerTitleLabel" for="sellerTitle">ርዕስ*</label><input id="sellerTitle" type="text" required /></div>
+
           <div class="form-grid">
             <div class="form-group"><label id="sellerPriceLabel" for="sellerPrice">ዋጋ (ብር)*</label><input id="sellerPrice" type="number" min="1" required oninput="syncFee()" /></div>
             <div class="form-group"><label for="sellerLocation" data-i18n="locLabel">ክልል / ዞን / ቀበሌ*</label><input id="sellerLocation" type="text" required /></div>
           </div>
-          <div class="form-group"><label id="sellerTitleLabel" for="sellerTitle">ርዕስ*</label><input id="sellerTitle" type="text" required /></div>
+
+          <div class="form-grid">
+            <div class="form-group"><label for="sellerName" data-i18n="nameLabel">ስም / የድርጅት ስም*</label><input id="sellerName" type="text" required /></div>
+            <div class="form-group"><label for="sellerPhone" data-i18n="phoneLabel">ስልክ ቁጥር*</label><input id="sellerPhone" type="tel" required /></div>
+          </div>
+
           <div class="form-group">
             <label data-i18n="promoLabel">ፕሮሞሽን</label>
             <input id="sellerPromoDays" type="hidden" value="0" />
@@ -198,9 +217,11 @@
               <div class="promo-option-card" id="promoCardBoost" onclick="setSellerPromo('boost',30)"><div data-i18n="promoBoost"><strong>⚡ Boost</strong></div><div class="price" id="promoPriceBoost"></div></div>
             </div>
           </div>
+
           <div class="form-group"><label for="sellerDetails" data-i18n="detailsLabel">ዝርዝር መግለጫ</label><textarea id="sellerDetails" maxlength="850"></textarea></div>
           <div class="seller-summary-bar" id="sellerStatusSummary"></div>
 
+          <!-- የክፍያ ክፍል፡ ዲፎልት «ክፍያ ይምረጡ» + አንድ Ref/SMS ሳጥን -->
           <div class="pay-panel" id="sellerPayPanel" style="display:none;">
             <div class="mandatory-pay-banner" data-mandatory-banner></div>
             <div class="role-fee-highlight" id="sellerRecommendedFeeBanner"></div>
@@ -208,7 +229,8 @@
             <div class="form-grid">
               <div class="form-group">
                 <label for="sellerPayMethod" data-i18n="payMethodLabel">የክፍያ ዘዴ (ቴሌብር / ንግድ ባንክ ብቻ)</label>
-                <select id="sellerPayMethod" onchange="updateSelectedAccountBanner('seller')">
+                <select id="sellerPayMethod" onchange="updateSelectedAccountBanner('seller'); syncSellerSubmitState();">
+                  <option value="" selected disabled data-i18n="selectPayOpt">ክፍያ ይምረጡ</option>
                   <option value="ቴሌብር" data-i18n="telebirrOpt">ቴሌብር</option>
                   <option value="ንግድ ባንክ" data-i18n="cbeOpt">ንግድ ባንክ</option>
                 </select>
@@ -220,12 +242,8 @@
             </div>
             <div class="selected-account-banner" id="sellerSelectedAccount"></div>
             <div class="form-group">
-              <label for="sellerPayRef" data-i18n="payRefLabel">ትራንዛክሽን አይዲ (Ref)</label>
-              <input id="sellerPayRef" type="text" oninput="syncSellerSubmitState()" />
-            </div>
-            <div class="form-group">
-              <label for="sellerPaySms" data-i18n="paySmsLabel">የባንክ / ቴሌብር SMS (አማራጭ — አድሚኑ ሲያጸድቅ ይጸዳል)</label>
-              <textarea id="sellerPaySms" oninput="parsePaymentSms()"></textarea>
+              <label for="sellerPayProof" data-i18n="payProofLabel">የክፍያ Ref ወይም SMS (አንድ ቦታ ብቻ)</label>
+              <textarea id="sellerPayProof" oninput="parsePaymentProof()"></textarea>
             </div>
           </div>
 
@@ -235,12 +253,10 @@
     </div>
   </section>
 
-  <section id="page-worker" class="page">
-    <div class="container">
-      <div class="listings-grid" id="workerBrowseGrid"></div>
-    </div>
-  </section>
+  <!-- የሰራተኞች ማሰሻ ገጽ -->
+  <section id="page-worker" class="page"><div class="container"><div class="listings-grid" id="workerBrowseGrid"></div></div></section>
 
+  <!-- የፕሮፋይል ገጽ -->
   <section id="page-profile" class="page">
     <div class="container">
       <div class="card">
@@ -255,6 +271,7 @@
     </div>
   </section>
 
+  <!-- የቅድመ-ዕይታ ሞዳል -->
   <div class="modal-backdrop" id="postPreviewModal" onclick="closePostPreview()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h2 style="margin-top:0;" data-i18n="previewTitle">✅ ፖስትዎ ተፈጥሯል (Auto-Checked)</h2>
@@ -268,23 +285,20 @@
 
   <footer class="app-footer" id="footerText"></footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = "https://qeebpdbiyzyfopyfwbkf.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS";
-    const sb = (window.supabase && SUPABASE_URL.startsWith("http")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
+    // የቋንቋ መዝገብ (አማርኛ / እንግሊዝኛ)
     const I18N = {
       am: {
         brand: "ኒሻን ገበያ", navMarket: "ገበያ", navWorker: "ሰራተኛ", navSell: "+ ሽጥ", navProfile: "ፕሮፋይል",
         heroTitle: "በኒሻን ገበያ በሁሉም ካታጎሪዎች ዕቃ፣ አገልግሎት፣ ንብረትና ሰራተኛ ያግኙ",
-        searchPlaceholder: "ምን ይፈልጋሉ? (ሰራተኛ፣ መኪና፣ ባጃጅ፣ ስልክ...)", searchBtn: "ፈልግ",
+        searchPlaceholder: "ምን ይፈልጋሉ? (መኪና፣ ባጃጅ፣ ስልክ፣ አገልግሎት...)", searchBtn: "ፈልግ",
         allRegions: "🇪🇹 አጠቃላይ ኢትዮጵያ", allZones: "ዞን / ከተማ (ሁሉም)",
         locPlaceholder: "📍 ቀበሌ / ሰፈር (ወጀል፣ ሉማሜ)", minPricePlaceholder: "ዝቅተኛ ዋጋ", maxPricePlaceholder: "ከፍተኛ ዋጋ",
         resetBtn: "ዳግም", listingsHeading: "የገበያ ማስታወቂያዎች", listingsCount: (n) => `${n} ማስታወቂያዎች`,
         sellerHeading: "ምዝገባ (ንብረት / ሰራተኛ / አሰሪ ድርጅት)", clearBtn: "አጽዳ",
         regKindLabel: "የምዝገባ ዓይነት", kindListing: "🛒 ንብረት / ዕቃ ሽያጭ ምዝገባ", kindWorker: "🧑‍🍳 ሰራተኛ ምዝገባ", kindEmployer: "🏢 አሰሪ ድርጅት ምዝገባ",
         nameLabel: "ስም / የድርጅት ስም*", phoneLabel: "ስልክ ቁጥር*", catLabel: "ካተጎሪ*", subCatLabel: "ሰብ ካተጎሪ*",
+        specsTitle: (sub) => `ተጨማሪ ዝርዝር መረጃዎች — ${sub}`,
         priceListing: "ዋጋ (ብር)*", priceWorker: "የሚፈለግ ደመወዝ (ብር)*", priceEmployer: "የሚከፈል ደመወዝ (ብር)*",
         locLabel: "ክልል / ዞን / ቀበሌ*", locInputPlaceholder: "ምሳሌ፡ አማራ ክልል - ምሥራቅ ጎጃም - ወጀል",
         titleListing: "ርዕስ*", titleEmployer: "የድርጅት / ክፍት ስራ ርዕስ*", promoLabel: "ፕሮሞሽን",
@@ -294,9 +308,10 @@
         mandatoryBanner: "⚠️ ቴሌብር ወይም ንግድ ባንክ Ref/SMS ያስገቡ፤ አድሚኑ ሲያጸድቅ SMS ይጸዳል።",
         recommendedFee: (amt) => `💡 የተመከረ የፖስት ክፍያ፡ <strong>${amt}</strong>`,
         accountsSummary: (t, c) => `<strong>አካውንቶች፡</strong> ቴሌብር ${t} | ንግድ ባንክ (CBE) ${c}`,
-        payMethodLabel: "የክፍያ ዘዴ (ቴሌብር / ንግድ ባንክ ብቻ)", telebirrOpt: "ቴሌብር", cbeOpt: "ንግድ ባንክ",
-        payAmountLabel: "የተላከ ገንዘብ (ብር)", payRefLabel: "ትራንዛክሽን አይዲ (Ref)", refPlaceholder: "FT... ወይም ቴሌብር Ref",
-        paySmsLabel: "የባንክ / ቴሌብር SMS (አማራጭ — አድሚኑ ሲያጸድቅ ይጸዳል)", smsPlaceholder: "SMS እዚህ ይለጥፉ...",
+        payMethodLabel: "የክፍያ ዘዴ (ቴሌብር / ንግድ ባንክ ብቻ)", selectPayOpt: "ክፍያ ይምረጡ", telebirrOpt: "ቴሌብር", cbeOpt: "ንግድ ባንክ",
+        selectPayHint: "የአካውንት መረጃ ለማየት ክፍያ ይምረጡ።",
+        payAmountLabel: "የተላከ ገንዘብ (ብር)", payProofLabel: "የክፍያ Ref ወይም SMS (አንድ ቦታ ብቻ)",
+        proofPlaceholder: "FT...፣ ቴሌብር Ref ወይም ሙሉ SMS እዚህ ይለጥፉ...",
         postBtn: "ፖስት አድርግ", submitPayBtn: (amt) => `ክፍያ አያይዘህ ላክ (${amt})`,
         kindLabel: "ዓይነት", kindValListing: "ንብረት/ዕቃ ሽያጭ", kindValWorker: "ሰራተኛ ምዝገባ", kindValEmployer: "አሰሪ ድርጅት",
         feeLabel: "ክፍያ", currency: "ብር", myAds: "📋 የእኔ ማስታወቂያዎች", myAdsSub: "የገቡ ፖስቶች",
@@ -311,13 +326,14 @@
       en: {
         brand: "Nishan Market", navMarket: "Market", navWorker: "Workers", navSell: "+ Sell", navProfile: "Profile",
         heroTitle: "Find items, services, property, jobs, and workers across all categories on Nishan Market",
-        searchPlaceholder: "What are you looking for? (Workers, Cars, Bajaj, Phones...)", searchBtn: "Search",
+        searchPlaceholder: "What are you looking for? (Cars, Bajaj, Phones, Services...)", searchBtn: "Search",
         allRegions: "🇪🇹 All Ethiopia", allZones: "Zone / City (All)",
         locPlaceholder: "📍 Kebele / Area (Wejel, Lumame)", minPricePlaceholder: "Min price", maxPricePlaceholder: "Max price",
         resetBtn: "Reset", listingsHeading: "Marketplace Listings", listingsCount: (n) => `${n} listings`,
         sellerHeading: "Registration (Item / Worker / Employer)", clearBtn: "Clear",
         regKindLabel: "Registration Type", kindListing: "🛒 Item / Product Sale", kindWorker: "🧑‍🍳 Worker Registration", kindEmployer: "🏢 Employer / Company",
         nameLabel: "Name / Company Name*", phoneLabel: "Phone Number*", catLabel: "Category*", subCatLabel: "Sub-category*",
+        specsTitle: (sub) => `Specific Details — ${sub}`,
         priceListing: "Price (ETB)*", priceWorker: "Expected Salary (ETB)*", priceEmployer: "Offered Salary (ETB)*",
         locLabel: "Region / Zone / Kebele*", locInputPlaceholder: "e.g. Amhara - East Gojjam - Wejel",
         titleListing: "Title*", titleEmployer: "Company / Job Title*", promoLabel: "Promotion",
@@ -327,9 +343,10 @@
         mandatoryBanner: "⚠️ Enter Telebirr or CBE Ref/SMS; SMS is purged after admin approval.",
         recommendedFee: (amt) => `💡 Recommended Post Fee: <strong>${amt}</strong>`,
         accountsSummary: (t, c) => `<strong>Accounts:</strong> Telebirr ${t} | CBE ${c}`,
-        payMethodLabel: "Payment Method (Telebirr / CBE only)", telebirrOpt: "Telebirr", cbeOpt: "Commercial Bank (CBE)",
-        payAmountLabel: "Amount Sent (ETB)", payRefLabel: "Transaction ID (Ref)", refPlaceholder: "FT... or Telebirr Ref",
-        paySmsLabel: "Bank / Telebirr SMS (Optional — purged after admin approval)", smsPlaceholder: "Paste SMS here...",
+        payMethodLabel: "Payment Method (Telebirr / CBE only)", selectPayOpt: "Select payment", telebirrOpt: "Telebirr", cbeOpt: "Commercial Bank (CBE)",
+        selectPayHint: "Select payment to view account details.",
+        payAmountLabel: "Amount Sent (ETB)", payProofLabel: "Payment Ref or SMS (Single box)",
+        proofPlaceholder: "Paste FT..., Telebirr Ref, or full SMS here...",
         postBtn: "Post Ad", submitPayBtn: (amt) => `Attach Payment & Submit (${amt})`,
         kindLabel: "Type", kindValListing: "Item Sale", kindValWorker: "Worker", kindValEmployer: "Employer",
         feeLabel: "Fee", currency: "ETB", myAds: "📋 My Ads", myAdsSub: "Submitted posts",
@@ -344,26 +361,17 @@
     };
 
     const ETHIOPIA_REGIONS = {
-      "አማራ ክልል": { en: "Amhara Region", zones: [
-        { am: "ምሥራቅ ጎጃም (ደብረ ማርቆስ፣ ወጀል፣ ሉማሜ)", en: "East Gojjam (Debre Markos, Wejel, Lumame)" },
-        { am: "ምዕራብ ጎጃም", en: "West Gojjam" }, { am: "ባሕር ዳር", en: "Bahir Dar" }, { am: "ጎንደር", en: "Gondar" }, { am: "ደሴ", en: "Dessie" }
-      ]},
-      "ኦሮሚያ ክልል": { en: "Oromia Region", zones: [
-        { am: "አዳማ", en: "Adama" }, { am: "ቢሾፍቱ", en: "Bishoftu" }, { am: "ጅማ", en: "Jimma" }
-      ]},
-      "አዲስ አበባ": { en: "Addis Ababa", zones: [
-        { am: "ቦሌ", en: "Bole" }, { am: "የካ", en: "Yeka" }, { am: "አራዳ", en: "Arada" }
-      ]}
+      "አማራ ክልል": { en: "Amhara Region", zones: [{ am: "ምሥራቅ ጎጃም (ደብረ ማርቆስ፣ ወጀል፣ ሉማሜ)", en: "East Gojjam (Debre Markos, Wejel, Lumame)" }, { am: "ምዕራብ ጎጃም", en: "West Gojjam" }, { am: "ባሕር ዳር", en: "Bahir Dar" }, { am: "ጎንደር", en: "Gondar" }, { am: "ደሴ", en: "Dessie" }] },
+      "ኦሮሚያ ክልል": { en: "Oromia Region", zones: [{ am: "አዳማ", en: "Adama" }, { am: "ቢሾፍቱ", en: "Bishoftu" }, { am: "ጅማ", en: "Jimma" }] },
+      "አዲስ አበባ": { en: "Addis Ababa", zones: [{ am: "ቦሌ", en: "Bole" }, { am: "የካ", en: "Yeka" }, { am: "አራዳ", en: "Arada" }] }
     };
 
     const CATEGORIES_META = [
-      { name: "Servants & Staff", am: "ሰራተኛ / ሰርቫንት", en: "Workers & Staff", icon: "🧑‍🍳", subs: ["የቤት ሰራተኛ", "ሞግዚት", "ወጥ ቤት / ሼፍ", "ጠባቂ / ዘበኛ", "ሹፌር"] },
       { name: "Vehicles", am: "ተሽከርካሪዎች", en: "Vehicles", icon: "🚗", subs: ["መኪና", "ባጃጅ", "ሞተር ሳይክል", "የመኪና ዕቃ"] },
       { name: "Property", am: "ንብረት / ቤት", en: "Property", icon: "🏠", subs: ["የሚሸጥ ቤት", "የሚከራይ ቤት", "ቦታ / መሬት", "ሱቅ / ቢሮ"] },
       { name: "Phones & Tablets", am: "ስልክና ታብሌት", en: "Phones & Tablets", icon: "📱", subs: ["ሞባይል ስልክ", "ታብሌት", "አክሰሰሪ"] },
       { name: "Electronics", am: "ኤሌክትሮኒክስ", en: "Electronics", icon: "💻", subs: ["ላፕቶፕ", "ቴሌቪዥን", "ካሜራ", "ፕሪንተር"] },
       { name: "Home, Furniture & Appliances", am: "የቤት ዕቃ", en: "Home & Furniture", icon: "🛋️", subs: ["ፍሪጅ", "ሶፋ", "አልጋ", "ምድጃ"] },
-      { name: "Jobs", am: "ክፍት ስራ", en: "Jobs", icon: "🧳", subs: ["የሆቴል ስራ", "ሽያጭ", "ሹፌር", "ጽዳት"] },
       { name: "Services", am: "አገልግሎቶች", en: "Services", icon: "🛠️", subs: ["ፎቶና ህትመት", "ትራንስፖርት", "ጥገና", "ዲዛይን"] },
       { name: "Fashion & Beauty", am: "ፋሽንና ውበት", en: "Fashion & Beauty", icon: "👗", subs: ["ልብስ", "ጫማ", "ሽቶ", "ኮስሞቲክስ"] },
       { name: "Health & Wellness", am: "ጤና", en: "Health & Wellness", icon: "🩺", subs: ["መድሃኒት/ምክር", "ጂም", "የህክምና መሳሪያ"] },
@@ -374,49 +382,114 @@
       { name: "Office & Commercial", am: "ቢሮና ንግድ", en: "Office & Commercial", icon: "🏢", subs: ["የቢሮ ዕቃ", "POS/ካሽ", "ማሽነሪ"] },
       { name: "Sports & Hobbies", am: "ስፖርት", en: "Sports & Hobbies", icon: "⚽", subs: ["ኳስ/ትጥቅ", "ቢስክሌት", "ሙዚቃ መሳሪያ"] },
       { name: "Books & Education", am: "መጽሐፍት", en: "Books & Education", icon: "📚", subs: ["መጽሐፍ", "ኮርስ", "ትምህርት ዕቃ"] },
-      { name: "Pets & Animals", am: "የቤት እንስሳት", en: "Pets & Animals", icon: "🐾", subs: ["ውሻ", "ድመት", "ምግብ"] }
+      { name: "Pets & Animals", am: "የቤት እንስሳት", en: "Pets & Animals", icon: "🐾", subs: ["ውሻ", "ድመት", "ምግብ"] },
+      { name: "Servants & Staff", am: "ሰራተኛ / ሰርቫንት", en: "Workers & Staff", icon: "🧑‍🍳", subs: ["የቤት ሰራተኛ", "ሞግዚት", "ወጥ ቤት / ሼፍ", "ጠባቂ / ዘበኛ", "ሹፌር"] },
+      { name: "Jobs", am: "ክፍት ስራ", en: "Jobs", icon: "🧳", subs: ["የሆቴል ስራ", "ሽያጭ", "ሹፌር", "ጽዳት"] }
     ];
 
+    const SUBCATEGORY_SPECS = {
+      "Property::የሚሸጥ ቤት": [
+        { k: "bedrooms", am: "መኝታ ቤት", en: "Bedrooms", ph: "3" },
+        { k: "bathrooms", am: "መታጠቢያ", en: "Bathrooms", ph: "2" },
+        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "200 ካ.ሜ" },
+        { k: "floors", am: "ፎቅ / ወለል", en: "Floors", opts: ["ግራውንድ", "G+1", "G+2", "G+3+"] },
+        { k: "doc", am: "ሰነድ / ካርታ", en: "Title Deed", opts: ["ዲጂታል ካርታ", "ቀድሞ ካርታ", "ውል"] }
+      ],
+      "Property::የሚከራይ ቤት": [
+        { k: "bedrooms", am: "መኝታ ቤት", en: "Bedrooms", ph: "2" },
+        { k: "bathrooms", am: "መታጠቢያ", en: "Bathrooms", ph: "1" },
+        { k: "floors", am: "ፎቅ / ወለል", en: "Floors", opts: ["ግራውንድ", "1ኛ ፎቅ", "2ኛ ፎቅ", "ግቢ ውስጥ"] },
+        { k: "furnished", am: "ዕቃ ያለው / ባዶ", en: "Furnishing", opts: ["ባዶ", "ከፊል ዕቃ", "ሙሉ ዕቃ"] }
+      ],
+      "Property::ቦታ / መሬት": [
+        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "150 ካ.ሜ" },
+        { k: "landUse", am: "የመሬት አጠቃቀም", en: "Land Use", opts: ["መኖሪያ", "ንግድ", "እርሻ", "ኢንዱስትሪ"] },
+        { k: "doc", am: "ሰነድ / ካርታ", en: "Document", opts: ["ካርታ አለው", "ሊዝ / ውል", "ማጣራት ላይ"] }
+      ],
+      "Property::ሱቅ / ቢሮ": [
+        { k: "floor", am: "የወለል ደረጃ", en: "Floor Level", opts: ["ግራውንድ (Ground)", "1ኛ ፎቅ (1st Floor)", "2ኛ ፎቅ (2nd Floor)", "3ኛ+ ፎቅ"] },
+        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "40 ካ.ሜ" },
+        { k: "usage", am: "አገልግሎት / ዓይነት", en: "Type", opts: ["ለሽያጭ", "ለኪራይ"] },
+        { k: "frontage", am: "መግቢያ / በረንዳ", en: "Access", opts: ["ዋና መንገድ ላይ", "ውስጥ ግቢ", "ፓርኪንግ አለው"] }
+      ],
+      "Vehicles::መኪና": [
+        { k: "brand", am: "ብራንድ / ሜክ", en: "Make", ph: "Toyota / Suzuki" },
+        { k: "model", am: "ሞዴል", en: "Model", ph: "Corolla / Dzire" },
+        { k: "year", am: "ዓመተ ምህረት", en: "Year", ph: "2018" },
+        { k: "mileage", am: "ኪሎ ሜትር", en: "Mileage", ph: "65,000 km" },
+        { k: "fuel", am: "ነዳጅ", en: "Fuel", opts: ["ቤንዚን", "ናፍጣ", "ሃይብሪድ", "ኤሌክትሪክ"] },
+        { k: "gear", am: "ማርሽ", en: "Gear", opts: ["ማኑዋል", "አውቶማቲክ"] }
+      ],
+      "Phones & Tablets::ሞባይል ስልክ": [
+        { k: "brand", am: "ብራንድ", en: "Brand", ph: "Samsung / iPhone" },
+        { k: "model", am: "ሞዴል", en: "Model", ph: "M32 / 14 Pro" },
+        { k: "ram", am: "ራም (RAM)", en: "RAM", ph: "6GB / 8GB" },
+        { k: "storage", am: "ስቶሬጅ", en: "Storage", ph: "128GB / 256GB" },
+        { k: "rearCam", am: "የኋላ ካሜራ", en: "Rear Camera", ph: "64MP" },
+        { k: "frontCam", am: "የፊት ካሜራ", en: "Front Camera", ph: "20MP" },
+        { k: "battery", am: "ባትሪ ሁኔታ", en: "Battery", ph: "5000mAh / 95%" },
+        { k: "condition", am: "ሁኔታ", en: "Condition", opts: ["አዲስ", "ያገለገለ"] }
+      ],
+      "Electronics::ላፕቶፕ": [
+        { k: "brand", am: "ብራንድ", en: "Brand", ph: "HP / Dell / Lenovo" },
+        { k: "model", am: "ሞዴል", en: "Model", ph: "EliteBook / Core i5" },
+        { k: "ram", am: "ራም (RAM)", en: "RAM", ph: "8GB / 16GB" },
+        { k: "storage", am: "ስቶሬጅ", en: "Storage", ph: "512GB SSD" },
+        { k: "battery", am: "ባትሪ ሁኔታ", en: "Battery", ph: "3-5 ሰዓት" }
+      ],
+      "Servants & Staff::*": [
+        { k: "exp", am: "የስራ ልምድ", en: "Experience", ph: "2 ዓመት" },
+        { k: "langs", am: "ቋንቋዎች", en: "Languages", ph: "አማርኛ / እንግሊዝኛ" },
+        { k: "shift", am: "የስራ ሰዓት", en: "Shift", opts: ["ሙሉ ጊዜ", "ግማሽ ቀን", "ቀን/ሌሊት"] }
+      ],
+      "Jobs::*": [
+        { k: "exp", am: "የሚፈለግ ልምድ", en: "Required Exp", ph: "1+ ዓመት" },
+        { k: "jobType", am: "የስራ ዓይነት", en: "Job Type", opts: ["ሙሉ ጊዜ", "ግማሽ ቀን", "ኮንትራት"] },
+        { k: "vacancies", am: "ክፍት ቦታ ብዛት", en: "Vacancies", ph: "2" }
+      ],
+      "DEFAULT::*": [
+        { k: "brand", am: "ብራንድ / ዓይነት", en: "Brand / Type", ph: "" },
+        { k: "size", am: "መጠን / ቀለም", en: "Size / Color", ph: "" },
+        { k: "condition", am: "ሁኔታ", en: "Condition", opts: ["አዲስ", "ያገለገለ"] }
+      ]
+    };
+
     const DEFAULT_ACCOUNTS = { receiverName: "ብርሃኑ ከፌ", "ቴሌብር": "0977 74 18 16", "ንግድ ባንክ": "100097543546" };
-    const K = { listings: "nishan_v1_listings", submissions: "nishan_v1_submissions", workers: "nishan_v1_workers", theme: "nishan_v1_theme", lang: "nishan_v1_lang" };
+    const K = { listings: "nishan_v1_listings", submissions: "nishan_v1_submissions", workers: "nishan_v1_workers", theme: "nishan_v1_theme", lang: "nishan_v1_lang", accounts: "nishan_v1_accounts", categoryFees: "nishan_v1_category_fees" };
 
     let sellerPostKind = "listing", sellerPaymentStepOpen = false, activeCategory = "all", brandTapCount = 0, brandTapTimer = null;
     let currentTheme = localStorage.getItem(K.theme) === "night" ? "night" : "day";
     let currentLang = localStorage.getItem(K.lang) === "en" ? "en" : "am";
-    let listings = loadArr(K.listings), submissions = loadArr(K.submissions), workers = loadArr(K.workers);
-    let brokerAccounts = { ...DEFAULT_ACCOUNTS };
+    let listings = [], submissions = [], workers = [], brokerAccounts = { ...DEFAULT_ACCOUNTS }, categoryFees = {};
 
-    function loadArr(k) { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } }
-    function saveAll() { localStorage.setItem(K.listings, JSON.stringify(listings)); localStorage.setItem(K.submissions, JSON.stringify(submissions)); localStorage.setItem(K.workers, JSON.stringify(workers)); }
+    const loadArr = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+    const loadObj = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+    const saveAll = () => { localStorage.setItem(K.listings, JSON.stringify(listings)); localStorage.setItem(K.submissions, JSON.stringify(submissions)); localStorage.setItem(K.workers, JSON.stringify(workers)); };
     const esc = (s) => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
     const fmtBirr = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + I18N[currentLang].currency;
     const catLabel = (c) => currentLang === "en" ? (c.en || c.name) : (c.am || c.name);
 
-    function onBrandClick() {
-      switchPage("buyer");
-      brandTapCount++;
-      clearTimeout(brandTapTimer);
-      brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2400);
-      if (brandTapCount >= 7) { brandTapCount = 0; window.location.href = "admin.html"; }
+    function readAdminConfig() {
+      listings = loadArr(K.listings); submissions = loadArr(K.submissions); workers = loadArr(K.workers);
+      brokerAccounts = { ...DEFAULT_ACCOUNTS, ...loadObj(K.accounts) };
+      categoryFees = loadObj(K.categoryFees);
     }
+
+    function onBrandClick() { switchPage("buyer"); brandTapCount++; clearTimeout(brandTapTimer); brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2400); if (brandTapCount >= 7) { brandTapCount = 0; window.location.href = "admin.html"; } }
 
     function applyStaticI18n() {
       const t = I18N[currentLang];
       document.documentElement.lang = currentLang;
       document.getElementById("brandTitle").textContent = t.brand;
       document.getElementById("langToggleBtn").textContent = t.langBtn;
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.dataset.i18n;
-        if (typeof t[key] === "string") el.innerHTML = t[key];
-      });
+      document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (typeof t[k] === "string") el.innerHTML = t[k]; });
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
       document.getElementById("filterLocation").placeholder = t.locPlaceholder;
       document.getElementById("filterMinPrice").placeholder = t.minPricePlaceholder;
       document.getElementById("filterMaxPrice").placeholder = t.maxPricePlaceholder;
       document.getElementById("sellerLocation").placeholder = t.locInputPlaceholder;
       document.getElementById("sellerDetails").placeholder = t.detailsPlaceholder;
-      document.getElementById("sellerPayRef").placeholder = t.refPlaceholder;
-      document.getElementById("sellerPaySms").placeholder = t.smsPlaceholder;
+      document.getElementById("sellerPayProof").placeholder = t.proofPlaceholder;
       document.getElementById("footerText").innerHTML = t.footer;
       document.getElementById("profileBalanceVal").textContent = fmtBirr(0);
     }
@@ -424,15 +497,13 @@
     function initRegions() {
       const r = document.getElementById("filterRegion"), prev = r.value || "all", t = I18N[currentLang];
       r.innerHTML = `<option value="all">${t.allRegions}</option>` + Object.entries(ETHIOPIA_REGIONS).map(([k, v]) => `<option value="${esc(k)}">${esc(currentLang === "en" ? v.en : k)}</option>`).join("");
-      r.value = prev;
-      onRegionChange(false);
+      r.value = prev; onRegionChange(false);
     }
     function onRegionChange(shouldRender = true) {
       const reg = document.getElementById("filterRegion").value, z = document.getElementById("filterZone"), prev = z.value || "all", t = I18N[currentLang];
       const zones = ETHIOPIA_REGIONS[reg]?.zones || [];
       z.innerHTML = `<option value="all">${t.allZones}</option>` + zones.map(x => `<option value="${esc(x.am)}">${esc(currentLang === "en" ? x.en : x.am)}</option>`).join("");
-      z.value = prev;
-      if (shouldRender) renderBuyerPage();
+      z.value = prev; if (shouldRender) renderBuyerPage();
     }
 
     function getAllCategories() {
@@ -450,10 +521,16 @@
       document.getElementById("categoryGrid").innerHTML =
         `<div class="cat-card ${prevFilter === "all" ? "active" : ""}" data-cat="all" onclick="selectCategoryCard('all')"><span class="cat-icon">🔥</span><span class="cat-name">${esc(t.allChip)}</span></div>` +
         allCats.map(c => `<div class="cat-card ${prevFilter === c.name ? "active" : ""}" data-cat="${esc(c.name)}" onclick="selectCategoryCard('${esc(c.name)}')"><span class="cat-icon">${esc(c.icon)}</span><span class="cat-name">${esc(catLabel(c))}</span></div>`).join("");
-      const selSeller = document.getElementById("sellerCategory"), prevSeller = selSeller.value || "Servants & Staff";
-      selSeller.innerHTML = allCats.map(c => `<option value="${esc(c.name)}">${esc(catLabel(c))}</option>`).join("");
-      selSeller.value = prevSeller;
-      populateSubCats();
+
+      let sellerCats = allCats;
+      if (sellerPostKind === "listing") sellerCats = allCats.filter(c => c.name !== "Servants & Staff" && c.name !== "Jobs");
+      else if (sellerPostKind === "worker") sellerCats = allCats.filter(c => c.name === "Servants & Staff");
+      else if (sellerPostKind === "employer") sellerCats = allCats.filter(c => c.name === "Jobs");
+
+      const selSeller = document.getElementById("sellerCategory"), prevSeller = selSeller.value;
+      selSeller.innerHTML = sellerCats.map(c => `<option value="${esc(c.name)}">${esc(catLabel(c))}</option>`).join("");
+      selSeller.value = sellerCats.some(c => c.name === prevSeller) ? prevSeller : (sellerCats[0]?.name || "");
+      populateSubCats(); renderDynamicSpecs();
     }
 
     function populateSubCats() {
@@ -461,10 +538,34 @@
       document.getElementById("sellerSubCategory").innerHTML = (found?.subs || ["አጠቃላይ"]).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
     }
 
+    function getSpecsForSelection(cat, sub) {
+      return SUBCATEGORY_SPECS[`${cat}::${sub}`] || SUBCATEGORY_SPECS[`${cat}::*`] || SUBCATEGORY_SPECS["DEFAULT::*"];
+    }
+
+    function renderDynamicSpecs() {
+      const box = document.getElementById("dynamicSpecsBox");
+      if (!box) return;
+      const cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value;
+      const fields = getSpecsForSelection(cat, sub);
+      const prevVals = Object.fromEntries(Array.from(box.querySelectorAll("[data-spec-key]")).map(el => [el.dataset.specKey, el.value]));
+      box.style.display = "block";
+      box.innerHTML = `<div style="font-weight:700;margin-bottom:8px;color:var(--primary);">${esc(I18N[currentLang].specsTitle(sub || cat))}</div><div class="form-grid">` +
+        fields.map(f => {
+          const lbl = currentLang === "en" ? f.en : f.am, pv = esc(prevVals[f.k] || "");
+          if (f.opts) return `<div class="form-group" style="margin-bottom:6px;"><label>${esc(lbl)}</label><select data-spec-key="${esc(f.k)}" data-spec-label="${esc(lbl)}"><option value="">—</option>${f.opts.map(o => `<option value="${esc(o)}" ${o === prevVals[f.k] ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
+          return `<div class="form-group" style="margin-bottom:6px;"><label>${esc(lbl)}</label><input type="text" data-spec-key="${esc(f.k)}" data-spec-label="${esc(lbl)}" value="${pv}" placeholder="${esc(f.ph || "")}" /></div>`;
+        }).join("") + `</div>`;
+    }
+
+    function collectDynamicSpecsText() {
+      return Array.from(document.querySelectorAll("#dynamicSpecsBox [data-spec-key]"))
+        .map(el => ({ label: el.dataset.specLabel, val: el.value.trim() }))
+        .filter(x => x.val).map(x => `${x.label}: ${x.val}`).join(" | ");
+    }
+
     function switchPage(page) {
       document.querySelectorAll(".page").forEach((s) => s.classList.toggle("active", s.id === `page-${page}`));
       document.querySelectorAll(".nav-pill-btn[data-page], .sell-cta-btn[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-      if (page === "seller") { renderCategoryControls(); syncFee(); }
       renderAll();
     }
     function toggleTheme() { currentTheme = currentTheme === "day" ? "night" : "day"; document.documentElement.setAttribute("data-theme", currentTheme); localStorage.setItem(K.theme, currentTheme); document.getElementById("themeToggleBtn").textContent = currentTheme === "day" ? "🌙" : "☀️"; }
@@ -472,38 +573,40 @@
     function selectCategoryCard(cat) { activeCategory = cat; document.getElementById("filterCategory").value = cat; document.querySelectorAll(".cat-card").forEach((c) => c.classList.toggle("active", c.dataset.cat === cat)); renderBuyerPage(); }
 
     function onSellerPostKindChange(kind) {
-      sellerPostKind = kind;
-      const t = I18N[currentLang];
+      sellerPostKind = kind; const t = I18N[currentLang];
       document.getElementById("postKindListingPill").classList.toggle("active", kind === "listing");
       document.getElementById("postKindWorkerPill").classList.toggle("active", kind === "worker");
       document.getElementById("postKindEmployerPill").classList.toggle("active", kind === "employer");
       document.getElementById("sellerPriceLabel").textContent = kind === "worker" ? t.priceWorker : (kind === "employer" ? t.priceEmployer : t.priceListing);
       document.getElementById("sellerTitleLabel").textContent = kind === "employer" ? t.titleEmployer : t.titleListing;
-      if (kind === "worker") document.getElementById("sellerCategory").value = "Servants & Staff";
-      if (kind === "employer") document.getElementById("sellerCategory").value = "Jobs";
-      populateSubCats();
-      syncFee();
+      renderCategoryControls(); syncFee();
     }
-    function onSellerCategoryChange() { populateSubCats(); syncFee(); }
+    function onSellerCategoryChange() { populateSubCats(); renderDynamicSpecs(); syncFee(); }
+    function onSellerSubCategoryChange() { renderDynamicSpecs(); syncFee(); }
 
     function calculatePostFee(price, tier, days, kind) {
+      const cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value;
+      const custom = categoryFees[`${cat}::${sub}`] || categoryFees[`${cat}::__ALL__`];
+      if (custom) {
+        if (tier === "boost") return Number(custom.boost ?? 800);
+        if (tier === "top") return Number(days === 30 ? (custom.top30 ?? 500) : (custom.top7 ?? 150));
+        return Number(custom.normal ?? 50);
+      }
       if (kind === "worker") return tier === "boost" ? 500 : (tier === "top" ? 300 : 150);
       if (kind === "employer") return tier === "boost" ? 800 : (tier === "top" ? 500 : 300);
       const p = Math.max(0, Number(price || 0));
       let base = 20, urgent = 50, boost = 80;
-      if (p <= 500) { base = 20; urgent = 50; boost = 80; }
-      else if (p <= 3000) { base = 80; urgent = 150; boost = 250; }
-      else if (p <= 10000) { base = 200; urgent = 500; boost = 750; }
-      else if (p <= 30000) { base = 500; urgent = 1000; boost = 1300; }
-      else { base = 900; urgent = 1200; boost = 1500; }
+      if (p > 30000) { base = 900; urgent = 1200; boost = 1500; }
+      else if (p > 10000) { base = 500; urgent = 1000; boost = 1300; }
+      else if (p > 3000) { base = 200; urgent = 500; boost = 750; }
+      else if (p > 500) { base = 80; urgent = 150; boost = 250; }
       if (tier === "boost") return boost;
       if (tier === "top") return days === 30 ? Math.max(urgent, 1000) : urgent;
       return base;
     }
 
     function setSellerPromo(tier, days) {
-      document.getElementById("sellerPromoTier").value = tier;
-      document.getElementById("sellerPromoDays").value = String(days);
+      document.getElementById("sellerPromoTier").value = tier; document.getElementById("sellerPromoDays").value = String(days);
       document.getElementById("promoCardNormal").classList.toggle("selected", tier === "normal");
       document.getElementById("promoCardTop").classList.toggle("selected", tier === "top");
       document.getElementById("promoCardBoost").classList.toggle("selected", tier === "boost");
@@ -525,6 +628,10 @@
 
     function updateSelectedAccountBanner(role) {
       const m = document.getElementById(`${role}PayMethod`).value;
+      if (!m) {
+        document.getElementById(`${role}SelectedAccount`).innerHTML = I18N[currentLang].selectPayHint;
+        return;
+      }
       document.getElementById(`${role}SelectedAccount`).innerHTML = `${esc(m)} | <code>${esc(brokerAccounts[m] || "")}</code> | <strong>${esc(brokerAccounts.receiverName)}</strong>`;
     }
 
@@ -536,29 +643,48 @@
       return "";
     }
 
-    function parsePaymentSms() {
-      const text = (document.getElementById("sellerPaySms")?.value || "").trim();
-      if (!text) return;
+    // አንድ-ሳጥን Ref ወይም SMS Parser (ተጠቃሚው የመረጠውን ክፍያ ዘዴ ያስቀድማል)
+    function extractRefAndSms(rawText) {
+      const text = String(rawText || "").trim();
+      const ftMatch = text.match(/\b(FT[A-Z0-9]{5,})\b/i);
+      const refMatch = ftMatch || text.match(/(?:ref|trx|transaction\s*id|receipt)[:\s#-]*([A-Z0-9]{5,})/i);
+      const compactMatch = !refMatch && /^[A-Z0-9_-]{6,24}$/i.test(text) ? [null, text] : null;
+      const ref = (refMatch?.[1] || compactMatch?.[1] || "").toUpperCase();
       const amtMatch = text.match(/(?:ETB|Br|ብር)\s*([0-9,]+(?:\.[0-9]{1,2})?)|([0-9,]+(?:\.[0-9]{1,2})?)\s*(?:ETB|Br|ብር)/i);
-      if (amtMatch) { const v = parseFloat((amtMatch[1] || amtMatch[2] || "").replaceAll(",", "")); if (!isNaN(v) && v > 0) document.getElementById("sellerPayAmount").value = String(v); }
-      const refMatch = text.match(/\b(FT[A-Z0-9]{5,})\b/i) || text.match(/(?:ref|trx|transaction\s*id)[:\s#-]*([A-Z0-9]{6,})/i);
-      if (refMatch && refMatch[1]) document.getElementById("sellerPayRef").value = refMatch[1].toUpperCase();
-      const methodEl = document.getElementById("sellerPayMethod");
-      if (/telebirr|ethiotelecom|ቴሌብር/i.test(text)) methodEl.value = "ቴሌብር";
-      else if (/cbe|commercial bank|ንግድ ባንክ|\bFT[A-Z0-9]{5,}\b/i.test(text)) methodEl.value = "ንግድ ባንክ";
-      updateSelectedAccountBanner("seller");
-      syncSellerSubmitState();
+      const amount = amtMatch ? parseFloat((amtMatch[1] || amtMatch[2] || "").replaceAll(",", "")) : NaN;
+      const selectedMethod = document.getElementById("sellerPayMethod").value || "";
+      let method = selectedMethod;
+      if (!method) {
+        if (/cbe|commercial bank|ንግድ ባንክ|\bFT[A-Z0-9]{5,}\b/i.test(text)) method = "ንግድ ባንክ";
+        else if (/telebirr|ethiotelecom|ቴሌብር/i.test(text)) method = "ቴሌብር";
+      }
+      return { ref, amount, method, sms: text };
+    }
+
+    function parsePaymentProof() {
+      const proofEl = document.getElementById("sellerPayProof");
+      if (!proofEl) return;
+      const parsed = extractRefAndSms(proofEl.value);
+      if (!isNaN(parsed.amount) && parsed.amount > 0) document.getElementById("sellerPayAmount").value = String(parsed.amount);
+      if (parsed.method && !document.getElementById("sellerPayMethod").value) {
+        document.getElementById("sellerPayMethod").value = parsed.method;
+      }
+      updateSelectedAccountBanner("seller"); syncSellerSubmitState();
     }
 
     function runAutoPaymentCheck() {
-      const method = document.getElementById("sellerPayMethod").value, ref = document.getElementById("sellerPayRef").value.trim().toUpperCase(), amount = Number(document.getElementById("sellerPayAmount").value || 0);
+      const method = document.getElementById("sellerPayMethod").value || "";
+      const proof = (document.getElementById("sellerPayProof")?.value || "").trim();
+      const parsed = extractRefAndSms(proof), ref = parsed.ref;
+      const amount = Number(document.getElementById("sellerPayAmount").value || 0);
       const expected = calculatePostFee(document.getElementById("sellerPrice").value, document.getElementById("sellerPromoTier").value, Number(document.getElementById("sellerPromoDays").value || 0), sellerPostKind);
-      const usedRefs = new Set([...submissions, ...workers, ...listings].map(x => (x.payment?.ref || "").toUpperCase()));
-      if (method !== "ቴሌብር" && method !== "ንግድ ባንክ") return { ok: false, message: "Telebirr / CBE only." };
-      if (amount < expected) return { ok: false, message: `${fmtBirr(expected)}` };
-      if (!ref || ref.length < 6) return { ok: false, message: "Ref < 6" };
-      if (usedRefs.has(ref)) return { ok: false, message: `${ref} duplicate` };
-      if (method === "ንግድ ባንክ" && !/^FT[A-Z0-9]{5,}$/i.test(ref)) return { ok: false, message: "CBE Ref must start with FT." };
+      const usedRefs = new Set([...submissions, ...workers, ...listings].map(x => (x.payment?.ref || "").toUpperCase()).filter(Boolean));
+      if (!method) return { ok: false, message: currentLang === "en" ? "Please select a payment method." : "እባክዎ የክፍያ ዘዴ ይምረጡ።" };
+      if (method !== "ቴሌብር" && method !== "ንግድ ባንክ") return { ok: false, message: "ቴሌብር / ንግድ ባንክ ብቻ።" };
+      if (amount < expected) return { ok: false, message: `ቢያንስ ${fmtBirr(expected)} ያስፈልጋል።` };
+      if (!ref || ref.length < 5) return { ok: false, message: "የክፍያ Ref ወይም SMS ያስገቡ።" };
+      if (usedRefs.has(ref)) return { ok: false, message: `${ref} ቀድሞ ጥቅም ላይ ውሏል።` };
+      if (method === "ንግድ ባንክ" && !/^FT[A-Z0-9]{5,}$/i.test(ref)) return { ok: false, message: "የCBE Ref በ FT መጀመር አለበት።" };
       return { ok: true, autoVerified: true, receiptUrl: buildReceiptCheckUrl(method, ref), message: `✅ ${method} (${ref}) — Auto-OK` };
     }
 
@@ -570,7 +696,15 @@
       document.getElementById("sellerSubmitBtn").textContent = sellerPaymentStepOpen ? t.submitPayBtn(fmtBirr(amt)) : t.postBtn;
     }
 
-    function clearSellerForm() { document.getElementById("sellerForm").reset(); sellerPaymentStepOpen = false; document.getElementById("sellerPayPanel").style.display = "none"; setSellerPromo("normal", 0); onSellerPostKindChange("listing"); }
+    function clearSellerForm() {
+      document.getElementById("sellerForm").reset();
+      document.getElementById("sellerPayMethod").value = "";
+      sellerPaymentStepOpen = false;
+      document.getElementById("sellerPayPanel").style.display = "none";
+      setSellerPromo("normal", 0);
+      onSellerPostKindChange("listing");
+      updateSelectedAccountBanner("seller");
+    }
 
     function openPostPreview(item) {
       const t = I18N[currentLang], url = item.payment?.receiptUrl || "";
@@ -579,20 +713,26 @@
     }
     function closePostPreview() { document.getElementById("postPreviewModal").classList.remove("open"); }
 
-    document.getElementById("sellerForm").addEventListener("submit", async (e) => {
+    document.getElementById("sellerForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!sellerPaymentStepOpen) { syncFee(); sellerPaymentStepOpen = true; const panel = document.getElementById("sellerPayPanel"); panel.style.display = "block"; updateSelectedAccountBanner("seller"); syncSellerSubmitState(); panel.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-      const check = runAutoPaymentCheck();
-      if (!check.ok) return alert(check.message);
-      const id = crypto.randomUUID(), name = document.getElementById("sellerName").value.trim(), phone = document.getElementById("sellerPhone").value.trim(), cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value, loc = document.getElementById("sellerLocation").value.trim(), price = Number(document.getElementById("sellerPrice").value), title = document.getElementById("sellerTitle").value.trim(), details = document.getElementById("sellerDetails").value.trim(), method = document.getElementById("sellerPayMethod").value, amount = Number(document.getElementById("sellerPayAmount").value || 0), ref = document.getElementById("sellerPayRef").value.trim().toUpperCase(), sms = (document.getElementById("sellerPaySms")?.value || "").trim();
+      if (!sellerPaymentStepOpen) {
+        syncFee(); sellerPaymentStepOpen = true;
+        const panel = document.getElementById("sellerPayPanel");
+        panel.style.display = "block"; updateSelectedAccountBanner("seller"); syncSellerSubmitState();
+        panel.scrollIntoView({ behavior: "smooth", block: "center" }); return;
+      }
+      const check = runAutoPaymentCheck(); if (!check.ok) return alert(check.message);
+      const id = crypto.randomUUID(), name = document.getElementById("sellerName").value.trim(), phone = document.getElementById("sellerPhone").value.trim(), cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value, loc = document.getElementById("sellerLocation").value.trim(), price = Number(document.getElementById("sellerPrice").value), title = document.getElementById("sellerTitle").value.trim();
+      const details = [collectDynamicSpecsText(), document.getElementById("sellerDetails").value.trim()].filter(Boolean).join("\n");
+      const method = document.getElementById("sellerPayMethod").value, amount = Number(document.getElementById("sellerPayAmount").value || 0);
+      const proof = (document.getElementById("sellerPayProof")?.value || "").trim(), parsed = extractRefAndSms(proof);
+      const ref = parsed.ref || proof.toUpperCase(), sms = proof.length > 24 || /\s/.test(proof) ? proof : "";
       const pay = { method, amount, ref, sms, receiptUrl: check.receiptUrl, autoVerified: true, verified: false };
       let previewItem;
       if (sellerPostKind === "worker") { workers.unshift({ id, name, phone, role: sub, category: cat, location: loc, salary: price, details, payment: pay }); previewItem = { id, category: cat, role: sub, isWorkerListing: true, title: `${name} — ${sub}`, location: loc, price, phone, details, sold: false, pendingAdmin: true, payment: pay }; }
       else if (sellerPostKind === "employer") { submissions.unshift({ id, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title: `${name} — ${title}`, location: loc, price, details, isEmployerListing: true, payment: pay }); previewItem = { id, category: cat, isEmployerListing: true, title: `${name} — ${title}`, location: loc, price, phone, details, sold: false, pendingAdmin: true, payment: pay }; }
       else { submissions.unshift({ id, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title, location: loc, price, details, payment: pay }); previewItem = { id, category: cat, title, location: loc, price, phone, details, sold: false, pendingAdmin: true, payment: pay }; }
-      listings.unshift(previewItem); saveAll();
-      if (sb && sms) { try { await sb.from("payment_sms_logs").insert({ post_id: id, method, ref, sms_text: sms }); } catch (_) {} }
-      clearSellerForm(); renderAll(); openPostPreview(previewItem);
+      listings.unshift(previewItem); saveAll(); clearSellerForm(); renderAll(); openPostPreview(previewItem);
     });
 
     function renderBuyerPage() {
@@ -626,11 +766,11 @@
 
     function renderAll() {
       const t = I18N[currentLang];
-      applyStaticI18n(); initRegions(); renderCategoryControls();
+      readAdminConfig(); applyStaticI18n(); initRegions(); renderCategoryControls();
       document.getElementById("profileAdsCount").textContent = String(listings.filter(x => !x.sold).length);
       document.querySelectorAll("[data-mandatory-banner]").forEach((el) => el.textContent = t.mandatoryBanner);
       document.querySelectorAll("[data-accounts-summary]").forEach((el) => el.innerHTML = t.accountsSummary(esc(brokerAccounts["ቴሌብር"]), esc(brokerAccounts["ንግድ ባንክ"])));
-      updateSelectedAccountBanner("seller"); onSellerPostKindChange(sellerPostKind); renderBuyerPage(); renderWorkerBrowse();
+      updateSelectedAccountBanner("seller"); syncFee(); renderBuyerPage(); renderWorkerBrowse();
     }
 
     ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach((id) => document.getElementById(id).addEventListener("input", renderBuyerPage));
