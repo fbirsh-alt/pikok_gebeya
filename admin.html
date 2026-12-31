@@ -135,7 +135,7 @@
             <div><label>የተቀባይ ስም</label><input id="accReceiver" type="text" /></div>
             <div><label>ቴሌብር አካውንት</label><input id="accTelebirr" type="text" /></div>
             <div><label>ንግድ ባንክ (CBE) አካውንት</label><input id="accCbe" type="text" /></div>
-            <div><label>የአድሚን PIN ቀይር</label><input id="newAdminPin" type="text" placeholder="ለምሳሌ 1234" /></div>
+            <div><label>Admin ፓስወርድ ማስታወሻ (እዚህ አይቀየርም)</label><input id="newAdminPin" type="text" placeholder="በSupabase Auth ይቀይሩ" /></div>
           </div>
           <div class="actions">
             <button type="button" onclick="saveAccountsAndPin()">አካውንትና PIN አስቀምጥ</button>
@@ -252,10 +252,56 @@
       return "";
     }
 
+    async function persistAdminRecord(recordType, record) {
+      if (!sb) throw new Error("Supabase connection unavailable");
+      const { error } = await sb.from("nishan_market_records").upsert({ id: `${recordType}:${record.id}`, record_type: recordType, owner_email: record.ownerEmail || null, record_data: record, updated_at: new Date().toISOString() }, { onConflict: "id" });
+      if (error) throw error;
+    }
+    async function removeAdminRecord(recordType, id) {
+      if (!sb) throw new Error("Supabase connection unavailable");
+      const { error } = await sb.from("nishan_market_records").delete().eq("id", `${recordType}:${id}`);
+      if (error) throw error;
+    }
+
     async function purgeServerSms(id, ref) {
       if (!sb) return;
       try { if (typeof sb.rpc === "function") await sb.rpc("purge_payment_sms", { p_id: id, p_ref: ref || "" }); } catch (_) {}
       try { await sb.from("payment_sms_logs").delete().eq("ref", ref || ""); } catch (_) {}
+    }
+
+    // DB-backed admin settings: localStorage is only a temporary cache, Supabase is the source of truth.
+    async function readAdminSetting(settingKey, fallback) {
+      if (!sb) return fallback;
+      const { data, error } = await sb.from("nishan_admin_settings").select("setting_value").eq("setting_key", settingKey).maybeSingle();
+      if (error) { console.warn("Admin setting read:", error.message); return fallback; }
+      return data?.setting_value ?? fallback;
+    }
+    async function writeAdminSetting(settingKey, value) {
+      if (!sb) throw new Error("Supabase connection unavailable");
+      const { error } = await sb.from("nishan_admin_settings").upsert({ setting_key: settingKey, setting_value: value, updated_at: new Date().toISOString() }, { onConflict: "setting_key" });
+      if (error) throw error;
+    }
+    async function loadAdminDataFromDb() {
+      try {
+        const [feeData, accountData, messageData] = await Promise.all([
+          readAdminSetting("category_fees", loadObj(K.categoryFees)),
+          readAdminSetting("payment_accounts", { ...DEFAULT_ACCOUNTS, ...loadObj(K.accounts) }),
+          readAdminSetting("admin_messages", loadArr(K.messages))
+        ]);
+        categoryFees = feeData && typeof feeData === "object" ? feeData : {};
+        accounts = accountData && typeof accountData === "object" ? accountData : { ...DEFAULT_ACCOUNTS };
+        messages = Array.isArray(messageData) ? messageData : [];
+        const { data: marketRows, error: marketError } = await sb.from("nishan_market_records").select("id,record_type,record_data").order("created_at", { ascending: false });
+        if (!marketError && marketRows) {
+          listings = marketRows.filter(r => r.record_type === "listing").map(r => r.record_data);
+          submissions = marketRows.filter(r => r.record_type === "submission").map(r => r.record_data);
+          workers = marketRows.filter(r => r.record_type === "worker").map(r => r.record_data);
+          save();
+        }
+        localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
+        localStorage.setItem(K.accounts, JSON.stringify(accounts));
+        localStorage.setItem(K.messages, JSON.stringify(messages));
+      } catch (err) { console.warn("DB admin data load failed:", err.message); }
     }
 
     document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
@@ -269,10 +315,10 @@
           if (role?.role === "admin") ok = true;
         }
       }
-      if (!ok && pass.trim() === (localStorage.getItem(K.pin) || "1234")) ok = true;
-      if (!ok) return alert("የአድሚን መግቢያ አልተሳካም።");
+      if (!ok) return alert("የAdmin መግቢያ አልተሳካም። Supabase Auth እና user_roles.role='admin' ያረጋግጡ።");
       document.getElementById("loginCard").style.display = "none";
       document.getElementById("panel").style.display = "block";
+      await loadAdminDataFromDb();
       initFeeSelectors();
       loadAccountInputs();
       render();
@@ -304,7 +350,7 @@
       document.getElementById("feeTop30").value = f.top30 ?? 500;
       document.getElementById("feeBoost").value = f.boost ?? 800;
     }
-    function saveCategoryFee() {
+    async function saveCategoryFee() {
       categoryFees = loadObj(K.categoryFees);
       const cat = document.getElementById("feeCategory").value;
       const sub = document.getElementById("feeSubCategory").value;
@@ -317,14 +363,18 @@
         boost: Math.max(0, Number(document.getElementById("feeBoost").value || 0))
       };
       localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
+      try { await writeAdminSetting("category_fees", categoryFees); }
+      catch (err) { alert("ዳታቤዝ ላይ አልተቀመጠም: " + err.message); return; }
       renderFeeTable();
-      alert("የካታጎሪ ዋጋ ተቀምጧል።");
+      alert("የካታጎሪ ዋጋ በSupabase ዳታቤዝ ተቀምጧል።");
     }
-    function deleteCategoryFee(customKey) {
+    async function deleteCategoryFee(customKey) {
       categoryFees = loadObj(K.categoryFees);
       const k = customKey || feeKey(document.getElementById("feeCategory").value, document.getElementById("feeSubCategory").value);
       delete categoryFees[k];
       localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
+      try { await writeAdminSetting("category_fees", categoryFees); }
+      catch (err) { alert("ዳታቤዝ ላይ ለማስቀመጥ አልተቻለም: " + err.message); return; }
       loadFeeInputsForSelection();
       renderFeeTable();
     }
@@ -352,16 +402,18 @@
       document.getElementById("accCbe").value = accounts["ንግድ ባንክ"] || "";
       document.getElementById("newAdminPin").value = localStorage.getItem(K.pin) || "1234";
     }
-    function saveAccountsAndPin() {
+    async function saveAccountsAndPin() {
       accounts = {
         receiverName: document.getElementById("accReceiver").value.trim() || DEFAULT_ACCOUNTS.receiverName,
         "ቴሌብር": document.getElementById("accTelebirr").value.trim() || DEFAULT_ACCOUNTS["ቴሌብር"],
         "ንግድ ባንክ": document.getElementById("accCbe").value.trim() || DEFAULT_ACCOUNTS["ንግድ ባንክ"]
       };
       localStorage.setItem(K.accounts, JSON.stringify(accounts));
+      try { await writeAdminSetting("payment_accounts", accounts); }
+      catch (err) { alert("አካውንቶቹ ዳታቤዝ ላይ አልተቀመጡም: " + err.message); return; }
       const pin = document.getElementById("newAdminPin").value.trim();
-      if (pin.length >= 4) localStorage.setItem(K.pin, pin);
-      alert("አካውንትና PIN ተቀምጠዋል።");
+      if (pin.length >= 4) alert("PIN ከዚህ HTML ውስጥ አይቀመጥም። Supabase Auth ውስጥ የAdmin ፓስወርድ ይቀይሩ።");
+      alert("የክፍያ አካውንቶች በSupabase ዳታቤዝ ተቀምጠዋል።");
     }
 
     function exportRevenueJson() {
@@ -373,7 +425,7 @@
       a.click();
     }
 
-    document.getElementById("adminMsgForm").addEventListener("submit", (e) => {
+    document.getElementById("adminMsgForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       messages = loadArr(K.messages);
       messages.unshift({
@@ -385,12 +437,16 @@
         createdAt: new Date().toLocaleString()
       });
       localStorage.setItem(K.messages, JSON.stringify(messages));
+      try { await writeAdminSetting("admin_messages", messages); }
+      catch (err) { alert("መልእክቱ ዳታቤዝ ላይ አልተቀመጠም: " + err.message); return; }
       document.getElementById("adminMsgForm").reset();
       renderMessages();
     });
-    function delMessage(id) {
+    async function delMessage(id) {
       messages = loadArr(K.messages).filter(m => m.id !== id);
       localStorage.setItem(K.messages, JSON.stringify(messages));
+      try { await writeAdminSetting("admin_messages", messages); }
+      catch (err) { alert("መልእክት መሰረዝ ዳታቤዝ ላይ አልተመዘገበም: " + err.message); return; }
       renderMessages();
     }
     function renderMessages() {
@@ -406,7 +462,7 @@
     }
 
     function render() {
-      listings = loadArr(K.listings); submissions = loadArr(K.submissions); workers = loadArr(K.workers);
+      if (!listings.length && !submissions.length && !workers.length) { listings = loadArr(K.listings); submissions = loadArr(K.submissions); workers = loadArr(K.workers); }
       const allPays = [...submissions, ...workers, ...listings].map(x => x.payment).filter(Boolean);
       const totalRev = allPays.reduce((s, p) => s + Number(p.amount || 0), 0);
       const verifiedRev = allPays.filter(p => p.verified).reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -440,31 +496,33 @@
       }).join("") : `<p class="muted">—</p>`;
     }
 
-    function verifySub(id) { const s = submissions.find((x) => x.id === id); if (!s) return; s.payment = { ...(s.payment || {}), verified: true }; save(); render(); }
+    async function verifySub(id) { const s = submissions.find((x) => x.id === id); if (!s) return; s.payment = { ...(s.payment || {}), verified: true }; save(); await persistAdminRecord("submission", s); render(); }
     async function approveSub(id) {
       const s = submissions.find((x) => x.id === id); if (!s) return;
       const existingIdx = listings.findIndex((x) => x.id === s.id);
       const item = { id: s.id, category: s.category, title: s.title, location: s.location, price: s.price, phone: s.sellerPhone, details: s.details, photo: s.photo || "", sold: false, pendingAdmin: false, payment: { method: s.payment?.method || "", ref: s.payment?.ref || "", amount: s.payment?.amount || 0, verified: true, smsPurged: true } };
       if (existingIdx >= 0) listings[existingIdx] = item; else listings.unshift(item);
       submissions = submissions.filter((x) => x.id !== id); save();
+      await persistAdminRecord("listing", item); await removeAdminRecord("submission", id);
       await purgeServerSms(s.id, s.payment?.ref);
       if (sb) await sb.from("listings").upsert({ id: item.id, category: item.category, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true, payment_sms: null });
       render();
     }
-    async function delSub(id) { const s = submissions.find((x) => x.id === id); submissions = submissions.filter((x) => x.id !== id); listings = listings.filter((x) => x.id !== id); save(); if (s?.payment?.ref) await purgeServerSms(id, s.payment.ref); render(); }
+    async function delSub(id) { const s = submissions.find((x) => x.id === id); submissions = submissions.filter((x) => x.id !== id); listings = listings.filter((x) => x.id !== id); save(); await removeAdminRecord("submission", id); if (s?.payment?.ref) await purgeServerSms(id, s.payment.ref); render(); }
     async function approveWorker(id) {
       const w = workers.find((x) => x.id === id); if (!w) return;
       const existingIdx = listings.findIndex((x) => x.id === w.id);
       const item = { id: w.id, category: w.category || "Servants & Staff", role: w.role, isWorkerListing: true, title: `${w.name} — ${w.role}`, location: w.location, price: w.salary, phone: w.phone, details: w.details, sold: false, pendingAdmin: false, payment: { method: w.payment?.method || "", ref: w.payment?.ref || "", amount: w.payment?.amount || 0, verified: true, smsPurged: true } };
       if (existingIdx >= 0) listings[existingIdx] = item; else listings.unshift(item);
       workers = workers.filter((x) => x.id !== id); save();
+      await persistAdminRecord("listing", item); await removeAdminRecord("worker", id);
       await purgeServerSms(w.id, w.payment?.ref);
       if (sb) await sb.from("listings").upsert({ id: item.id, category: item.category, role: item.role, is_worker_listing: true, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true, payment_sms: null });
       render();
     }
-    async function delWorker(id) { const w = workers.find((x) => x.id === id); workers = workers.filter((x) => x.id !== id); listings = listings.filter((x) => x.id !== id); save(); if (w?.payment?.ref) await purgeServerSms(id, w.payment.ref); render(); }
-    async function approveListing(id) { const l = listings.find((x) => x.id === id); if (!l) return; l.pendingAdmin = false; if (l.payment) { delete l.payment.sms; l.payment.verified = true; l.payment.smsPurged = true; } save(); await purgeServerSms(id, l.payment?.ref); if (sb) await sb.from("listings").update({ approved: true, payment_sms: null }).eq("id", id); render(); }
-    async function delListing(id) { listings = listings.filter((x) => x.id !== id); save(); if (sb) await sb.from("listings").delete().eq("id", id); render(); }
+    async function delWorker(id) { const w = workers.find((x) => x.id === id); workers = workers.filter((x) => x.id !== id); listings = listings.filter((x) => x.id !== id); save(); await removeAdminRecord("worker", id); if (w?.payment?.ref) await purgeServerSms(id, w.payment.ref); render(); }
+    async function approveListing(id) { const l = listings.find((x) => x.id === id); if (!l) return; l.pendingAdmin = false; if (l.payment) { delete l.payment.sms; l.payment.verified = true; l.payment.smsPurged = true; } save(); await persistAdminRecord("listing", l); await purgeServerSms(id, l.payment?.ref); if (sb) await sb.from("listings").update({ approved: true, payment_sms: null }).eq("id", id); render(); }
+    async function delListing(id) { listings = listings.filter((x) => x.id !== id); save(); await removeAdminRecord("listing", id); if (sb) await sb.from("listings").delete().eq("id", id); render(); }
   </script>
 </body>
 </html>

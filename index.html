@@ -60,7 +60,7 @@
     .filters-row input, .filters-row select { flex: 1 1 155px; width: auto; padding: 9px 12px; }
     .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
     .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
-    .item-img-wrap { width: 100%; height: 140px; background: var(--card-alt); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+    .item-img-wrap { width: 100%; height: 170px; background: var(--card-alt); display: flex; align-items: center; justify-content: center; font-size: 2rem; overflow:hidden; } .item-img-wrap img { width:100%; height:100%; object-fit:cover; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 800; background: var(--primary); color: #fff; }
     .badge.warn { background: #d97706; }
     .badge.worker-tag { background: var(--worker); }
@@ -171,6 +171,21 @@
           <h2 style="margin:0;" data-i18n="sellerHeading">ምዝገባ (ንብረት / ሰራተኛ / አሰሪ ድርጅት)</h2>
           <button type="button" class="action-btn secondary" data-i18n="clearBtn" onclick="clearSellerForm()">አጽዳ</button>
         </div>
+        <div class="box" style="border-color:#22c55e;background:#f0fdf4;color:#166534"><strong>🆓 ለጊዜው ነፃ ሁነታ</strong><br>ማስታወቂያ ለመለጠፍ ክፍያ ወይም Ref/SMS አያስፈልግም። በGmail አድራሻዎ የሚለዩትን የራስዎን ማስታወቂያ ያስገቡ።</div>
+        <div class="box" id="accountBox" style="margin:12px 0;border-color:#60a5fa;">
+          <strong>👤 የተጠቃሚ መለያ (Gmail)</strong>
+          <p class="muted" style="margin:6px 0 10px;">ማስታወቂያ ለመለጠፍ በGmail መመዝገብ ወይም መግባት ያስፈልጋል።</p>
+          <div class="form-grid">
+            <div class="form-group"><label for="accountEmail">Gmail አድራሻ</label><input id="accountEmail" type="email" placeholder="name@gmail.com" autocomplete="email" /></div>
+            <div class="form-group"><label for="accountPassword">የይለፍ ቃል</label><input id="accountPassword" type="password" minlength="6" autocomplete="current-password" placeholder="ቢያንስ 6 ቁምፊ" /></div>
+          </div>
+          <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="action-btn" id="accountSignupBtn" onclick="nishanSignup()">በGmail መመዝገብ</button>
+            <button type="button" class="action-btn secondary" id="accountLoginBtn" onclick="nishanLogin()">Login / መግባት</button>
+            <button type="button" class="action-btn secondary" id="accountLogoutBtn" onclick="nishanLogout()" style="display:none;">Logout / መውጣት</button>
+          </div>
+          <div id="accountStatus" class="muted" style="margin-top:8px;">እስካሁን አልገቡም።</div>
+        </div>
         <form id="sellerForm">
           <div class="form-group">
             <label data-i18n="regKindLabel">የምዝገባ ዓይነት</label>
@@ -197,11 +212,12 @@
           </div>
 
           <div class="form-grid">
+            <div class="form-group"><label for="sellerEmail">Gmail / ኢሜይል አድራሻ*</label><input id="sellerEmail" type="email" placeholder="yourname@gmail.com" required /></div>
             <div class="form-group"><label for="sellerName" data-i18n="nameLabel">ስም / የድርጅት ስም*</label><input id="sellerName" type="text" required /></div>
             <div class="form-group"><label for="sellerPhone" data-i18n="phoneLabel">ስልክ ቁጥር*</label><input id="sellerPhone" type="tel" required /></div>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" id="promoSection" style="display:none">
             <label data-i18n="promoLabel">ፕሮሞሽን</label>
             <input id="sellerPromoDays" type="hidden" value="0" />
             <input id="sellerPromoTier" type="hidden" value="normal" />
@@ -218,6 +234,7 @@
             </div>
           </div>
 
+          <div class="form-group"><label for="sellerPhotos">📷 የማስታወቂያ ፎቶዎች (ከፍተኛው 2)</label><input id="sellerPhotos" type="file" accept="image/*" multiple /><small class="muted">እስከ 2 ፎቶ ይምረጡ። ፎቶዎች በራስ-ሰር ይጨመቃሉ ስለዚህ የመጀመሪያው ትልቅ ፋይል መጠን በተቻለ መጠን ይቀንሳል።</small><div id="sellerPhotoPreview" class="muted"></div></div>
           <div class="form-group"><label for="sellerDetails" data-i18n="detailsLabel">ዝርዝር መግለጫ</label><textarea id="sellerDetails" maxlength="850"></textarea></div>
           <div class="seller-summary-bar" id="sellerStatusSummary"></div>
 
@@ -285,7 +302,11 @@
 
   <footer class="app-footer" id="footerText"></footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://qeebpdbiyzyfopyfwbkf.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS";
+    const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) || null;
     // የቋንቋ መዝገብ (አማርኛ / እንግሊዝኛ)
     const I18N = {
       am: {
@@ -465,6 +486,36 @@
     const loadArr = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
     const loadObj = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
     const saveAll = () => { localStorage.setItem(K.listings, JSON.stringify(listings)); localStorage.setItem(K.submissions, JSON.stringify(submissions)); localStorage.setItem(K.workers, JSON.stringify(workers)); };
+    async function persistMarketRecord(recordType, record) {
+      if (!sb) return;
+      const { error } = await sb.from("nishan_market_records").upsert({ id: `${recordType}:${record.id}`, record_type: recordType, owner_email: record.ownerEmail || null, record_data: record, updated_at: new Date().toISOString() }, { onConflict: "id" });
+      if (error) console.warn("Marketplace DB save failed:", error.message);
+    }
+    async function loadMarketplaceFromDb() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from("nishan_market_records").select("record_type,record_data").order("created_at", { ascending: false });
+        if (error) throw error;
+        if (!data) return;
+        listings = data.filter(r => r.record_type === "listing").map(r => r.record_data);
+        submissions = data.filter(r => r.record_type === "submission").map(r => r.record_data);
+        workers = data.filter(r => r.record_type === "worker").map(r => r.record_data);
+        saveAll();
+      } catch (err) { console.warn("Shared marketplace data not loaded; local cache retained:", err.message); }
+    }
+    async function loadPublicAdminSettings() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from("nishan_admin_settings").select("setting_key,setting_value").in("setting_key", ["category_fees", "payment_accounts"]);
+        if (error) return;
+        for (const row of data || []) {
+          if (row.setting_key === "category_fees") categoryFees = row.setting_value || {};
+          if (row.setting_key === "payment_accounts") brokerAccounts = { ...DEFAULT_ACCOUNTS, ...(row.setting_value || {}) };
+        }
+        localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
+        localStorage.setItem(K.accounts, JSON.stringify(brokerAccounts));
+      } catch (_) {}
+    }
     const esc = (s) => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
     const fmtBirr = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + I18N[currentLang].currency;
     const catLabel = (c) => currentLang === "en" ? (c.en || c.name) : (c.am || c.name);
@@ -692,12 +743,13 @@
       const t = I18N[currentLang], amt = Number(document.getElementById("sellerPayAmount").value || 0);
       const kindVal = sellerPostKind === "worker" ? t.kindValWorker : (sellerPostKind === "employer" ? t.kindValEmployer : t.kindValListing);
       const check = sellerPaymentStepOpen ? runAutoPaymentCheck() : { ok: true, message: "" };
-      document.getElementById("sellerStatusSummary").innerHTML = `<span>${t.kindLabel}: <strong>${kindVal}</strong></span><span>${t.feeLabel}: <strong>${fmtBirr(amt)}</strong></span>` + (sellerPaymentStepOpen ? `<span>${esc(check.message)}</span>` : "");
-      document.getElementById("sellerSubmitBtn").textContent = sellerPaymentStepOpen ? t.submitPayBtn(fmtBirr(amt)) : t.postBtn;
+      document.getElementById("sellerStatusSummary").innerHTML = `<span>${t.kindLabel}: <strong>${kindVal}</strong></span><span><strong>🆓 ነፃ ለጊዜው</strong></span>`;
+      document.getElementById("sellerSubmitBtn").textContent = "🆓 ነፃ ፖስት አድርግ";
     }
 
     function clearSellerForm() {
       document.getElementById("sellerForm").reset();
+      document.getElementById("sellerPhotos").value = ""; document.getElementById("sellerPhotoPreview").textContent = ""; if (nishanUser?.email) document.getElementById("sellerEmail").value = nishanUser.email;
       document.getElementById("sellerPayMethod").value = "";
       sellerPaymentStepOpen = false;
       document.getElementById("sellerPayPanel").style.display = "none";
@@ -708,31 +760,80 @@
 
     function openPostPreview(item) {
       const t = I18N[currentLang], url = item.payment?.receiptUrl || "";
-      document.getElementById("postPreviewBody").innerHTML = `<div><strong>${esc(item.title)}</strong></div><div class="muted">${esc(item.category)} | 📍 ${esc(item.location)} | ${fmtBirr(item.price)}</div><div class="item-desc">${esc(item.details || "")}</div><div style="margin-top:6px;"><strong>${t.statusAuto}</strong></div>` + (url ? `<div style="margin-top:8px;"><a href="${esc(url)}" target="_blank" rel="noopener">${t.openReceipt}</a></div>` : "");
+      document.getElementById("postPreviewBody").innerHTML = `<div><strong>${esc(item.title)}</strong></div><div class="muted">${esc(item.category)} | 📍 ${esc(item.location)} | ${fmtBirr(item.price)}</div><div class="item-desc">${esc(item.details || "")}</div><div style="margin-top:6px;"><strong>🟢 በገበያ ላይ ታትሟል (Free)</strong></div>` + (url ? `<div style="margin-top:8px;"><a href="${esc(url)}" target="_blank" rel="noopener">${t.openReceipt}</a></div>` : "");
       document.getElementById("postPreviewModal").classList.add("open");
     }
     function closePostPreview() { document.getElementById("postPreviewModal").classList.remove("open"); }
 
-    document.getElementById("sellerForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!sellerPaymentStepOpen) {
-        syncFee(); sellerPaymentStepOpen = true;
-        const panel = document.getElementById("sellerPayPanel");
-        panel.style.display = "block"; updateSelectedAccountBanner("seller"); syncSellerSubmitState();
-        panel.scrollIntoView({ behavior: "smooth", block: "center" }); return;
+    let nishanUser = null;
+    function updateAccountUI(user) {
+      nishanUser = user || null;
+      const status = document.getElementById("accountStatus");
+      status.textContent = user ? `✅ ገብተዋል: ${user.email}` : "እስካሁን አልገቡም።";
+      document.getElementById("accountLogoutBtn").style.display = user ? "inline-flex" : "none";
+      document.getElementById("accountSignupBtn").style.display = user ? "none" : "inline-flex";
+      document.getElementById("accountLoginBtn").style.display = user ? "none" : "inline-flex";
+      if (user?.email) document.getElementById("sellerEmail").value = user.email;
+    }
+    async function nishanSignup() {
+      if (!sb) return alert("Supabase አልተገናኘም።");
+      const email = document.getElementById("accountEmail").value.trim().toLowerCase(), password = document.getElementById("accountPassword").value;
+      if (!email.endsWith("@gmail.com")) return alert("Gmail (…@gmail.com) ያስገቡ።");
+      if (password.length < 6) return alert("የይለፍ ቃል ቢያንስ 6 ቁምፊ ይሁን።");
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) return alert("ምዝገባ አልተሳካም: " + error.message);
+      updateAccountUI(data.session?.user || data.user || null);
+      alert(data.session ? "መለያዎ ተፈጥሯል።" : "መለያ ተፈጥሯል። Supabase ኢሜይል ማረጋገጫ ካስፈለገ በGmail ያረጋግጡና ከዚያ Login ያድርጉ።");
+    }
+    async function nishanLogin() {
+      if (!sb) return alert("Supabase አልተገናኘም።");
+      const email = document.getElementById("accountEmail").value.trim().toLowerCase(), password = document.getElementById("accountPassword").value;
+      if (!email.endsWith("@gmail.com")) return alert("Gmail (…@gmail.com) ያስገቡ።");
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert("Login አልተሳካም: " + error.message);
+      updateAccountUI(data.user);
+    }
+    async function nishanLogout() { if (sb) { const { error } = await sb.auth.signOut(); if (error) return alert(error.message); } updateAccountUI(null); }
+    if (sb) sb.auth.getSession().then(({ data }) => updateAccountUI(data.session?.user || null)).catch(() => updateAccountUI(null));
+    document.getElementById("sellerPhotos").addEventListener("change", (e) => {
+      const files = [...e.target.files];
+      if (files.length > 2) { alert("ከ2 ፎቶ በላይ መምረጥ አይቻልም።"); e.target.value = ""; return; }
+      document.getElementById("sellerPhotoPreview").textContent = files.length ? files.map(f => f.name).join(" • ") : "";
+    });
+    async function compressMarketPhoto(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => { const scale = Math.min(1, 1600 / img.width, 1600 / img.height), canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale); canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height); canvas.toBlob(blob => { URL.revokeObjectURL(url); blob ? resolve(blob) : reject(new Error("Photo compression failed")); }, "image/jpeg", .82); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("የፎቶ ፋይሉ ሊከፈት አልቻለም።")); }; img.src = url;
+      });
+    }
+    async function uploadMarketPhotos(files, recordId) {
+      if (!files.length) return [];
+      if (!sb) throw new Error("Supabase አልተገናኘም።");
+      const urls = [];
+      for (let i = 0; i < files.length; i++) {
+        const blob = await compressMarketPhoto(files[i]), path = `${nishanUser.id}/${recordId}/${i + 1}.jpg`;
+        const { error } = await sb.storage.from("market-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+        if (error) throw new Error("ፎቶ መጫን አልተሳካም: " + error.message);
+        const { data } = sb.storage.from("market-photos").getPublicUrl(path); urls.push(data.publicUrl);
       }
-      const check = runAutoPaymentCheck(); if (!check.ok) return alert(check.message);
-      const id = crypto.randomUUID(), name = document.getElementById("sellerName").value.trim(), phone = document.getElementById("sellerPhone").value.trim(), cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value, loc = document.getElementById("sellerLocation").value.trim(), price = Number(document.getElementById("sellerPrice").value), title = document.getElementById("sellerTitle").value.trim();
+      return urls;
+    }
+
+    document.getElementById("sellerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!nishanUser) return alert("ማስታወቂያ ለመለጠፍ በGmail መመዝገብ ወይም Login ያድርጉ።");
+      const id = crypto.randomUUID(), email = String(nishanUser.email || "").trim().toLowerCase(), name = document.getElementById("sellerName").value.trim(), phone = document.getElementById("sellerPhone").value.trim(), cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value, loc = document.getElementById("sellerLocation").value.trim(), price = Number(document.getElementById("sellerPrice").value), title = document.getElementById("sellerTitle").value.trim();
+      if (!email.endsWith("@gmail.com")) return alert("በGmail መለያዎ ይግቡ።");
+      const photoFiles = [...document.getElementById("sellerPhotos").files]; if (photoFiles.length > 2) return alert("ከ2 ፎቶ በላይ አይፈቀድም።");
+      let photoUrls = []; try { photoUrls = await uploadMarketPhotos(photoFiles, id); } catch (err) { return alert(err.message); }
       const details = [collectDynamicSpecsText(), document.getElementById("sellerDetails").value.trim()].filter(Boolean).join("\n");
-      const method = document.getElementById("sellerPayMethod").value, amount = Number(document.getElementById("sellerPayAmount").value || 0);
-      const proof = (document.getElementById("sellerPayProof")?.value || "").trim(), parsed = extractRefAndSms(proof);
-      const ref = parsed.ref || proof.toUpperCase(), sms = proof.length > 24 || /\s/.test(proof) ? proof : "";
-      const pay = { method, amount, ref, sms, receiptUrl: check.receiptUrl, autoVerified: true, verified: false };
+      const pay = { method: "free", amount: 0, ref: "", sms: "", autoVerified: false, verified: true };
       let previewItem;
-      if (sellerPostKind === "worker") { workers.unshift({ id, name, phone, role: sub, category: cat, location: loc, salary: price, details, payment: pay }); previewItem = { id, category: cat, role: sub, isWorkerListing: true, title: `${name} — ${sub}`, location: loc, price, phone, details, sold: false, pendingAdmin: true, payment: pay }; }
-      else if (sellerPostKind === "employer") { submissions.unshift({ id, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title: `${name} — ${title}`, location: loc, price, details, isEmployerListing: true, payment: pay }); previewItem = { id, category: cat, isEmployerListing: true, title: `${name} — ${title}`, location: loc, price, phone, details, sold: false, pendingAdmin: true, payment: pay }; }
-      else { submissions.unshift({ id, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title, location: loc, price, details, payment: pay }); previewItem = { id, category: cat, title, location: loc, price, phone, details, sold: false, pendingAdmin: true, payment: pay }; }
-      listings.unshift(previewItem); saveAll(); clearSellerForm(); renderAll(); openPostPreview(previewItem);
+      if (sellerPostKind === "worker") { workers.unshift({ id, ownerEmail: email, name, phone, role: sub, category: cat, location: loc, salary: price, details, payment: pay, photos: photoUrls }); await persistMarketRecord("worker", workers[0]); previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, role: sub, isWorkerListing: true, title: `${name} — ${sub}`, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay }; }
+      else if (sellerPostKind === "employer") { submissions.unshift({ id, ownerEmail: email, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title: `${name} — ${title}`, location: loc, price, details, isEmployerListing: true, payment: pay, photos: photoUrls }); await persistMarketRecord("submission", submissions[0]); previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, isEmployerListing: true, title: `${name} — ${title}`, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay }; }
+      else { submissions.unshift({ id, ownerEmail: email, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title, location: loc, price, details, payment: pay, photos: photoUrls }); await persistMarketRecord("submission", submissions[0]); previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, title, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay }; }
+      listings.unshift(previewItem); await persistMarketRecord("listing", previewItem); saveAll(); clearSellerForm(); renderAll(); openPostPreview(previewItem);
     });
 
     function renderBuyerPage() {
@@ -755,7 +856,7 @@
       document.getElementById("buyerListingsGrid").innerHTML = items.length ? items.map((i) => {
         const badgeClass = i.isWorkerListing ? "worker-tag" : (i.isEmployerListing ? "employer-tag" : "");
         const cObj = catMap.get(i.category);
-        return `<div class="item-card"><div class="item-img-wrap">📷</div><div class="item-body"><div><span class="badge ${badgeClass}">${esc(cObj ? catLabel(cObj) : i.category)}</span> ${i.pendingAdmin ? `<span class="badge warn">${esc(t.statusPending)}</span>` : ""}</div><div class="price" style="margin-top:6px;">${fmtBirr(i.price)}</div><h4 class="item-title">${esc(i.title)}</h4><div class="item-loc">📍 ${esc(i.location)}</div>${i.details ? `<div class="item-desc">${esc(i.details)}</div>` : ""}</div></div>`;
+        return `<div class="item-card"><div class="item-img-wrap">${i.photos?.[0] ? `<img src="${esc(i.photos[0])}" alt="${esc(i.title)}" loading="lazy" />` : "📷"}</div><div class="item-body"><div><span class="badge ${badgeClass}">${esc(cObj ? catLabel(cObj) : i.category)}</span> ${i.pendingAdmin ? `<span class="badge warn">${esc(t.statusPending)}</span>` : ""}</div><div class="price" style="margin-top:6px;">${fmtBirr(i.price)}</div><h4 class="item-title">${esc(i.title)}</h4><div class="item-loc">📍 ${esc(i.location)}</div>${i.details ? `<div class="item-desc">${esc(i.details)}</div>` : ""}</div></div>`;
       }).join("") : `<div class="card"><p class="muted">${esc(t.noListings)}</p></div>`;
     }
 
@@ -778,8 +879,8 @@
     document.getElementById("resetBtn").addEventListener("click", () => { ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach(id => document.getElementById(id).value = ""); document.getElementById("filterRegion").value = "all"; onRegionChange(false); selectCategoryCard("all"); });
     document.documentElement.setAttribute("data-theme", currentTheme);
     document.getElementById("themeToggleBtn").textContent = currentTheme === "day" ? "🌙" : "☀️";
-    renderAll();
+    readAdminConfig();
+    (async () => { await loadMarketplaceFromDb(); await loadPublicAdminSettings(); renderAll(); })();
   </script>
 </body>
 </html>
-
