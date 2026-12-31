@@ -155,7 +155,7 @@
 
       <!-- 6. LISTINGS -->
       <section class="tab-panel" id="tab-listings">
-        <div class="card"><h2 style="margin-top:0;">✅ ንቁ ፖስቶች</h2><div id="listingList"></div></div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h2 style="margin-top:0;">✅ ንቁ ፖስቶች</h2><button type="button" class="secondary" onclick="refreshAdminData()">🔄 ዳግም አድስ</button></div><div id="listingList"></div></div>
       </section>
 
       <!-- 7. DEDICATED MESSAGE FORM -->
@@ -238,6 +238,13 @@
     };
     const esc = (s) => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
     const fmtBirr = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ብር";
+    function adminNotice(message, type = "success") {
+      let el = document.getElementById("adminNotice");
+      if (!el) { el = document.createElement("div"); el.id = "adminNotice"; el.style.cssText = "position:fixed;z-index:99999;left:50%;bottom:20px;transform:translateX(-50%);width:min(92vw,560px);padding:14px 18px;border-radius:12px;box-shadow:0 8px 28px #0003;color:#fff;font-weight:700;text-align:center"; document.body.appendChild(el); }
+      el.style.background = type === "error" ? "#b42318" : "#16794b"; el.textContent = message; el.style.display = "block";
+      clearTimeout(window.adminNoticeTimer); window.adminNoticeTimer = setTimeout(() => el.style.display = "none", 5000);
+    }
+
 
     function switchTab(tab) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
@@ -292,7 +299,8 @@
         accounts = accountData && typeof accountData === "object" ? accountData : { ...DEFAULT_ACCOUNTS };
         messages = Array.isArray(messageData) ? messageData : [];
         const { data: marketRows, error: marketError } = await sb.from("nishan_market_records").select("id,record_type,record_data").order("created_at", { ascending: false });
-        if (!marketError && marketRows) {
+        if (marketError) throw new Error("የፖስት ዳታ ማንበብ አልተቻለም: " + marketError.message);
+        if (marketRows) {
           listings = marketRows.filter(r => r.record_type === "listing").map(r => r.record_data);
           submissions = marketRows.filter(r => r.record_type === "submission").map(r => r.record_data);
           workers = marketRows.filter(r => r.record_type === "worker").map(r => r.record_data);
@@ -301,7 +309,7 @@
         localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
         localStorage.setItem(K.accounts, JSON.stringify(accounts));
         localStorage.setItem(K.messages, JSON.stringify(messages));
-      } catch (err) { console.warn("DB admin data load failed:", err.message); }
+      } catch (err) { console.error("DB admin data load failed:", err); adminNotice(err.message || "ዳታ ማምጣት አልተቻለም።", "error"); }
     }
 
     document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
@@ -427,20 +435,10 @@
 
     document.getElementById("adminMsgForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      messages = loadArr(K.messages);
-      messages.unshift({
-        id: crypto.randomUUID(),
-        target: document.getElementById("msgTarget").value.trim(),
-        kind: document.getElementById("msgKind").value,
-        subject: document.getElementById("msgSubject").value.trim(),
-        body: document.getElementById("msgBody").value.trim(),
-        createdAt: new Date().toLocaleString()
-      });
-      localStorage.setItem(K.messages, JSON.stringify(messages));
-      try { await writeAdminSetting("admin_messages", messages); }
-      catch (err) { alert("መልእክቱ ዳታቤዝ ላይ አልተቀመጠም: " + err.message); return; }
-      document.getElementById("adminMsgForm").reset();
-      renderMessages();
+      const nextMessages = [...messages];
+      nextMessages.unshift({ id: crypto.randomUUID(), target: document.getElementById("msgTarget").value.trim(), kind: document.getElementById("msgKind").value, subject: document.getElementById("msgSubject").value.trim(), body: document.getElementById("msgBody").value.trim(), createdAt: new Date().toLocaleString() });
+      try { await writeAdminSetting("admin_messages", nextMessages); messages = nextMessages; localStorage.setItem(K.messages, JSON.stringify(messages)); document.getElementById("adminMsgForm").reset(); renderMessages(); adminNotice("መልእክቱ በዳታቤዝ ተቀምጧል።"); }
+      catch (err) { adminNotice("መልእክቱ አልተቀመጠም: " + err.message, "error"); }
     });
     async function delMessage(id) {
       messages = loadArr(K.messages).filter(m => m.id !== id);
@@ -459,6 +457,11 @@
           <div class="actions"><button type="button" class="danger" onclick="delMessage('${m.id}')">ሰርዝ</button></div>
         </div>
       `).join("") : `<p class="muted">መልእክት የለም።</p>`;
+    }
+
+    async function refreshAdminData() {
+      await loadAdminDataFromDb(); initFeeSelectors(); loadAccountInputs(); render();
+      adminNotice("ዳታው ከዳታቤዝ ተዘምኗል።");
     }
 
     function render() {
@@ -496,11 +499,11 @@
       }).join("") : `<p class="muted">—</p>`;
     }
 
-    async function verifySub(id) { const s = submissions.find((x) => x.id === id); if (!s) return; s.payment = { ...(s.payment || {}), verified: true }; save(); await persistAdminRecord("submission", s); render(); }
+    async function verifySub(id) { const s = submissions.find((x) => x.id === id); if (!s) return; const old = s.payment; s.payment = { ...(s.payment || {}), verified: true }; try { await persistAdminRecord("submission", s); save(); render(); adminNotice("ክፍያው ተረጋግጧል።"); } catch (err) { s.payment = old; adminNotice(err.message, "error"); } }
     async function approveSub(id) {
       const s = submissions.find((x) => x.id === id); if (!s) return;
       const existingIdx = listings.findIndex((x) => x.id === s.id);
-      const item = { id: s.id, category: s.category, title: s.title, location: s.location, price: s.price, phone: s.sellerPhone, details: s.details, photo: s.photo || "", sold: false, pendingAdmin: false, payment: { method: s.payment?.method || "", ref: s.payment?.ref || "", amount: s.payment?.amount || 0, verified: true, smsPurged: true } };
+      const item = { id: s.id, category: s.category, title: s.title, location: s.location, price: s.price, phone: s.sellerPhone, details: s.details, photos: s.photos || [], createdAt: s.createdAt || new Date().toISOString(), sold: false, pendingAdmin: false, payment: { method: s.payment?.method || "", ref: s.payment?.ref || "", amount: s.payment?.amount || 0, verified: true, smsPurged: true } };
       if (existingIdx >= 0) listings[existingIdx] = item; else listings.unshift(item);
       submissions = submissions.filter((x) => x.id !== id); save();
       await persistAdminRecord("listing", item); await removeAdminRecord("submission", id);
@@ -512,7 +515,7 @@
     async function approveWorker(id) {
       const w = workers.find((x) => x.id === id); if (!w) return;
       const existingIdx = listings.findIndex((x) => x.id === w.id);
-      const item = { id: w.id, category: w.category || "Servants & Staff", role: w.role, isWorkerListing: true, title: `${w.name} — ${w.role}`, location: w.location, price: w.salary, phone: w.phone, details: w.details, sold: false, pendingAdmin: false, payment: { method: w.payment?.method || "", ref: w.payment?.ref || "", amount: w.payment?.amount || 0, verified: true, smsPurged: true } };
+      const item = { id: w.id, category: w.category || "Servants & Staff", role: w.role, isWorkerListing: true, title: `${w.name} — ${w.role}`, location: w.location, price: w.salary, phone: w.phone, details: w.details, photos: w.photos || [], createdAt: w.createdAt || new Date().toISOString(), sold: false, pendingAdmin: false, payment: { method: w.payment?.method || "", ref: w.payment?.ref || "", amount: w.payment?.amount || 0, verified: true, smsPurged: true } };
       if (existingIdx >= 0) listings[existingIdx] = item; else listings.unshift(item);
       workers = workers.filter((x) => x.id !== id); save();
       await persistAdminRecord("listing", item); await removeAdminRecord("worker", id);
