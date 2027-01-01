@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ኒሻን ገበያ | Nishan Market</title>
   <style>
-    /* የቀን እና የሌሊት ገጽታ ተለዋዋጮች */
     :root, [data-theme="day"] {
       --primary: #00a843; --header-grad: linear-gradient(135deg, #071324 0%, #0f2544 100%);
       --accent: #f57c00; --buyer: #0284c7; --worker: #334155; --bg: #f1f5f9;
@@ -23,7 +22,6 @@
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
-    /* መሠረታዊ አቀማመጥ */
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.45; }
     header { background: var(--header-grad); color: #fff; padding: 10px 18px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(56, 189, 248, 0.28); }
@@ -38,7 +36,6 @@
     .nav-pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .sell-cta-btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; }
 
-    /* ጀምበር/ፍለጋ እና ካታጎሪዎች */
     .hero-banner { background: var(--header-grad); color: #fff; padding: 24px 16px 30px; text-align: center; }
     .hero-search-box { max-width: 900px; margin: 12px auto 0; background: #fff; border-radius: 10px; padding: 6px; display: flex; gap: 6px; }
     .hero-search-box input { flex: 1; border: none; background: transparent; color: #0f172a; padding: 10px 14px; font-size: 0.96rem; outline: none; }
@@ -51,7 +48,6 @@
     .cat-icon { font-size: 1.45rem; display: block; margin-bottom: 4px; }
     .cat-name { font-size: 0.75rem; font-weight: 700; line-height: 1.25; }
 
-    /* ገጾች፣ ካርዶች እና ፎርሞች */
     .page { display: none; }
     .page.active { display: block; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
@@ -59,8 +55,10 @@
     .filters-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .filters-row input, .filters-row select { flex: 1 1 155px; width: auto; padding: 9px 12px; }
     .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
-    .item-img-wrap { width: 100%; height: 170px; background: var(--card-alt); display: flex; align-items: center; justify-content: center; font-size: 2rem; overflow:hidden; } .item-img-wrap img { width:100%; height:100%; object-fit:cover; }
+    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: box-shadow 0.25s, border-color 0.25s; }
+    .item-card.highlighted { border: 2px solid var(--primary); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25); }
+    .item-img-wrap { width: 100%; height: 170px; background: var(--card-alt); display: flex; align-items: center; justify-content: center; font-size: 2rem; overflow:hidden; }
+    .item-img-wrap img { width:100%; height:100%; object-fit:cover; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 800; background: var(--primary); color: #fff; }
     .badge.warn { background: #d97706; }
     .badge.worker-tag { background: var(--worker); }
@@ -85,7 +83,6 @@
     button.secondary { background: #64748b; }
     button.accent { background: var(--accent); }
 
-    /* የክፍያ ፓነል እና ፕሮሞሽን */
     .pay-panel { background: var(--card-alt); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 14px; }
     .mandatory-pay-banner { background: var(--danger-bg); border: 1px solid var(--danger-text); color: var(--danger-text); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.84rem; font-weight: 700; }
     .role-fee-highlight, .selected-account-banner { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; padding: 9px 12px; margin-bottom: 10px; font-size: 0.86rem; }
@@ -98,19 +95,18 @@
     .promo-dur-btn.active { background: var(--primary); color: #fff; }
     .seller-summary-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card-alt); border: 1px solid var(--border); margin-bottom: 12px; font-size: 0.85rem; }
 
-    /* ፕሮፋይል እና ሞዳል */
     .profile-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .profile-tile { background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: left; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; text-decoration: none; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
     .modal-backdrop.open { display: flex; }
     .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 14px; max-width: 540px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal-box.error-box { border: 2px solid #dc2626; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     footer.app-footer { background: var(--card); border-top: 1px solid var(--border); padding: 16px; text-align: center; font-size: 0.85rem; color: var(--muted); }
     @media (max-width: 768px) { .form-grid, .promo-cards-wrap, .profile-tiles { grid-template-columns: 1fr; } .hero-search-box { flex-direction: column; } }
   </style>
 </head>
 <body>
-  <!-- የላይኛው አሞሌ (7-tap admin.html መክፈቻ በብራንድ ላይ) -->
   <header>
     <div class="header-inner">
       <div class="brand-left" onclick="onBrandClick()">
@@ -133,7 +129,6 @@
     </div>
   </header>
 
-  <!-- የገበያ ገጽ -->
   <section id="page-buyer" class="page active">
     <div class="hero-banner">
       <h2 data-i18n="heroTitle">በኒሻን ገበያ በሁሉም ካታጎሪዎች ዕቃ፣ አገልግሎት፣ ንብረትና ሰራተኛ ያግኙ</h2>
@@ -165,7 +160,6 @@
     </div>
   </section>
 
-  <!-- የምዝገባ / ሽያጭ ገጽ -->
   <section id="page-seller" class="page">
     <div class="container">
       <div class="card">
@@ -204,7 +198,6 @@
             <div class="form-group"><label for="sellerSubCategory" data-i18n="subCatLabel">ሰብ ካተጎሪ*</label><select id="sellerSubCategory" required onchange="onSellerSubCategoryChange()"></select></div>
           </div>
 
-          <!-- በካታጎሪና በሰብ-ካታጎሪ የተለዩ ስፔሲፊክ መስኮች -->
           <div id="dynamicSpecsBox" class="box" style="display:none; margin-bottom:13px;"></div>
 
           <div class="form-group"><label id="sellerTitleLabel" for="sellerTitle">ርዕስ*</label><input id="sellerTitle" type="text" required /></div>
@@ -237,11 +230,10 @@
             </div>
           </div>
 
-          <div class="form-group"><label for="sellerPhotos">📷 የማስታወቂያ ፎቶዎች (ከፍተኛው 2)</label><input id="sellerPhotos" type="file" accept="image/*" multiple /><small class="muted">እስከ 2 ፎቶ ይምረጡ። ፎቶዎች በራስ-ሰር ይጨመቃሉ ስለዚህ የመጀመሪያው ትልቅ ፋይል መጠን በተቻለ መጠን ይቀንሳል።</small><div id="sellerPhotoPreview" class="muted"></div></div>
+          <div class="form-group"><label for="sellerPhotos">📷 የማስታወቂያ ፎቶዎች (ከፍተኛው 2)</label><input id="sellerPhotos" type="file" accept="image/*" multiple /><small class="muted">እስከ 2 ፎቶ ይምረጡ። ፎቶዎች በራስ-ሰር ይጨመቃሉ።</small><div id="sellerPhotoPreview" class="muted"></div></div>
           <div class="form-group"><label for="sellerDetails" data-i18n="detailsLabel">ዝርዝር መግለጫ</label><textarea id="sellerDetails" maxlength="850"></textarea></div>
           <div class="seller-summary-bar" id="sellerStatusSummary"></div>
 
-          <!-- የክፍያ ክፍል፡ ዲፎልት «ክፍያ ይምረጡ» + አንድ Ref/SMS ሳጥን -->
           <div class="pay-panel" id="sellerPayPanel" style="display:none;">
             <div class="mandatory-pay-banner" data-mandatory-banner></div>
             <div class="role-fee-highlight" id="sellerRecommendedFeeBanner"></div>
@@ -267,16 +259,14 @@
             </div>
           </div>
 
-          <button type="submit" id="sellerSubmitBtn" class="action-btn accent full">ፖስት አድርግ</button>
+          <button type="submit" id="sellerSubmitBtn" class="action-btn accent full">🆓 ነፃ ፖስት አድርግ</button>
         </form>
       </div>
     </div>
   </section>
 
-  <!-- የሰራተኞች ማሰሻ ገጽ -->
   <section id="page-worker" class="page"><div class="container"><div class="listings-grid" id="workerBrowseGrid"></div></div></section>
 
-  <!-- የፕሮፋይል ገጽ -->
   <section id="page-profile" class="page">
     <div class="container">
       <div class="card">
@@ -291,14 +281,25 @@
     </div>
   </section>
 
-  <!-- የቅድመ-ዕይታ ሞዳል -->
+  <!-- የቅድመ-ዕይታ / ስኬት ሞዳል (ከሪዳይሬክት ጋር) -->
   <div class="modal-backdrop" id="postPreviewModal" onclick="closePostPreview()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h2 style="margin-top:0;" data-i18n="previewTitle">✅ ፖስትዎ ተፈጥሯል (Auto-Checked)</h2>
       <div id="postPreviewBody" class="box"></div>
       <div class="actions">
-        <button type="button" class="action-btn" data-i18n="viewMarketBtn" onclick="closePostPreview();switchPage('buyer');renderBuyerPage();">ገበያ ላይ ተመልከት</button>
+        <button type="button" class="action-btn" data-i18n="viewMarketBtn" onclick="redirectToPostedListing()">ገበያ ላይ ተመልከት</button>
         <button type="button" class="action-btn secondary" data-i18n="closeBtn" onclick="closePostPreview()">ዝጋ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- የስህተት ፖፕ-አፕ ሞዳል -->
+  <div class="modal-backdrop" id="errorModal" onclick="closeErrorModal()">
+    <div class="modal-box error-box" onclick="event.stopPropagation()">
+      <h2 style="margin-top:0;color:#dc2626;">❌ ፖስቱ አልተሳካም</h2>
+      <div id="errorModalBody" class="box" style="border-color:#fca5a5;"></div>
+      <div class="actions">
+        <button type="button" class="action-btn secondary" onclick="closeErrorModal()">እሺ / ዝጋ</button>
       </div>
     </div>
   </div>
@@ -310,7 +311,7 @@
     const SUPABASE_URL = "https://qeebpdbiyzyfopyfwbkf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS";
     const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) || null;
-    // የቋንቋ መዝገብ (አማርኛ / እንግሊዝኛ)
+
     const I18N = {
       am: {
         brand: "ኒሻን ገበያ", navMarket: "ገበያ", navWorker: "ሰራተኛ", navSell: "+ ሽጥ", navProfile: "ፕሮፋይል",
@@ -341,7 +342,7 @@
         feeLabel: "ክፍያ", currency: "ብር", myAds: "📋 የእኔ ማስታወቂያዎች", myAdsSub: "የገቡ ፖስቶች",
         balance: "💰 ባላንስ", balanceSub: "ክሬዲት / ክፍያ", balanceNote: "የተረጋገጠ ባላንስ በአድሚን ይታያል።",
         messages: "✉️ መልእክቶች", messagesSub: "የገበያ መልእክቶች", noMsg: "አዲስ መልእክት የለም።", help: "🛟 እርዳታ",
-        previewTitle: "✅ ፖስትዎ ተፈጥሯል (Auto-Checked)", viewMarketBtn: "ገበያ ላይ ተመልከት", closeBtn: "ዝጋ",
+        previewTitle: "✅ ፖስትዎ ተሳክቷል!", viewMarketBtn: "ወደ ፖስቱ ሂድ (ገበያ)", closeBtn: "ዝጋ",
         statusPending: "Pending Review", statusAuto: "Auto-Verified (አድሚን ይገመግማል)", openReceipt: "🔍 ኦንላይን ሪሲት ክፈት",
         noListings: "ማስታወቂያ አልተገኘም።", noWorkers: "ሰራተኛ አልተገኘም።",
         footer: "© 2026 <strong>ኒሻን ገበያ</strong> — 18+ ካታጎሪዎች | ቴሌብርና ንግድ ባንክ Auto-Check",
@@ -376,7 +377,7 @@
         feeLabel: "Fee", currency: "ETB", myAds: "📋 My Ads", myAdsSub: "Submitted posts",
         balance: "💰 Balance", balanceSub: "Credit / Payments", balanceNote: "Verified balance is shown by admin.",
         messages: "✉️ Messages", messagesSub: "Market messages", noMsg: "No new messages.", help: "🛟 Help",
-        previewTitle: "✅ Post Created (Auto-Checked)", viewMarketBtn: "View in Market", closeBtn: "Close",
+        previewTitle: "✅ Post Published!", viewMarketBtn: "Go to Post (Market)", closeBtn: "Close",
         statusPending: "Pending Review", statusAuto: "Auto-Verified (Admin review)", openReceipt: "🔍 Open Online Receipt",
         noListings: "No listings found.", noWorkers: "No workers found.",
         footer: "© 2026 <strong>Nishan Market</strong> — 18+ Categories | Telebirr & CBE Auto-Check",
@@ -485,15 +486,21 @@
     let currentTheme = localStorage.getItem(K.theme) === "night" ? "night" : "day";
     let currentLang = localStorage.getItem(K.lang) === "en" ? "en" : "am";
     let listings = [], submissions = [], workers = [], brokerAccounts = { ...DEFAULT_ACCOUNTS }, categoryFees = {};
+    let lastPostedItem = null, highlightedListingId = null;
 
     const loadArr = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
     const loadObj = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
     const saveAll = () => { localStorage.setItem(K.listings, JSON.stringify(listings)); localStorage.setItem(K.submissions, JSON.stringify(submissions)); localStorage.setItem(K.workers, JSON.stringify(workers)); };
+
     async function persistMarketRecord(recordType, record) {
-      if (!sb) throw new Error("የዳታቤዝ ግንኙነት የለም። ኢንተርኔትን እና Supabase ቅንብርን ያረጋግጡ።");
-      const { error } = await sb.from("nishan_market_records").upsert({ id: `${recordType}:${record.id}`, record_type: recordType, owner_email: record.ownerEmail || null, record_data: record, updated_at: new Date().toISOString() }, { onConflict: "id" });
-      if (error) throw new Error("ፖስቱ ዳታቤዝ ላይ አልተቀመጠም: " + error.message);
+      if (!sb) throw new Error("የዳታቤዝ ግንኙነት የለም (Supabase client null)። ኢንተርኔትን እና ቅንብርን ያረጋግጡ።");
+      const { error } = await sb.from("nishan_market_records").upsert(
+        { id: `${recordType}:${record.id}`, record_type: recordType, owner_email: record.ownerEmail || null, record_data: record, updated_at: new Date().toISOString() },
+        { onConflict: "id" }
+      );
+      if (error) throw new Error(`ዳታቤዝ ላይ ማስቀመጥ አልተቻለም (${recordType}): ${error.message}`);
     }
+
     async function loadMarketplaceFromDb() {
       if (!sb) return;
       try {
@@ -506,6 +513,7 @@
         saveAll();
       } catch (err) { console.warn("Shared marketplace data not loaded; local cache retained:", err.message); }
     }
+
     async function loadPublicAdminSettings() {
       if (!sb) return;
       try {
@@ -519,14 +527,25 @@
         localStorage.setItem(K.accounts, JSON.stringify(brokerAccounts));
       } catch (_) {}
     }
+
     const esc = (s) => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
     const fmtBirr = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + I18N[currentLang].currency;
+
     function showNotice(message, type = "success") {
       let el = document.getElementById("marketNotice");
       if (!el) { el = document.createElement("div"); el.id = "marketNotice"; el.style.cssText = "position:fixed;z-index:99999;left:50%;bottom:22px;transform:translateX(-50%);width:min(92vw,520px);padding:14px 18px;border-radius:12px;box-shadow:0 8px 28px #0003;font-weight:700;text-align:center;color:#fff"; document.body.appendChild(el); }
       el.style.background = type === "error" ? "#b42318" : "#16794b"; el.textContent = message; el.style.display = "block";
       clearTimeout(window.marketNoticeTimer); window.marketNoticeTimer = setTimeout(() => { el.style.display = "none"; }, 5200);
     }
+
+    function openErrorModal(reason, details = "") {
+      document.getElementById("errorModalBody").innerHTML = `
+        <div style="font-weight:700;color:#dc2626;margin-bottom:6px;">ምክንያት፡ ${esc(reason)}</div>
+        ${details ? `<div class="muted" style="white-space:pre-wrap;">${esc(details)}</div>` : ""}
+      `;
+      document.getElementById("errorModal").classList.add("open");
+    }
+    function closeErrorModal() { document.getElementById("errorModal").classList.remove("open"); }
 
     const catLabel = (c) => currentLang === "en" ? (c.en || c.name) : (c.am || c.name);
 
@@ -704,7 +723,6 @@
       return "";
     }
 
-    // አንድ-ሳጥን Ref ወይም SMS Parser (ተጠቃሚው የመረጠውን ክፍያ ዘዴ ያስቀድማል)
     function extractRefAndSms(rawText) {
       const text = String(rawText || "").trim();
       const ftMatch = text.match(/\b(FT[A-Z0-9]{5,})\b/i);
@@ -733,33 +751,17 @@
       updateSelectedAccountBanner("seller"); syncSellerSubmitState();
     }
 
-    function runAutoPaymentCheck() {
-      const method = document.getElementById("sellerPayMethod").value || "";
-      const proof = (document.getElementById("sellerPayProof")?.value || "").trim();
-      const parsed = extractRefAndSms(proof), ref = parsed.ref;
-      const amount = Number(document.getElementById("sellerPayAmount").value || 0);
-      const expected = calculatePostFee(document.getElementById("sellerPrice").value, document.getElementById("sellerPromoTier").value, Number(document.getElementById("sellerPromoDays").value || 0), sellerPostKind);
-      const usedRefs = new Set([...submissions, ...workers, ...listings].map(x => (x.payment?.ref || "").toUpperCase()).filter(Boolean));
-      if (!method) return { ok: false, message: currentLang === "en" ? "Please select a payment method." : "እባክዎ የክፍያ ዘዴ ይምረጡ።" };
-      if (method !== "ቴሌብር" && method !== "ንግድ ባንክ") return { ok: false, message: "ቴሌብር / ንግድ ባንክ ብቻ።" };
-      if (amount < expected) return { ok: false, message: `ቢያንስ ${fmtBirr(expected)} ያስፈልጋል።` };
-      if (!ref || ref.length < 5) return { ok: false, message: "የክፍያ Ref ወይም SMS ያስገቡ።" };
-      if (usedRefs.has(ref)) return { ok: false, message: `${ref} ቀድሞ ጥቅም ላይ ውሏል።` };
-      if (method === "ንግድ ባንክ" && !/^FT[A-Z0-9]{5,}$/i.test(ref)) return { ok: false, message: "የCBE Ref በ FT መጀመር አለበት።" };
-      return { ok: true, autoVerified: true, receiptUrl: buildReceiptCheckUrl(method, ref), message: `✅ ${method} (${ref}) — Auto-OK` };
-    }
-
     function syncSellerSubmitState() {
-      const t = I18N[currentLang], amt = Number(document.getElementById("sellerPayAmount").value || 0);
+      const t = I18N[currentLang];
       const kindVal = sellerPostKind === "worker" ? t.kindValWorker : (sellerPostKind === "employer" ? t.kindValEmployer : t.kindValListing);
-      const check = sellerPaymentStepOpen ? runAutoPaymentCheck() : { ok: true, message: "" };
       document.getElementById("sellerStatusSummary").innerHTML = `<span>${t.kindLabel}: <strong>${kindVal}</strong></span><span><strong>🆓 ነፃ ለጊዜው</strong></span>`;
       document.getElementById("sellerSubmitBtn").textContent = "🆓 ነፃ ፖስት አድርግ";
     }
 
     function clearSellerForm() {
       document.getElementById("sellerForm").reset();
-      document.getElementById("sellerPhotos").value = ""; document.getElementById("sellerPhotoPreview").textContent = ""; if (nishanUser?.email) document.getElementById("sellerEmail").value = nishanUser.email;
+      document.getElementById("sellerPhotos").value = ""; document.getElementById("sellerPhotoPreview").textContent = "";
+      if (nishanUser?.email) document.getElementById("sellerEmail").value = nishanUser.email;
       document.getElementById("sellerPayMethod").value = "";
       sellerPaymentStepOpen = false;
       document.getElementById("sellerPayPanel").style.display = "none";
@@ -769,11 +771,26 @@
     }
 
     function openPostPreview(item) {
+      lastPostedItem = item;
       const t = I18N[currentLang], url = item.payment?.receiptUrl || "";
       document.getElementById("postPreviewBody").innerHTML = `<div><strong>${esc(item.title)}</strong></div><div class="muted">${esc(item.category)} | 📍 ${esc(item.location)} | ${fmtBirr(item.price)}</div><div class="item-desc">${esc(item.details || "")}</div><div style="margin-top:6px;"><strong>🟢 በገበያ ላይ ታትሟል (Free)</strong></div>` + (url ? `<div style="margin-top:8px;"><a href="${esc(url)}" target="_blank" rel="noopener">${t.openReceipt}</a></div>` : "");
       document.getElementById("postPreviewModal").classList.add("open");
     }
     function closePostPreview() { document.getElementById("postPreviewModal").classList.remove("open"); }
+    function redirectToPostedListing() {
+      const targetId = lastPostedItem?.id || null;
+      closePostPreview();
+      activeCategory = "all";
+      ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("filterRegion").value = "all";
+      onRegionChange(false);
+      highlightedListingId = targetId;
+      switchPage("buyer");
+      setTimeout(() => {
+        const card = targetId ? document.getElementById(`listing-${targetId}`) : null;
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 120);
+    }
 
     let nishanUser = null;
     function updateAccountUI(user) {
@@ -790,44 +807,42 @@
       }
     }
     async function nishanSignup() {
-      if (!sb) return alert("Supabase አልተገናኘም።");
+      if (!sb) return openErrorModal("Supabase አልተገናኘም።");
       const email = document.getElementById("accountEmail").value.trim().toLowerCase(), password = document.getElementById("accountPassword").value;
-      if (!email.endsWith("@gmail.com")) return alert("Gmail (…@gmail.com) ያስገቡ።");
-      if (password.length < 6) return alert("የይለፍ ቃል ቢያንስ 6 ቁምፊ ይሁን።");
+      if (!email.endsWith("@gmail.com")) return openErrorModal("Gmail (…@gmail.com) ያስገቡ።");
+      if (password.length < 6) return openErrorModal("የይለፍ ቃል ቢያንስ 6 ቁምፊ ይሁን።");
       const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) return alert("ምዝገባ አልተሳካም: " + error.message);
+      if (error) return openErrorModal("ምዝገባ አልተሳካም", error.message);
       updateAccountUI(data.session?.user || data.user || null);
-      alert(data.session ? "መለያዎ ተፈጥሯል።" : "መለያ ተፈጥሯል። Supabase ኢሜይል ማረጋገጫ ካስፈለገ በGmail ያረጋግጡና ከዚያ Login ያድርጉ።");
+      showNotice(data.session ? "✅ መለያዎ ተፈጥሯል።" : "📩 መለያ ተፈጥሯል። በGmail ያረጋግጡና Login ያድርጉ።");
     }
-    // Google OAuth opens Google's account chooser and can use accounts already signed in on Android.
     async function nishanGoogleLogin() {
-      if (!sb) return alert("Supabase አልተገናኘም።");
+      if (!sb) return openErrorModal("Supabase አልተገናኘም።");
       const redirectTo = window.location.origin + window.location.pathname;
-      const { error } = await sb.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo, queryParams: { prompt: "select_account" } }
-      });
-      if (error) alert("በGoogle መግባት አልተሳካም: " + error.message);
+      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo, queryParams: { prompt: "select_account" } } });
+      if (error) openErrorModal("በGoogle መግባት አልተሳካም", error.message);
     }
-
     async function nishanLogin() {
-      if (!sb) return alert("Supabase አልተገናኘም።");
+      if (!sb) return openErrorModal("Supabase አልተገናኘም።");
       const email = document.getElementById("accountEmail").value.trim().toLowerCase(), password = document.getElementById("accountPassword").value;
-      if (!email.endsWith("@gmail.com")) return alert("Gmail (…@gmail.com) ያስገቡ።");
+      if (!email.endsWith("@gmail.com")) return openErrorModal("Gmail (…@gmail.com) ያስገቡ።");
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return alert("Login አልተሳካም: " + error.message);
+      if (error) return openErrorModal("Login አልተሳካም", error.message);
       updateAccountUI(data.user);
     }
-    async function nishanLogout() { if (sb) { const { error } = await sb.auth.signOut(); if (error) return alert(error.message); } updateAccountUI(null); }
+    async function nishanLogout() { if (sb) { const { error } = await sb.auth.signOut(); if (error) return openErrorModal("መውጣት አልተሳካም", error.message); } updateAccountUI(null); }
+
     if (sb) {
       sb.auth.onAuthStateChange((_event, session) => updateAccountUI(session?.user || null));
       sb.auth.getSession().then(({ data }) => updateAccountUI(data.session?.user || null)).catch(() => updateAccountUI(null));
     }
+
     document.getElementById("sellerPhotos").addEventListener("change", (e) => {
       const files = [...e.target.files];
-      if (files.length > 2) { alert("ከ2 ፎቶ በላይ መምረጥ አይቻልም።"); e.target.value = ""; return; }
+      if (files.length > 2) { openErrorModal("ከ2 ፎቶ በላይ መምረጥ አይቻልም።"); e.target.value = ""; return; }
       document.getElementById("sellerPhotoPreview").textContent = files.length ? files.map(f => f.name).join(" • ") : "";
     });
+
     async function compressMarketPhoto(file) {
       return new Promise((resolve, reject) => {
         const img = new Image(), url = URL.createObjectURL(file);
@@ -835,6 +850,7 @@
         img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("የፎቶ ፋይሉ ሊከፈት አልቻለም።")); }; img.src = url;
       });
     }
+
     async function uploadMarketPhotos(files, recordId) {
       if (!files.length) return [];
       if (!sb) throw new Error("Supabase አልተገናኘም።");
@@ -851,16 +867,24 @@
     document.getElementById("sellerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const submitBtn = document.getElementById("sellerSubmitBtn");
-      if (!nishanUser) return showNotice("ማስታወቂያ ለመለጠፍ በGmail መመዝገብ ወይም Login ያድርጉ።", "error");
-      if (!sb) return showNotice("ዳታቤዝ አልተገናኘም፤ ፖስቱ አልተላከም።", "error");
+      if (!nishanUser) {
+        openErrorModal("መለያ አልገቡም", "ማስታወቂያ ለመለጠፍ በGmail መመዝገብ ወይም Login ያድርጉ።");
+        return;
+      }
+      if (!sb) {
+        openErrorModal("የዳታቤዝ ግንኙነት የለም", "Supabase client አልተነሳም፤ ኢንተርኔትን ያረጋግጡ።");
+        return;
+      }
       if (!e.currentTarget.reportValidity()) return;
+
       const id = crypto.randomUUID(), email = String(nishanUser.email || "").trim().toLowerCase();
       const name = document.getElementById("sellerName").value.trim(), phone = document.getElementById("sellerPhone").value.trim();
       const cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value;
       const loc = document.getElementById("sellerLocation").value.trim(), price = Number(document.getElementById("sellerPrice").value), title = document.getElementById("sellerTitle").value.trim();
-      if (!email.endsWith("@gmail.com")) return showNotice("በGmail መለያዎ ይግቡ።", "error");
+      if (!email.endsWith("@gmail.com")) return openErrorModal("የGmail መለያ ያስፈልጋል", "በGmail መለያዎ ይግቡ።");
       const photoFiles = [...document.getElementById("sellerPhotos").files];
-      if (photoFiles.length > 2) return showNotice("ከ2 ፎቶ በላይ አይፈቀድም።", "error");
+      if (photoFiles.length > 2) return openErrorModal("የፎቶ ብዛት ገደብ", "ከ2 ፎቶ በላይ አይፈቀድም።");
+
       const oldLabel = submitBtn.textContent; submitBtn.disabled = true; submitBtn.textContent = "በመላክ ላይ…";
       try {
         const photoUrls = await uploadMarketPhotos(photoFiles, id);
@@ -877,14 +901,25 @@
           sourceType = "submission"; sourceRecord = { id, ownerEmail: email, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title, location: loc, price, details, payment: pay, photos: photoUrls };
           previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, title, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay, createdAt: new Date().toISOString() };
         }
+
         await persistMarketRecord(sourceType, sourceRecord);
         try { await persistMarketRecord("listing", previewItem); }
         catch (saveError) { try { await sb.from("nishan_market_records").delete().eq("id", `${sourceType}:${id}`); } catch (_) {} throw saveError; }
+
         if (sourceType === "worker") workers.unshift(sourceRecord); else submissions.unshift(sourceRecord);
-        listings.unshift(previewItem); saveAll(); clearSellerForm(); renderAll(); openPostPreview(previewItem);
+        listings.unshift(previewItem);
+        saveAll();
+        clearSellerForm();
+        activeCategory = "all";
+        renderAll();
         showNotice("✅ ምዝገባዎ ተሳክቷል፤ ፖስቱ በዳታቤዝ ተቀምጧል።");
-      } catch (err) { console.error("Seller submission failed:", err); showNotice(err.message || "ፖስቱን መላክ አልተቻለም።", "error"); }
-      finally { submitBtn.disabled = false; submitBtn.textContent = oldLabel; }
+        openPostPreview(previewItem);
+      } catch (err) {
+        console.error("Seller submission failed:", err);
+        const reason = err?.message || "ፖስቱን መላክ አልተቻለም።";
+        showNotice("❌ " + reason, "error");
+        openErrorModal(reason, "Supabase RLS policy፣ የኢንተርኔት ግንኙነት ወይም የStorage bucket (market-photos) ፍቃድ ያረጋግጡ።");
+      } finally { submitBtn.disabled = false; submitBtn.textContent = oldLabel; }
     });
 
     function renderBuyerPage() {
@@ -914,7 +949,8 @@
       document.getElementById("buyerListingsGrid").innerHTML = items.length ? items.map((i) => {
         const badgeClass = i.isWorkerListing ? "worker-tag" : (i.isEmployerListing ? "employer-tag" : "");
         const cObj = catMap.get(i.category);
-        return `<div class="item-card"><div class="item-img-wrap">${i.photos?.[0] ? `<img src="${esc(i.photos[0])}" alt="${esc(i.title)}" loading="lazy" />` : "📷"}</div><div class="item-body"><div><span class="badge ${badgeClass}">${esc(cObj ? catLabel(cObj) : i.category)}</span> ${i.pendingAdmin ? `<span class="badge warn">${esc(t.statusPending)}</span>` : ""}</div><div class="price" style="margin-top:6px;">${fmtBirr(i.price)}</div><h4 class="item-title">${esc(i.title)}</h4><div class="item-loc">📍 ${esc(i.location)}</div>${i.details ? `<div class="item-desc">${esc(i.details)}</div>` : ""}<div class="actions" style="margin-top:10px;"><button type="button" class="secondary" onclick="toggleListingLike('${esc(i.id)}')">${likedIds.includes(i.id) ? "❤️" : "🤍"} Like · ${Number(i.likeCount || 0) + (likedIds.includes(i.id) ? 1 : 0)}</button></div></div></div>`;
+        const hi = highlightedListingId === i.id ? "highlighted" : "";
+        return `<div id="listing-${esc(i.id)}" class="item-card ${hi}"><div class="item-img-wrap">${i.photos?.[0] ? `<img src="${esc(i.photos[0])}" alt="${esc(i.title)}" loading="lazy" />` : "📷"}</div><div class="item-body"><div><span class="badge ${badgeClass}">${esc(cObj ? catLabel(cObj) : i.category)}</span> ${i.pendingAdmin ? `<span class="badge warn">${esc(t.statusPending)}</span>` : ""}</div><div class="price" style="margin-top:6px;">${fmtBirr(i.price)}</div><h4 class="item-title">${esc(i.title)}</h4><div class="item-loc">📍 ${esc(i.location)}</div>${i.details ? `<div class="item-desc">${esc(i.details)}</div>` : ""}<div class="actions" style="margin-top:10px;"><button type="button" class="secondary" onclick="toggleListingLike('${esc(i.id)}')">${likedIds.includes(i.id) ? "❤️" : "🤍"} Like · ${Number(i.likeCount || 0) + (likedIds.includes(i.id) ? 1 : 0)}</button></div></div></div>`;
       }).join("") : `<div class="card"><p class="muted">${esc(t.noListings)}</p></div>`;
     }
 
@@ -942,7 +978,7 @@
 
     ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach((id) => document.getElementById(id).addEventListener("input", renderBuyerPage));
     document.getElementById("filterCategory").addEventListener("change", () => selectCategoryCard(document.getElementById("filterCategory").value));
-    document.getElementById("resetBtn").addEventListener("click", () => { ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach(id => document.getElementById(id).value = ""); document.getElementById("filterRegion").value = "all"; onRegionChange(false); selectCategoryCard("all"); });
+    document.getElementById("resetBtn").addEventListener("click", () => { highlightedListingId = null; ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach(id => document.getElementById(id).value = ""); document.getElementById("filterRegion").value = "all"; onRegionChange(false); selectCategoryCard("all"); });
     document.documentElement.setAttribute("data-theme", currentTheme);
     document.getElementById("themeToggleBtn").textContent = currentTheme === "day" ? "🌙" : "☀️";
     readAdminConfig();
