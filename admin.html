@@ -1,682 +1,154 @@
-
 <!DOCTYPE html>
-<html lang="am" data-theme="night">
+<html lang="am">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ኒሻን ገበያ — አድሚን | Nishan Admin</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
-    body { margin: 0; background: #0b1120; color: #f8fafc; min-height: 100vh; }
-    header { background: #071324; border-bottom: 1px solid #1e293b; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 40; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; color: #38bdf8; text-decoration: none; }
-    .container { max-width: 1240px; margin: 0 auto; padding: 18px 16px 50px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tab-btn { background: #111827; color: #cbd5e1; border: 1px solid #1e293b; padding: 9px 14px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
-    .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.92rem; }
-    textarea { min-height: 92px; resize: vertical; }
-    button, a.btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; background: #22c55e; color: #052e16; font-size: 0.88rem; }
-    button.secondary, a.btn.secondary { background: #334155; color: #f8fafc; }
-    button.info { background: #0284c7; color: #fff; }
-    button.danger { background: #dc2626; color: #fff; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .stat { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
-    .stat-val { font-size: 1.2rem; font-weight: 800; color: #4ade80; margin-top: 4px; }
-    .box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .muted { color: #94a3b8; font-size: 0.85rem; }
-    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(34,197,94,0.16); color: #4ade80; margin-left: 6px; }
-    .tag.warn { background: rgba(251,146,60,0.18); color: #fb923c; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { border-bottom: 1px solid #1e293b; padding: 8px 10px; text-align: left; }
-    th { color: #7dd3fc; background: #0f172a; }
-    .table-wrap { overflow-x: auto; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>አድሚን | ኒሻን ገበያ</title>
+<style>
+  * { box-sizing:border-box; font-family:system-ui,"Noto Sans Ethiopic",sans-serif; }
+  body { margin:0; background:#f1f5f9; color:#0f172a; line-height:1.45; }
+  header { background:#0f2544; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header a { color:#7dd3fc; } main { max-width:900px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:12px; overflow-wrap:anywhere; }
+  input,select { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px; font-size:.95rem; background:#fff; }
+  button { background:#00a843; color:#fff; border:0; border-radius:8px; padding:9px 14px; font-weight:700; cursor:pointer; margin:0 6px 6px 0; }
+  button.gray { background:#64748b; } button.red { background:#b91c1c; }
+  .muted { color:#64748b; font-size:.85rem; white-space:pre-line; } img { max-width:120px; border-radius:8px; margin-right:6px; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:0 8px; } [hidden] { display:none !important; }
+</style>
 </head>
 <body>
-  <header>
-    <a class="brand" href="index.html">⚡ ኒሻን ገበያ — አድሚን</a>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a class="btn secondary" href="index.html">← ወደ ገበያ</a>
-      <button type="button" class="danger" onclick="lockAdmin()">ውጣ</button>
+<header><strong>⚙️ ኒሻን አድሚን</strong><span><a href="index.html">ወደ ገበያ</a> <button class="gray" id="logoutBtn" hidden>ውጣ</button></span></header>
+<main>
+  <div class="card" id="msg">በመጫን ላይ…</div>
+  <form class="card" id="loginBox" hidden>
+    <input id="email" type="email" placeholder="አድሚን Gmail" autocomplete="email" required />
+    <input id="password" type="password" placeholder="የይለፍ ቃል" autocomplete="current-password" required />
+    <button>ግባ</button> <button type="button" class="gray" id="googleBtn">በGoogle ግባ</button>
+  </form>
+  <div id="panel" hidden>
+    <div class="card">
+      <h3>ማስታወቂያዎች (<span id="count">0</span>)</h3>
+      <input id="search" type="search" placeholder="ፈልግ (ርዕስ፣ ስልክ፣ ቦታ…)" />
+      <div id="list"></div>
     </div>
-  </header>
-
-  <div class="container">
-    <div class="card" id="loginCard">
-      <h2 style="margin-top:0;">የአድሚን መግቢያ</h2>
-      <form id="adminLoginForm">
-        <div class="form-grid">
-          <div><label>ኢሜይል</label><input id="admEmail" type="email" value="fbirsh@gmail.com" required /></div>
-          <div><label>ፓስወርድ / PIN</label><input id="admPass" type="password" required placeholder="Supabase Password ወይም PIN" /></div>
-        </div>
-        <div class="actions"><button type="submit" id="adminLoginBtn">ግባ</button></div>
-      </form>
-    </div>
-
-    <div id="panel" style="display:none;">
-      <div class="tabs" id="adminTabs">
-        <button type="button" class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 ዳሽቦርድ &amp; ገቢ</button>
-        <button type="button" class="tab-btn" data-tab="pricing" onclick="switchTab('pricing')">🏷️ ካታጎሪ ዋጋ ተመን</button>
-        <button type="button" class="tab-btn" data-tab="accounts" onclick="switchTab('accounts')">💳 አካውንት &amp; ደህንነት</button>
-        <button type="button" class="tab-btn" data-tab="submissions" onclick="switchTab('submissions')">📥 የሽጥ ጥያቄዎች</button>
-        <button type="button" class="tab-btn" data-tab="workers" onclick="switchTab('workers')">🧑‍🍳 ሰራተኞች</button>
-        <button type="button" class="tab-btn" data-tab="listings" onclick="switchTab('listings')">✅ ንቁ ፖስቶች</button>
-        <button type="button" class="tab-btn" data-tab="messages" onclick="switchTab('messages')">✉️ የመልእክት ፎርም</button>
+    <form class="card" id="accountsForm">
+      <h3>የክፍያ አካውንቶች</h3>
+      <input id="receiver" placeholder="የተቀባይ ስም" required />
+      <input id="telebirr" placeholder="ቴሌብር ቁጥር" required />
+      <input id="cbe" placeholder="ንግድ ባንክ ሒሳብ" required />
+      <button>አስቀምጥ</button>
+    </form>
+    <form class="card" id="feeForm">
+      <h3>የካታጎሪ ክፍያ (ብር)</h3>
+      <p class="muted">አሁን ፖስት ነፃ ነው፤ እነዚህ ክፍያ ሲከፈት ያገለግላሉ።</p>
+      <input id="feeKey" placeholder="ለምሳሌ Vehicles::መኪና ወይም Vehicles::__ALL__" required />
+      <div class="grid">
+        <input id="feeNormal" type="number" min="0" placeholder="መደበኛ" required />
+        <input id="feeTop7" type="number" min="0" placeholder="TOP 7 ቀን" required />
+        <input id="feeTop30" type="number" min="0" placeholder="TOP 30 ቀን" required />
+        <input id="feeBoost" type="number" min="0" placeholder="Boost" required />
       </div>
-
-      <!-- 1. DASHBOARD -->
-      <section class="tab-panel active" id="tab-dashboard">
-        <div class="card">
-          <h2 style="margin-top:0;">📊 የገቢ ማጠቃለያ</h2>
-          <div class="stats">
-            <div class="stat"><div class="muted">የተረጋገጠ ገቢ (Verified)</div><div class="stat-val" id="stVerifiedRev">0.00 ብር</div></div>
-            <div class="stat"><div class="muted">ጠቅላላ የተመዘገበ ክፍያ</div><div class="stat-val" id="stTotalRev">0.00 ብር</div></div>
-            <div class="stat"><div class="muted">ንቁ / የጸደቁ ፖስቶች</div><div class="stat-val" id="stActive">0</div></div>
-            <div class="stat"><div class="muted">የሽጥ ጥያቄዎች</div><div class="stat-val" id="stSub">0</div></div>
-            <div class="stat"><div class="muted">ሰራተኞች</div><div class="stat-val" id="stWorkers">0</div></div>
-          </div>
-          <div class="actions">
-            <button type="button" class="secondary" onclick="exportRevenueJson()">የገቢ ሪፖርት አውርድ (JSON)</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. CATEGORY & SUBCATEGORY PRICING -->
-      <section class="tab-panel" id="tab-pricing">
-        <div class="card">
-          <h2 style="margin-top:0;">🏷️ በካታጎሪና ሰብ-ካታጎሪ የፖስት ዋጋ መተመኛ</h2>
-          <p class="muted">ለእያንዳንዱ ካታጎሪ ወይም ልዩ ሰብ-ካታጎሪ የመደበኛ፣ የ 7-ቀን TOP፣ የ 30-ቀን TOP እና የ Boost ዋጋ በቴክስት/ቁጥር ሳጥን ያስቀምጡ።</p>
-          <div class="form-grid">
-            <div><label>ካታጎሪ</label><select id="feeCategory" onchange="onFeeCategoryChange()"></select></div>
-            <div><label>ሰብ-ካታጎሪ (አማራጭ — ባዶ/አጠቃላይ ከሆነ ለሙሉ ካታጎሪ)</label><select id="feeSubCategory" onchange="loadFeeInputsForSelection()"></select></div>
-            <div><label>መደበኛ ክፍያ (ብር)</label><input id="feeNormal" type="number" min="0" step="1" /></div>
-            <div><label>TOP / 7-ቀን ክፍያ (ብር)</label><input id="feeTop7" type="number" min="0" step="1" /></div>
-            <div><label>TOP / 30-ቀን ክፍያ (ብር)</label><input id="feeTop30" type="number" min="0" step="1" /></div>
-            <div><label>Boost ክፍያ (ብር)</label><input id="feeBoost" type="number" min="0" step="1" /></div>
-          </div>
-          <div class="actions">
-            <button type="button" onclick="saveCategoryFee()">የካታጎሪ ዋጋ አስቀምጥ</button>
-            <button type="button" class="danger" onclick="deleteCategoryFee()">ሰርዝ (ወደ ነባር መልስ)</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-top:0;">የተቀመጡ የካታጎሪ / ሰብ-ካታጎሪ ዋጋዎች</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ካታጎሪ</th>
-                  <th>ሰብ-ካታጎሪ</th>
-                  <th>መደበኛ</th>
-                  <th>TOP 7d</th>
-                  <th>TOP 30d</th>
-                  <th>Boost</th>
-                  <th>እርምጃ</th>
-                </tr>
-              </thead>
-              <tbody id="feeTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. ACCOUNTS & SECURITY -->
-      <section class="tab-panel" id="tab-accounts">
-        <div class="card">
-          <h2 style="margin-top:0;">💳 የመክፈያ አካውንቶችና ደህንነት</h2>
-          <div class="form-grid">
-            <div><label>የተቀባይ ስም</label><input id="accReceiver" type="text" /></div>
-            <div><label>ቴሌብር አካውንት</label><input id="accTelebirr" type="text" /></div>
-            <div><label>ንግድ ባንክ (CBE) አካውንት</label><input id="accCbe" type="text" /></div>
-            <div><label>Admin ፓስወርድ ማስታወሻ (እዚህ አይቀየርም)</label><input id="newAdminPin" type="text" placeholder="በSupabase Auth ይቀይሩ" /></div>
-          </div>
-          <div class="actions">
-            <button type="button" onclick="saveAccountsAndPin()">አካውንትና PIN አስቀምጥ</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. SUBMISSIONS -->
-      <section class="tab-panel" id="tab-submissions">
-        <div class="card"><h2 style="margin-top:0;">📥 የሽጥ ጥያቄዎች (Auto-Checked)</h2><div id="subList"></div></div>
-      </section>
-
-      <!-- 5. WORKERS -->
-      <section class="tab-panel" id="tab-workers">
-        <div class="card"><h2 style="margin-top:0;">🧑‍🍳 የሰራተኞች ምዝገባ</h2><div id="workerList"></div></div>
-      </section>
-
-      <!-- 6. LISTINGS -->
-      <section class="tab-panel" id="tab-listings">
-        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h2 style="margin-top:0;">✅ ንቁ ፖስቶች</h2><button type="button" class="secondary" onclick="refreshAdminData()">🔄 ዳግም አድስ</button></div><div id="listingList"></div></div>
-      </section>
-
-      <!-- 7. DEDICATED MESSAGE FORM -->
-      <section class="tab-panel" id="tab-messages">
-        <div class="card">
-          <h2 style="margin-top:0;">✉️ ራሱን የቻለ የመልእክት ፎርም</h2>
-          <form id="adminMsgForm">
-            <div class="form-grid">
-              <div><label>ተቀባይ ስም / ስልክ / መለያ</label><input id="msgTarget" type="text" required placeholder="ምሳሌ፡ ሁሉም ወይም 0977..." /></div>
-              <div>
-                <label>የመልእክት ዓይነት</label>
-                <select id="msgKind">
-                  <option value="notice">ማሳወቂያ (Notice)</option>
-                  <option value="payment">የክፍያ ማረጋገጫ</option>
-                  <option value="warning">ማስጠንቀቂያ</option>
-                </select>
-              </div>
-            </div>
-            <div style="margin-top:10px;"><label>ርዕስ</label><input id="msgSubject" type="text" required placeholder="የመልእክቱ ርዕስ" /></div>
-            <div style="margin-top:10px;"><label>መልእክት</label><textarea id="msgBody" required placeholder="ግልጽ መልእክት እዚህ ይጻፉ..."></textarea></div>
-            <div class="actions"><button type="submit">መልእክት ላክ / አስቀምጥ</button></div>
-          </form>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-top:0;">የተላኩ መልእክቶች</h3>
-          <div id="msgList"></div>
-        </div>
-      </section>
-    </div>
+      <button>አስቀምጥ</button>
+      <div class="muted" id="feeList"></div>
+    </form>
   </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Google ሲመለስ ስህተት ካለ በ URL ውስጥ ይመጣል፤ Supabase ከማጽዳቱ በፊት እናነባለን
+const oauthParams = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+const oauthError = oauthParams.get("error_description") || oauthParams.get("error");
+const sb = window.supabase?.createClient("https://qeebpdbiyzyfopyfwbkf.supabase.co", "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS");
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+let rows = [], fees = {};
+const say = (text) => { $("msg").textContent = text; $("msg").hidden = !text; };
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://qeebpdbiyzyfopyfwbkf.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS";
-    const sb = (window.supabase && SUPABASE_URL.startsWith("http")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+async function start() {
+  if (!sb) return say("Supabase አልተጫነም፤ ኢንተርኔት ያረጋግጡ።");
+  const { data: { session } } = await sb.auth.getSession();
+  $("loginBox").hidden = !!session;
+  $("logoutBtn").hidden = !session;
+  $("panel").hidden = true;
+  if (!session) return say(oauthError ? "በGoogle መግባት አልተሳካም: " + oauthError : "አድሚን መለያዎ ይግቡ።");
+  const { data: isAdmin, error } = await sb.rpc("is_nishan_admin");
+  if (error) return say("ስህተት: " + error.message + " (SQL ፋይሉን Run አድርገዋል?)");
+  if (!isAdmin) return say(session.user.email + " አድሚን አይደለም። በSQL ፋይሉ መጨረሻ ያለውን መስመር Run ያድርጉ።");
+  say(""); $("panel").hidden = false;
+  await Promise.all([loadListings(), loadSettings()]);
+}
 
-    const CATEGORIES_META = [
-      { name: "Servants & Staff", label: "ሰራተኛ / ሰርቫንት", subs: ["__ALL__", "የቤት ሰራተኛ", "ሞግዚት", "ወጥ ቤት / ሼፍ", "ጠባቂ / ዘበኛ", "ሹፌር"] },
-      { name: "Vehicles", label: "ተሽከርካሪዎች", subs: ["__ALL__", "መኪና", "ባጃጅ", "ሞተር ሳይክል", "የመኪና ዕቃ"] },
-      { name: "Property", label: "ንብረት / ቤት", subs: ["__ALL__", "የሚሸጥ ቤት", "የሚከራይ ቤት", "ቦታ / መሬት", "ሱቅ / ቢሮ"] },
-      { name: "Phones & Tablets", label: "ስልክና ታብሌት", subs: ["__ALL__", "ሞባይል ስልክ", "ታብሌት", "አክሰሰሪ"] },
-      { name: "Electronics", label: "ኤሌክትሮኒክስ", subs: ["__ALL__", "ላፕቶፕ", "ቴሌቪዥን", "ካሜራ", "ፕሪንተር"] },
-      { name: "Home, Furniture & Appliances", label: "የቤት ዕቃ", subs: ["__ALL__", "ፍሪጅ", "ሶፋ", "አልጋ", "ምድጃ"] },
-      { name: "Jobs", label: "ክፍት ስራ", subs: ["__ALL__", "የሆቴል ስራ", "ሽያጭ", "ሹፌር", "ጽዳት"] },
-      { name: "Services", label: "አገልግሎቶች", subs: ["__ALL__", "ፎቶና ህትመት", "ትራንስፖርት", "ጥገና", "ዲዛይን"] },
-      { name: "Fashion & Beauty", label: "ፋሽንና ውበት", subs: ["__ALL__", "ልብስ", "ጫማ", "ሽቶ", "ኮስሞቲክስ"] },
-      { name: "Health & Wellness", label: "ጤና", subs: ["__ALL__", "መድሃኒት/ምክር", "ጂም", "የህክምና መሳሪያ"] },
-      { name: "Baby & Kids", label: "ህጻናት", subs: ["__ALL__", "የህጻናት ልብስ", "መጫወቻ", "ጋሪ"] },
-      { name: "Agriculture & Livestock", label: "እርሻና እንስሳት", subs: ["__ALL__", "ከብት", "በግ/ፍየል", "ዶሮ", "ዘር/ማዳበሪያ"] },
-      { name: "Food & Beverages", label: "ምግብና መጠጥ", subs: ["__ALL__", "ቡና/ቅመም", "ማር/ቅቤ", "ኬተሪንግ"] },
-      { name: "Construction & Materials", label: "ግንባታ ዕቃ", subs: ["__ALL__", "ሲሚንቶ", "ብረት", "ቀለም", "ቆርቆሮ"] },
-      { name: "Office & Commercial", label: "ቢሮና ንግድ", subs: ["__ALL__", "የቢሮ ዕቃ", "POS/ካሽ", "ማሽነሪ"] },
-      { name: "Sports & Hobbies", label: "ስፖርት", subs: ["__ALL__", "ኳስ/ትጥቅ", "ቢስክሌት", "ሙዚቃ መሳሪያ"] },
-      { name: "Books & Education", label: "መጽሐፍት", subs: ["__ALL__", "መጽሐፍ", "ኮርስ", "ትምህርት ዕቃ"] },
-      { name: "Pets & Animals", label: "የቤት እንስሳት", subs: ["__ALL__", "ውሻ", "ድመት", "ምግብ"] }
-    ];
+async function loadListings() {
+  const { data, error } = await sb.from("nishan_market_records").select("id,record_data,hidden,created_at")
+    .eq("record_type", "listing").order("created_at", { ascending: false }).limit(1000);
+  if (error) return say("ማስታወቂያ መጫን አልተቻለም: " + error.message);
+  rows = data; render();
+}
 
-    const K = {
-      listings: "nishan_v1_listings",
-      submissions: "nishan_v1_submissions",
-      workers: "nishan_v1_workers",
-      pin: "nishan_v1_admin_pin",
-      accounts: "nishan_v1_accounts",
-      categoryFees: "nishan_v1_category_fees",
-      messages: "nishan_v1_messages"
-    };
-    const DEFAULT_ACCOUNTS = { receiverName: "ብርሃኑ ከፌ", "ቴሌብር": "0977 74 18 16", "ንግድ ባንክ": "100097543546" };
+function render() {
+  const q = $("search").value.trim().toLowerCase();
+  const shown = rows.filter(r => { const d = r.record_data || {}; return !q || `${d.title} ${d.phone} ${d.location} ${d.category}`.toLowerCase().includes(q); });
+  $("count").textContent = shown.length;
+  $("list").innerHTML = shown.map(r => {
+    const d = r.record_data || {};
+    const photos = (d.photos || []).filter(u => /^https:\/\//.test(u)).map(u => `<img src="${esc(u)}" alt="" loading="lazy" />`).join("");
+    const btn = (act, label, cls) => `<button type="button" class="${cls}" data-act="${act}" data-id="${esc(r.id)}">${label}</button>`;
+    return `<div class="card"><strong>${esc(d.title)}</strong> — ${esc(d.price)} ብር ${r.hidden ? "🚫 (ተደብቋል)" : ""} ${d.sold ? "✅ (ተዘግቷል)" : ""}
+      <div class="muted">${esc(d.category)} | 📍 ${esc(d.location)} | 📞 ${esc(d.phone)} | ${esc(new Date(r.created_at).toLocaleString())}</div>
+      <div class="muted">${esc(d.details)}</div><div>${photos}</div>
+      ${btn("hide", r.hidden ? "መልሰህ አሳይ" : "ደብቅ", "gray")}${btn("delete", "ሰርዝ", "red")}</div>`;
+  }).join("") || `<p class="muted">ማስታወቂያ የለም።</p>`;
+}
 
-    let listings = [], submissions = [], workers = [], messages = [];
-    let accounts = { ...DEFAULT_ACCOUNTS }, categoryFees = {}, dbLoaded = false;
+$("list").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const row = rows.find(r => r.id === b.dataset.id); if (!row) return;
+  const table = sb.from("nishan_market_records");
+  let res;
+  if (b.dataset.act === "delete") {
+    if (!confirm("ሙሉ በሙሉ ይሰረዝ?")) return;
+    res = await table.delete().eq("id", row.id).select("id");
+  } else res = await table.update({ hidden: !row.hidden }).eq("id", row.id).select("id");
+  if (res.error || !res.data?.length) return alert("አልተሳካም: " + (res.error?.message || "ፈቃድ የለም"));
+  if (b.dataset.act === "delete") {
+    const paths = (row.record_data.photos || []).map(u => u.split("/market-photos/")[1]).filter(Boolean);
+    if (paths.length) await sb.storage.from("market-photos").remove(paths);
+  }
+  await loadListings();
+});
+$("search").addEventListener("input", render);
 
-    const loadArr = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
-    const loadObj = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
-    const save = () => {
-      localStorage.setItem(K.listings, JSON.stringify(listings));
-      localStorage.setItem(K.submissions, JSON.stringify(submissions));
-      localStorage.setItem(K.workers, JSON.stringify(workers));
-    };
-    const esc = (s) => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-    const fmtBirr = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ብር";
+async function loadSettings() {
+  const { data, error } = await sb.from("nishan_admin_settings").select("setting_key,setting_value").in("setting_key", ["category_fees","payment_accounts"]);
+  if (error) return say("ቅንብር መጫን አልተቻለም: " + error.message);
+  const map = Object.fromEntries(data.map(r => [r.setting_key, r.setting_value || {}]));
+  fees = map.category_fees || {};
+  const a = { receiverName: "ብርሃኑ ከፌ", "ቴሌብር": "0977 74 18 16", "ንግድ ባንክ": "100097543546", ...map.payment_accounts };
+  $("receiver").value = a.receiverName; $("telebirr").value = a["ቴሌብር"]; $("cbe").value = a["ንግድ ባንክ"];
+  $("feeList").textContent = Object.entries(fees).map(([k, v]) => `${k}: ${v.normal} / ${v.top7} / ${v.top30} / ${v.boost}`).join("\n");
+}
+async function saveSetting(key, value) {
+  const { error } = await sb.from("nishan_admin_settings").upsert({ setting_key: key, setting_value: value }, { onConflict: "setting_key" });
+  if (error) return alert("አልተቀመጠም: " + error.message);
+  alert("✅ ተቀምጧል"); await loadSettings();
+}
+$("accountsForm").addEventListener("submit", (e) => { e.preventDefault();
+  saveSetting("payment_accounts", { receiverName: $("receiver").value.trim(), "ቴሌብር": $("telebirr").value.trim(), "ንግድ ባንክ": $("cbe").value.trim() }); });
+$("feeForm").addEventListener("submit", (e) => { e.preventDefault();
+  const n = (id) => Number($(id).value);
+  saveSetting("category_fees", { ...fees, [$("feeKey").value.trim()]: { normal: n("feeNormal"), top7: n("feeTop7"), top30: n("feeTop30"), boost: n("feeBoost") } }); });
 
-    function adminNotice(message, type = "success") {
-      let el = document.getElementById("adminNotice");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "adminNotice";
-        el.style.cssText = "position:fixed;z-index:99999;left:50%;bottom:20px;transform:translateX(-50%);width:min(92vw,580px);padding:14px 18px;border-radius:12px;box-shadow:0 8px 28px #0006;color:#fff;font-weight:700;text-align:center;border:1px solid rgba(255,255,255,0.2);";
-        document.body.appendChild(el);
-      }
-      el.style.background = type === "error" ? "#b42318" : "#16794b";
-      el.textContent = message;
-      el.style.display = "block";
-      clearTimeout(window.adminNoticeTimer);
-      window.adminNoticeTimer = setTimeout(() => { el.style.display = "none"; }, 5500);
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
-    }
-
-    function buildReceiptUrl(method, ref) {
-      const r = String(ref || "").trim();
-      if (!r) return "";
-      if (method === "ቴሌብር") return `https://transactioninfo.ethiotelecom.et/receipt/${encodeURIComponent(r)}`;
-      if (method === "ንግድ ባንክ") return `https://apps.cbe.com.et:100/?id=${encodeURIComponent(r)}`;
-      return "";
-    }
-
-    async function persistAdminRecord(recordType, record) {
-      if (!sb) throw new Error("Supabase connection unavailable");
-      const { error } = await sb.from("nishan_market_records").upsert(
-        { id: `${recordType}:${record.id}`, record_type: recordType, owner_email: record.ownerEmail || null, record_data: record, updated_at: new Date().toISOString() },
-        { onConflict: "id" }
-      );
-      if (error) throw error;
-    }
-
-    async function removeAdminRecord(recordType, id) {
-      if (!sb) throw new Error("Supabase connection unavailable");
-      const { error } = await sb.from("nishan_market_records").delete().eq("id", `${recordType}:${id}`);
-      if (error) throw error;
-    }
-
-    async function purgeServerSms(id, ref) {
-      if (!sb) return;
-      try { if (typeof sb.rpc === "function") await sb.rpc("purge_payment_sms", { p_id: id, p_ref: ref || "" }); } catch (_) {}
-      try { await sb.from("payment_sms_logs").delete().eq("ref", ref || ""); } catch (_) {}
-    }
-
-    async function readAdminSetting(settingKey, fallback) {
-      if (!sb) return fallback;
-      const { data, error } = await sb.from("nishan_admin_settings").select("setting_value").eq("setting_key", settingKey).maybeSingle();
-      if (error) { console.warn("Admin setting read:", error.message); return fallback; }
-      return data?.setting_value ?? fallback;
-    }
-
-    async function writeAdminSetting(settingKey, value) {
-      if (!sb) throw new Error("Supabase connection unavailable");
-      const { error } = await sb.from("nishan_admin_settings").upsert(
-        { setting_key: settingKey, setting_value: value, updated_at: new Date().toISOString() },
-        { onConflict: "setting_key" }
-      );
-      if (error) throw error;
-    }
-
-    async function loadAdminDataFromDb() {
-      try {
-        const [feeData, accountData, messageData] = await Promise.all([
-          readAdminSetting("category_fees", loadObj(K.categoryFees)),
-          readAdminSetting("payment_accounts", { ...DEFAULT_ACCOUNTS, ...loadObj(K.accounts) }),
-          readAdminSetting("admin_messages", loadArr(K.messages))
-        ]);
-        categoryFees = feeData && typeof feeData === "object" ? feeData : {};
-        accounts = accountData && typeof accountData === "object" ? accountData : { ...DEFAULT_ACCOUNTS };
-        messages = Array.isArray(messageData) ? messageData : [];
-
-        const { data: marketRows, error: marketError } = await sb.from("nishan_market_records").select("id,record_type,record_data").order("created_at", { ascending: false });
-        if (marketError) throw new Error("የፖስት ዳታ ማንበብ አልተቻለም: " + marketError.message);
-
-        const rows = Array.isArray(marketRows) ? marketRows : [];
-        listings = rows.filter(r => r.record_type === "listing").map(r => r.record_data);
-        submissions = rows.filter(r => r.record_type === "submission").map(r => r.record_data);
-        workers = rows.filter(r => r.record_type === "worker").map(r => r.record_data);
-        dbLoaded = true;
-        save();
-        localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
-        localStorage.setItem(K.accounts, JSON.stringify(accounts));
-        localStorage.setItem(K.messages, JSON.stringify(messages));
-      } catch (err) {
-        console.error("DB admin data load failed:", err);
-        adminNotice("❌ " + (err.message || "ዳታ ማምጣት አልተቻለም።"), "error");
-      }
-    }
-
-    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("adminLoginBtn");
-      const email = document.getElementById("admEmail").value.trim();
-      const pass = document.getElementById("admPass").value;
-      const oldTxt = btn.textContent;
-      btn.disabled = true; btn.textContent = "በመግባት ላይ…";
-      try {
-        let ok = false;
-        let reason = "Supabase Auth እና user_roles.role='admin' ያረጋግጡ።";
-        if (!sb) {
-          reason = "Supabase client አልተገናኘም።";
-        } else {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
-          if (error) {
-            reason = error.message;
-          } else if (data?.user) {
-            const { data: role, error: roleErr } = await sb.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle();
-            if (roleErr) reason = roleErr.message;
-            else if (role?.role === "admin") ok = true;
-            else reason = "ይህ መለያ የAdmin ሚና (role='admin') የለውም።";
-          }
-        }
-        if (!ok) {
-          adminNotice("❌ የAdmin መግቢያ አልተሳካም: " + reason, "error");
-          return;
-        }
-        document.getElementById("loginCard").style.display = "none";
-        document.getElementById("panel").style.display = "block";
-        await loadAdminDataFromDb();
-        initFeeSelectors();
-        loadAccountInputs();
-        render();
-        adminNotice("✅ በአድሚን ገብተዋል።");
-      } finally {
-        btn.disabled = false; btn.textContent = oldTxt;
-      }
-    });
-
-    function lockAdmin() {
-      if (sb) sb.auth.signOut().catch(() => {});
-      dbLoaded = false;
-      document.getElementById("panel").style.display = "none";
-      document.getElementById("loginCard").style.display = "block";
-      adminNotice("🔒 ወጥተዋል።");
-    }
-
-    function initFeeSelectors() {
-      const sel = document.getElementById("feeCategory");
-      sel.innerHTML = CATEGORIES_META.map(c => `<option value="${esc(c.name)}">${esc(c.label)}</option>`).join("");
-      onFeeCategoryChange();
-    }
-    function onFeeCategoryChange() {
-      const cat = CATEGORIES_META.find(c => c.name === document.getElementById("feeCategory").value) || CATEGORIES_META[0];
-      document.getElementById("feeSubCategory").innerHTML = cat.subs.map(s => `<option value="${esc(s)}">${s === "__ALL__" ? "ሁሉም (ካታጎሪ ደረጃ)" : esc(s)}</option>`).join("");
-      loadFeeInputsForSelection();
-    }
-    function feeKey(cat, sub) { return `${cat}::${sub || "__ALL__"}`; }
-    function loadFeeInputsForSelection() {
-      categoryFees = loadObj(K.categoryFees);
-      const k = feeKey(document.getElementById("feeCategory").value, document.getElementById("feeSubCategory").value);
-      const f = categoryFees[k] || { normal: 50, top7: 150, top30: 500, boost: 800 };
-      document.getElementById("feeNormal").value = f.normal ?? 50;
-      document.getElementById("feeTop7").value = f.top7 ?? 150;
-      document.getElementById("feeTop30").value = f.top30 ?? 500;
-      document.getElementById("feeBoost").value = f.boost ?? 800;
-    }
-    async function saveCategoryFee() {
-      categoryFees = loadObj(K.categoryFees);
-      const cat = document.getElementById("feeCategory").value;
-      const sub = document.getElementById("feeSubCategory").value;
-      const nextFees = {
-        ...categoryFees,
-        [feeKey(cat, sub)]: {
-          category: cat,
-          subCategory: sub,
-          normal: Math.max(0, Number(document.getElementById("feeNormal").value || 0)),
-          top7: Math.max(0, Number(document.getElementById("feeTop7").value || 0)),
-          top30: Math.max(0, Number(document.getElementById("feeTop30").value || 0)),
-          boost: Math.max(0, Number(document.getElementById("feeBoost").value || 0))
-        }
-      };
-      try {
-        await writeAdminSetting("category_fees", nextFees);
-        categoryFees = nextFees;
-        localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
-        renderFeeTable();
-        adminNotice("✅ የካታጎሪ ዋጋ በSupabase ዳታቤዝ ተቀምጧል።");
-      } catch (err) {
-        adminNotice("❌ ዳታቤዝ ላይ አልተቀመጠም: " + err.message, "error");
-      }
-    }
-    async function deleteCategoryFee(customKey) {
-      categoryFees = loadObj(K.categoryFees);
-      const k = customKey || feeKey(document.getElementById("feeCategory").value, document.getElementById("feeSubCategory").value);
-      const nextFees = { ...categoryFees };
-      delete nextFees[k];
-      try {
-        await writeAdminSetting("category_fees", nextFees);
-        categoryFees = nextFees;
-        localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
-        loadFeeInputsForSelection();
-        renderFeeTable();
-        adminNotice("🗑️ የካታጎሪ ዋጋ ተሰርዟል።");
-      } catch (err) {
-        adminNotice("❌ ዳታቤዝ ላይ ለማስቀመጥ አልተቻለም: " + err.message, "error");
-      }
-    }
-    function renderFeeTable() {
-      categoryFees = loadObj(K.categoryFees);
-      const catMap = new Map(CATEGORIES_META.map(c => [c.name, c.label]));
-      const entries = Object.entries(categoryFees);
-      document.getElementById("feeTableBody").innerHTML = entries.length ? entries.map(([k, v]) => `
-        <tr>
-          <td>${esc(catMap.get(v.category) || v.category)}</td>
-          <td>${v.subCategory === "__ALL__" ? "ሁሉም" : esc(v.subCategory)}</td>
-          <td>${fmtBirr(v.normal)}</td>
-          <td>${fmtBirr(v.top7)}</td>
-          <td>${fmtBirr(v.top30)}</td>
-          <td>${fmtBirr(v.boost)}</td>
-          <td><button type="button" class="danger" onclick="deleteCategoryFee('${esc(k)}')">ሰርዝ</button></td>
-        </tr>
-      `).join("") : `<tr><td colspan="7" class="muted">ገና የተቀመጠ ዋጋ የለም።</td></tr>`;
-    }
-
-    function loadAccountInputs() {
-      accounts = { ...DEFAULT_ACCOUNTS, ...loadObj(K.accounts) };
-      document.getElementById("accReceiver").value = accounts.receiverName || "";
-      document.getElementById("accTelebirr").value = accounts["ቴሌብር"] || "";
-      document.getElementById("accCbe").value = accounts["ንግድ ባንክ"] || "";
-      document.getElementById("newAdminPin").value = localStorage.getItem(K.pin) || "1234";
-    }
-    async function saveAccountsAndPin() {
-      const nextAccounts = {
-        receiverName: document.getElementById("accReceiver").value.trim() || DEFAULT_ACCOUNTS.receiverName,
-        "ቴሌብር": document.getElementById("accTelebirr").value.trim() || DEFAULT_ACCOUNTS["ቴሌብር"],
-        "ንግድ ባንክ": document.getElementById("accCbe").value.trim() || DEFAULT_ACCOUNTS["ንግድ ባንክ"]
-      };
-      try {
-        await writeAdminSetting("payment_accounts", nextAccounts);
-        accounts = nextAccounts;
-        localStorage.setItem(K.accounts, JSON.stringify(accounts));
-        const pin = document.getElementById("newAdminPin").value.trim();
-        if (pin.length >= 4) adminNotice("✅ አካውንቶቹ ተቀምጠዋል። (PIN በSupabase Auth ይቀየር)", "success");
-        else adminNotice("✅ የክፍያ አካውንቶች በSupabase ዳታቤዝ ተቀምጠዋል።");
-      } catch (err) {
-        adminNotice("❌ አካውንቶቹ ዳታቤዝ ላይ አልተቀመጡም: " + err.message, "error");
-      }
-    }
-
-    function exportRevenueJson() {
-      const allPayments = [...submissions, ...workers, ...listings].map(x => x.payment).filter(Boolean);
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), payments: allPayments }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "nishan-revenue-report.json";
-      a.click();
-      adminNotice("📥 የገቢ ሪፖርት ወርዷል።");
-    }
-
-    document.getElementById("adminMsgForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const nextMessages = [...messages];
-      nextMessages.unshift({
-        id: crypto.randomUUID(),
-        target: document.getElementById("msgTarget").value.trim(),
-        kind: document.getElementById("msgKind").value,
-        subject: document.getElementById("msgSubject").value.trim(),
-        body: document.getElementById("msgBody").value.trim(),
-        createdAt: new Date().toLocaleString()
-      });
-      try {
-        await writeAdminSetting("admin_messages", nextMessages);
-        messages = nextMessages;
-        localStorage.setItem(K.messages, JSON.stringify(messages));
-        document.getElementById("adminMsgForm").reset();
-        renderMessages();
-        adminNotice("✅ መልእክቱ በዳታቤዝ ተቀምጧል።");
-      } catch (err) {
-        adminNotice("❌ መልእክቱ አልተቀመጠም: " + err.message, "error");
-      }
-    });
-    async function delMessage(id) {
-      const nextMessages = loadArr(K.messages).filter(m => m.id !== id);
-      try {
-        await writeAdminSetting("admin_messages", nextMessages);
-        messages = nextMessages;
-        localStorage.setItem(K.messages, JSON.stringify(messages));
-        renderMessages();
-        adminNotice("🗑️ መልእክቱ ተሰርዟል።");
-      } catch (err) {
-        adminNotice("❌ መልእክት መሰረዝ አልተቻለም: " + err.message, "error");
-      }
-    }
-    function renderMessages() {
-      messages = loadArr(K.messages);
-      document.getElementById("msgList").innerHTML = messages.length ? messages.map(m => `
-        <div class="box">
-          <strong>${esc(m.subject)}</strong> <span class="tag">${esc(m.kind)}</span>
-          <div class="muted">ለ፡ ${esc(m.target)} | ${esc(m.createdAt)}</div>
-          <div style="margin-top:6px;">${esc(m.body)}</div>
-          <div class="actions"><button type="button" class="danger" onclick="delMessage('${m.id}')">ሰርዝ</button></div>
-        </div>
-      `).join("") : `<p class="muted">መልእክት የለም።</p>`;
-    }
-
-    async function refreshAdminData() {
-      await loadAdminDataFromDb();
-      initFeeSelectors();
-      loadAccountInputs();
-      render();
-      adminNotice("🔄 ዳታው ከዳታቤዝ ተዘምኗል።");
-    }
-
-    function render() {
-      if (!dbLoaded && !listings.length && !submissions.length && !workers.length) {
-        listings = loadArr(K.listings);
-        submissions = loadArr(K.submissions);
-        workers = loadArr(K.workers);
-      }
-      const allPays = [...submissions, ...workers, ...listings].map(x => x.payment).filter(Boolean);
-      const totalRev = allPays.reduce((s, p) => s + Number(p.amount || 0), 0);
-      const verifiedRev = allPays.filter(p => p.verified).reduce((s, p) => s + Number(p.amount || 0), 0);
-
-      document.getElementById("stVerifiedRev").textContent = fmtBirr(verifiedRev);
-      document.getElementById("stTotalRev").textContent = fmtBirr(totalRev);
-      document.getElementById("stActive").textContent = String(listings.filter((x) => !x.sold && !x.pendingAdmin).length);
-      document.getElementById("stSub").textContent = String(submissions.length);
-      document.getElementById("stWorkers").textContent = String(workers.length);
-
-      renderFeeTable();
-      renderMessages();
-
-      document.getElementById("subList").innerHTML = submissions.length ? submissions.map((s) => {
-        const method = s.payment?.method || "-", ref = s.payment?.ref || "-";
-        const url = s.payment?.receiptUrl || buildReceiptUrl(method, ref);
-        const smsText = s.payment?.sms ? `<div class="muted" style="margin-top:4px;">SMS: ${esc(s.payment.sms.slice(0, 140))}</div>` : `<div class="muted" style="margin-top:4px;">SMS: ጸድቋል / ተወግዷል</div>`;
-        const tag = s.payment?.verified ? `<span class="tag">Verified</span>` : (s.payment?.autoVerified ? `<span class="tag">Auto-OK</span>` : `<span class="tag warn">Pending</span>`);
-        return `<div class="box"><strong>${esc(s.title)}</strong> — ${Number(s.price||0).toLocaleString()} ብር ${tag}<div class="muted">${esc(s.category)} | ${esc(s.sellerPhone)} | ${esc(method)} | Ref: ${esc(ref)} | ክፍያ: ${fmtBirr(s.payment?.amount || 0)}</div>${smsText}<div class="actions">${url ? `<a class="btn secondary" href="${esc(url)}" target="_blank" rel="noopener">🔍 ሪሲት ቼክ</a>` : ""}<button type="button" class="info" onclick="verifySub('${s.id}')">ክፍያ አረጋግጥ</button><button type="button" onclick="approveSub('${s.id}')">አጽድቅ &amp; SMS አጽዳ</button><button type="button" class="danger" onclick="delSub('${s.id}')">ሰርዝ</button></div></div>`;
-      }).join("") : `<p class="muted">—</p>`;
-
-      document.getElementById("workerList").innerHTML = workers.length ? workers.map((w) => {
-        const method = w.payment?.method || "-", ref = w.payment?.ref || "-";
-        const url = w.payment?.receiptUrl || buildReceiptUrl(method, ref);
-        return `<div class="box"><strong>${esc(w.name)}</strong> — ${esc(w.role)}<div class="muted">${esc(w.location)} | ${esc(w.phone)} | ${esc(method)} | Ref: ${esc(ref)} | ክፍያ: ${fmtBirr(w.payment?.amount || 0)}</div><div class="actions">${url ? `<a class="btn secondary" href="${esc(url)}" target="_blank" rel="noopener">🔍 ሪሲት ቼክ</a>` : ""}<button type="button" onclick="approveWorker('${w.id}')">አጽድቅ &amp; SMS አጽዳ</button><button type="button" class="danger" onclick="delWorker('${w.id}')">ሰርዝ</button></div></div>`;
-      }).join("") : `<p class="muted">—</p>`;
-
-      document.getElementById("listingList").innerHTML = listings.length ? listings.map((l) => {
-        const st = l.pendingAdmin ? `<span class="tag warn">Pending Review</span>` : `<span class="tag">Approved</span>`;
-        return `<div class="box"><strong>${esc(l.title)}</strong> — ${Number(l.price||0).toLocaleString()} ብር ${st}<div class="muted">${esc(l.category)} | ${esc(l.location)}</div><div class="actions">${l.pendingAdmin ? `<button type="button" onclick="approveListing('${l.id}')">አጽድቅ</button>` : ""}<button type="button" class="danger" onclick="delListing('${l.id}')">ሰርዝ</button></div></div>`;
-      }).join("") : `<p class="muted">—</p>`;
-    }
-
-    async function verifySub(id) {
-      const s = submissions.find((x) => x.id === id); if (!s) return;
-      const old = s.payment; s.payment = { ...(s.payment || {}), verified: true };
-      try { await persistAdminRecord("submission", s); save(); render(); adminNotice("✅ ክፍያው ተረጋግጧል።"); }
-      catch (err) { s.payment = old; adminNotice("❌ ማረጋገጥ አልተሳካም: " + err.message, "error"); }
-    }
-
-    async function approveSub(id) {
-      const s = submissions.find((x) => x.id === id); if (!s) return;
-      const existingIdx = listings.findIndex((x) => x.id === s.id);
-      const item = { id: s.id, category: s.category, title: s.title, location: s.location, price: s.price, phone: s.sellerPhone, details: s.details, photos: s.photos || [], createdAt: s.createdAt || new Date().toISOString(), sold: false, pendingAdmin: false, payment: { method: s.payment?.method || "", ref: s.payment?.ref || "", amount: s.payment?.amount || 0, verified: true, smsPurged: true } };
-      try {
-        await persistAdminRecord("listing", item);
-        await removeAdminRecord("submission", id);
-        await purgeServerSms(s.id, s.payment?.ref);
-        if (sb) {
-          const { error } = await sb.from("listings").upsert({ id: item.id, category: item.category, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true, payment_sms: null });
-          if (error) throw error;
-        }
-        if (existingIdx >= 0) listings[existingIdx] = item; else listings.unshift(item);
-        submissions = submissions.filter((x) => x.id !== id);
-        save(); render(); adminNotice("✅ ፖስቱ ጸድቋል።");
-      } catch (err) { adminNotice("❌ ማጽደቅ አልተሳካም: " + err.message, "error"); }
-    }
-
-    async function delSub(id) {
-      const s = submissions.find((x) => x.id === id);
-      try {
-        await removeAdminRecord("submission", id);
-        if (s?.payment?.ref) await purgeServerSms(id, s.payment.ref);
-        submissions = submissions.filter((x) => x.id !== id); listings = listings.filter((x) => x.id !== id);
-        save(); render(); adminNotice("🗑️ ጥያቄው ተሰርዟል።");
-      } catch (err) { adminNotice("❌ መሰረዝ አልተሳካም: " + err.message, "error"); }
-    }
-
-    async function approveWorker(id) {
-      const w = workers.find((x) => x.id === id); if (!w) return;
-      const existingIdx = listings.findIndex((x) => x.id === w.id);
-      const item = { id: w.id, category: w.category || "Servants & Staff", role: w.role, isWorkerListing: true, title: `${w.name} — ${w.role}`, location: w.location, price: w.salary, phone: w.phone, details: w.details, photos: w.photos || [], createdAt: w.createdAt || new Date().toISOString(), sold: false, pendingAdmin: false, payment: { method: w.payment?.method || "", ref: w.payment?.ref || "", amount: w.payment?.amount || 0, verified: true, smsPurged: true } };
-      try {
-        await persistAdminRecord("listing", item);
-        await removeAdminRecord("worker", id);
-        await purgeServerSms(w.id, w.payment?.ref);
-        if (sb) {
-          const { error } = await sb.from("listings").upsert({ id: item.id, category: item.category, role: item.role, is_worker_listing: true, title: item.title, location: item.location, price: item.price, phone: item.phone, details: item.details, approved: true, payment_sms: null });
-          if (error) throw error;
-        }
-        if (existingIdx >= 0) listings[existingIdx] = item; else listings.unshift(item);
-        workers = workers.filter((x) => x.id !== id);
-        save(); render(); adminNotice("✅ ሰራተኛው ጸድቋል።");
-      } catch (err) { adminNotice("❌ ማጽደቅ አልተሳካም: " + err.message, "error"); }
-    }
-
-    async function delWorker(id) {
-      const w = workers.find((x) => x.id === id);
-      try {
-        await removeAdminRecord("worker", id);
-        if (w?.payment?.ref) await purgeServerSms(id, w.payment.ref);
-        workers = workers.filter((x) => x.id !== id); listings = listings.filter((x) => x.id !== id);
-        save(); render(); adminNotice("🗑️ ሰራተኛው ተሰርዟል።");
-      } catch (err) { adminNotice("❌ መሰረዝ አልተሳካም: " + err.message, "error"); }
-    }
-
-    async function approveListing(id) {
-      const l = listings.find((x) => x.id === id); if (!l) return;
-      const prevPending = l.pendingAdmin;
-      l.pendingAdmin = false; if (l.payment) { delete l.payment.sms; l.payment.verified = true; l.payment.smsPurged = true; }
-      try {
-        await persistAdminRecord("listing", l);
-        await purgeServerSms(id, l.payment?.ref);
-        if (sb) {
-          const { error } = await sb.from("listings").update({ approved: true, payment_sms: null }).eq("id", id);
-          if (error) throw error;
-        }
-        save(); render(); adminNotice("✅ ፖስቱ ጸድቋል።");
-      } catch (err) { l.pendingAdmin = prevPending; adminNotice("❌ ማጽደቅ አልተሳካም: " + err.message, "error"); }
-    }
-
-    async function delListing(id) {
-      try {
-        await removeAdminRecord("listing", id);
-        if (sb) {
-          const { error } = await sb.from("listings").delete().eq("id", id);
-          if (error) throw error;
-        }
-        listings = listings.filter((x) => x.id !== id);
-        save(); render(); adminNotice("🗑️ ፖስቱ ተሰርዟል።");
-      } catch (err) { adminNotice("❌ መሰረዝ አልተሳካም: " + err.message, "error"); }
-    }
-  </script>
+$("loginBox").addEventListener("submit", async (e) => { e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim().toLowerCase(), password: $("password").value });
+  if (error) return say("Login አልተሳካም: " + error.message);
+  start(); });
+$("googleBtn").addEventListener("click", async () => {
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+  if (error) say(error.message); });
+$("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); start(); });
+start();
+</script>
 </body>
 </html>
-
