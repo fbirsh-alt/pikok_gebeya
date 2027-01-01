@@ -36,8 +36,8 @@
     <form class="card" id="accountsForm">
       <h3>የክፍያ አካውንቶች</h3>
       <input id="receiver" placeholder="የተቀባይ ስም" required />
-      <input id="telebirr" placeholder="ቴሌብር ቁጥር" required />
-      <input id="cbe" placeholder="ንግድ ባንክ ሒሳብ" required />
+      <input id="telebirr" inputmode="numeric" data-digits placeholder="ቴሌብር ቁጥር" required />
+      <input id="cbe" inputmode="numeric" data-digits placeholder="ንግድ ባንክ ሒሳብ" required />
       <button>አስቀምጥ</button>
     </form>
     <form class="card" id="feeForm">
@@ -75,6 +75,11 @@ async function start() {
   $("panel").hidden = true;
   if (!session) return say(oauthError ? "በGoogle መግባት አልተሳካም: " + oauthError : "አድሚን መለያዎ ይግቡ።");
   const { data: isAdmin, error } = await sb.rpc("is_nishan_admin");
+  if (error && /jwt/i.test(error.message)) {
+    await sb.auth.signOut({ scope: "local" });
+    $("loginBox").hidden = false; $("logoutBtn").hidden = true; $("who").textContent = "";
+    return say("የመግቢያ ጊዜዎ አልፏል፤ እንደገና ይግቡ።");
+  }
   if (error) return say("ስህተት: " + error.message + " (SQL ፋይሉን Run አድርገዋል?)");
   if (!isAdmin) return say(session.user.email + " አድሚን አይደለም። በSQL ፋይሉ መጨረሻ ያለውን መስመር Run ያድርጉ።");
   say(""); $("panel").hidden = false;
@@ -149,6 +154,7 @@ $("googleBtn").addEventListener("click", async () => {
   const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
   if (error) say(error.message); });
 $("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); start(); });
+document.addEventListener("input", (e) => { if (e.target.matches("[data-digits]")) e.target.value = e.target.value.replace(/[^0-9 ]/g, ""); });
 start();
 </script>
 </body>

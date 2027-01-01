@@ -149,8 +149,8 @@
           <select id="filterRegion" onchange="onRegionChange()"></select>
           <select id="filterZone" onchange="renderBuyerPage()"></select>
           <input id="filterLocation" type="text" />
-          <input id="filterMinPrice" type="number" min="0" step="100" />
-          <input id="filterMaxPrice" type="number" min="0" step="100" />
+          <input id="filterMinPrice" type="text" inputmode="numeric" data-digits maxlength="12" />
+          <input id="filterMaxPrice" type="text" inputmode="numeric" data-digits maxlength="12" />
           <button type="button" class="action-btn secondary" id="resetBtn" data-i18n="resetBtn">ዳግም</button>
         </div>
       </div>
@@ -207,14 +207,14 @@
           <div class="form-group"><label id="sellerTitleLabel" for="sellerTitle">ርዕስ*</label><input id="sellerTitle" type="text" required /></div>
 
           <div class="form-grid">
-            <div class="form-group"><label id="sellerPriceLabel" for="sellerPrice">ዋጋ (ብር)*</label><input id="sellerPrice" type="number" min="1" required oninput="syncFee()" /></div>
-            <div class="form-group"><label for="sellerLocation" data-i18n="locLabel">ክልል / ዞን / ቀበሌ*</label><input id="sellerLocation" type="text" required /></div>
+            <div class="form-group"><label id="sellerPriceLabel" for="sellerPrice">ዋጋ (ብር)*</label><input id="sellerPrice" type="text" inputmode="numeric" data-digits maxlength="12" pattern="[1-9][0-9]*" required oninput="syncFee()" /></div>
+            <div class="form-group"><label for="sellerRegion">ክልል*</label><select id="sellerRegion" required onchange="onSellerRegionChange()"></select></div><div class="form-group"><label for="sellerZone">ዞን / ክፍለ ከተማ*</label><select id="sellerZone" required onchange="onSellerZoneChange()"></select></div><div class="form-group"><label for="sellerTown">ወረዳ / ከተማ*</label><select id="sellerTown" required onchange="onSellerTownChange()"></select></div><div class="form-group"><label for="sellerLocation" data-i18n="locLabel">ቀበሌ / ሰፈር</label><input id="sellerLocation" type="text" /></div>
           </div>
 
           <div class="form-grid">
             <div class="form-group"><label for="sellerEmail">Gmail / ኢሜይል አድራሻ*</label><input id="sellerEmail" type="email" placeholder="yourname@gmail.com" required /></div>
             <div class="form-group"><label for="sellerName" data-i18n="nameLabel">ስም / የድርጅት ስም*</label><input id="sellerName" type="text" required /></div>
-            <div class="form-group"><label for="sellerPhone" data-i18n="phoneLabel">ስልክ ቁጥር*</label><input id="sellerPhone" type="tel" required /></div>
+            <div class="form-group"><label for="sellerPhone" data-i18n="phoneLabel">ስልክ ቁጥር*</label><input id="sellerPhone" type="tel" inputmode="numeric" data-digits="phone" maxlength="13" pattern="0[79][0-9]{8}" title="09 ወይም 07 የሚጀምር 10 አሃዝ" placeholder="0912345678" required /></div>
           </div>
 
           <div class="form-group" id="promoSection" style="display:none">
@@ -361,7 +361,7 @@
         nameLabel: "ስም / የድርጅት ስም*", phoneLabel: "ስልክ ቁጥር*", catLabel: "ካተጎሪ*", subCatLabel: "ሰብ ካተጎሪ*",
         specsTitle: (sub) => `ተጨማሪ ዝርዝር መረጃዎች — ${sub}`,
         priceListing: "ዋጋ (ብር)*", priceWorker: "የሚፈለግ ደመወዝ (ብር)*", priceEmployer: "የሚከፈል ደመወዝ (ብር)*",
-        locLabel: "ክልል / ዞን / ቀበሌ*", locInputPlaceholder: "ምሳሌ፡ አማራ ክልል - ምሥራቅ ጎጃም - ወጀል",
+        locLabel: "ቀበሌ / ሰፈር", locInputPlaceholder: "ለምሳሌ ቀበሌ 03",
         titleListing: "ርዕስ*", titleEmployer: "የድርጅት / ክፍት ስራ ርዕስ*", promoLabel: "ፕሮሞሽን",
         promoNormal: "<strong>መደበኛ</strong>", promoTop: "<strong>🔥 TOP / ፈጣን</strong>", promoBoost: "<strong>⚡ Boost</strong>",
         days7: "7 ቀን", days30: "30 ቀን", detailsLabel: "ዝርዝር መግለጫ",
@@ -396,7 +396,7 @@
         nameLabel: "Name / Company Name*", phoneLabel: "Phone Number*", catLabel: "Category*", subCatLabel: "Sub-category*",
         specsTitle: (sub) => `Specific Details — ${sub}`,
         priceListing: "Price (ETB)*", priceWorker: "Expected Salary (ETB)*", priceEmployer: "Offered Salary (ETB)*",
-        locLabel: "Region / Zone / Kebele*", locInputPlaceholder: "e.g. Amhara - East Gojjam - Wejel",
+        locLabel: "Kebele / Area", locInputPlaceholder: "e.g. Kebele 03",
         titleListing: "Title*", titleEmployer: "Company / Job Title*", promoLabel: "Promotion",
         promoNormal: "<strong>Standard</strong>", promoTop: "<strong>🔥 TOP / Urgent</strong>", promoBoost: "<strong>⚡ Boost</strong>",
         days7: "7 days", days30: "30 days", detailsLabel: "Description",
@@ -421,11 +421,130 @@
       }
     };
 
-    const ETHIOPIA_REGIONS = {
-      "አማራ ክልል": { en: "Amhara Region", zones: [{ am: "ምሥራቅ ጎጃም (ደብረ ማርቆስ፣ ወጀል፣ ሉማሜ)", en: "East Gojjam (Debre Markos, Wejel, Lumame)" }, { am: "ምዕራብ ጎጃም", en: "West Gojjam" }, { am: "ባሕር ዳር", en: "Bahir Dar" }, { am: "ጎንደር", en: "Gondar" }, { am: "ደሴ", en: "Dessie" }] },
-      "ኦሮሚያ ክልል": { en: "Oromia Region", zones: [{ am: "አዳማ", en: "Adama" }, { am: "ቢሾፍቱ", en: "Bishoftu" }, { am: "ጅማ", en: "Jimma" }] },
-      "አዲስ አበባ": { en: "Addis Ababa", zones: [{ am: "ቦሌ", en: "Bole" }, { am: "የካ", en: "Yeka" }, { am: "አራዳ", en: "Arada" }] }
-    };
+    const ETHIOPIA_REGIONS = {};
+    `#አዲስ አበባ|Addis Ababa
+ቦሌ|Bole|
+የካ|Yeka|
+አራዳ|Arada|
+ቂርቆስ|Kirkos|
+ልደታ|Lideta|
+አዲስ ከተማ|Addis Ketema|
+ጉለሌ|Gullele|
+ኮልፌ ቀራኒዮ|Kolfe Keranio|
+ንፋስ ስልክ ላፍቶ|Nifas Silk Lafto|
+አቃቂ ቃሊቲ|Akaki Kality|
+ለሚ ኩራ|Lemi Kura|
+#ድሬ ዳዋ|Dire Dawa
+ድሬ ዳዋ ከተማ|Dire Dawa City|ሳቢያን,መልካ ጀብዱ
+#ሐረሪ ክልል|Harari Region
+ሐረር|Harar|
+#አፋር ክልል|Afar Region
+አውሲ ረሱ (ዞን 1)|Awsi Rasu|ሰመራ,ሎግያ,አሳይታ,ዱብቲ,ሚሌ
+ኪልበቲ ረሱ (ዞን 2)|Kilbet Rasu|አብዓላ
+ገቢ ረሱ (ዞን 3)|Gabi Rasu|አዋሽ,ገዋኔ,አሚባራ
+ፈንቲ ረሱ (ዞን 4)|Fanti Rasu|ካሉዋን
+ሀሪ ረሱ (ዞን 5)|Hari Rasu|
+#አማራ ክልል|Amhara Region
+ባሕር ዳር|Bahir Dar|
+ምሥራቅ ጎጃም|East Gojjam|ደብረ ማርቆስ,ወጀል,ሉማሜ,አማኑኤል,ደጀን,ቢቸና,ሞጣ,ደብረ ወርቅ
+ምዕራብ ጎጃም|West Gojjam|ፍኖተ ሰላም,ቡሬ,ጂጋ,ደምበጫ,መርዓዊ,አዴት
+አዊ|Awi|እንጅባራ,ዳንግላ,ቻግኒ
+ጎንደር|Gondar|
+ማዕከላዊ ጎንደር|Central Gondar|ደምቢያ ቆላድባ,ጭልጋ አይከል
+ሰሜን ጎንደር|North Gondar|ደባርቅ
+ደቡብ ጎንደር|South Gondar|ደብረ ታቦር,ወረታ,ንፋስ መውጫ,አዲስ ዘመን
+ምዕራብ ጎንደር|West Gondar|ገንዳ ውሃ,መተማ
+ሰሜን ወሎ|North Wollo|ወልዲያ,ላሊበላ,ቆቦ
+ደቡብ ወሎ|South Wollo|ኮምቦልቻ,ሐይቅ,ኩታበር
+ደሴ|Dessie|
+ሰሜን ሸዋ|North Shewa|ደብረ ብርሃን,ሸዋ ሮቢት,አጣዬ,መሀል ሜዳ
+ኦሮሚያ ልዩ ዞን|Oromia Special Zone|ከሚሴ
+ዋግ ኽምራ|Wag Hemra|ሰቆጣ
+#ኦሮሚያ ክልል|Oromia Region
+አዳማ|Adama|
+ቢሾፍቱ|Bishoftu|
+ጅማ|Jimma|አጋሮ
+ምሥራቅ ሸዋ|East Shewa|ሞጆ,መቂ,ዝዋይ,መተሐራ
+ምዕራብ ሸዋ|West Shewa|አምቦ,ጌዶ,ባኮ
+ሰሜን ሸዋ (ኦሮሚያ)|North Shewa (Oromia)|ፍቼ
+ደቡብ ምዕራብ ሸዋ|South West Shewa|ወሊሶ,ቱሉ ቦሎ
+አርሲ|Arsi|አሰላ,በቆጂ
+ምዕራብ አርሲ|West Arsi|ሻሸመኔ,ዶዶላ,ኮፈሌ
+ባሌ|Bale|ሮቤ,ጎባ
+ምሥራቅ ባሌ|East Bale|ጊኒር
+ምሥራቅ ሐረርጌ|East Hararghe|ሐረማያ,ደደር
+ምዕራብ ሐረርጌ|West Hararghe|ጭሮ,ሂርና
+ምሥራቅ ወለጋ|East Wollega|ነቀምቴ
+ምዕራብ ወለጋ|West Wollega|ጊምቢ,ነጆ
+ቄለም ወለጋ|Kelem Wollega|ደምቢ ዶሎ
+ሆሮ ጉዱሩ ወለጋ|Horo Guduru Wollega|ሻምቡ
+ኢሉ አባ ቦራ|Illu Aba Bora|መቱ
+ቡኖ በደሌ|Buno Bedele|በደሌ
+ጉጂ|Guji|አዶላ,ነገሌ ቦረና
+ምዕራብ ጉጂ|West Guji|ቡሌ ሆራ
+ቦረና|Borena|ያቤሎ,ሞያሌ
+ምሥራቅ ቦረና|East Borena|
+ሸገር ከተማ|Sheger City|ቡራዩ,ሰበታ,ሱሉልታ,ለገጣፎ,ገላን
+#ሶማሌ ክልል|Somali Region
+ፋፈን|Fafan|ጅግጅጋ,ቀብሪ በያህ
+ሲቲ|Sitti|ሽኒሌ
+ጀረር|Jarar|ደገሃቡር
+ቆራሄ|Korahe|ቀብሪ ደሃር
+ሸበሌ|Shabelle|ጎዴ
+ዶሎ|Dollo|ዋርዴር
+ሊበን|Liban|ፊልቱ
+አፍዴር|Afder|ሀርጌሌ
+ኖጎብ|Nogob|ፊቅ
+ዳዋ|Dawa|
+ኤረር|Erer|
+#ሲዳማ ክልል|Sidama Region
+ሀዋሳ|Hawassa|
+ሰሜን ሲዳማ|North Sidama|
+ማዕከላዊ ሲዳማ|Central Sidama|ይርጋለም,አለታ ወንዶ
+ደቡብ ሲዳማ|South Sidama|
+ምሥራቅ ሲዳማ|East Sidama|በንሳ ዳዬ
+#ማዕከላዊ ኢትዮጵያ ክልል|Central Ethiopia Region
+ሀዲያ|Hadiya|ሆሳዕና
+ጉራጌ|Gurage|ወልቂጤ,እምድብር
+ምሥራቅ ጉራጌ|East Gurage|ቡታጅራ
+ከምባታ|Kembata|ዱራሜ
+ስልጤ|Siltie|ወራቤ
+ሀላባ|Halaba|ሀላባ ቁሊቶ
+የም|Yem|ሳጃ
+#ደቡብ ኢትዮጵያ ክልል|South Ethiopia Region
+ወላይታ|Wolayta|ወላይታ ሶዶ,አረካ,ቦዲቲ
+ጋሞ|Gamo|አርባ ምንጭ,ጨንቻ
+ጎፋ|Gofa|ሳውላ
+ደቡብ ኦሞ|South Omo|ጂንካ
+ጌዴኦ|Gedeo|ዲላ,ይርጋ ጨፌ
+ኮንሶ|Konso|ካራት
+#ደቡብ ምዕራብ ኢትዮጵያ ክልል|South West Ethiopia Region
+ካፋ|Keffa|ቦንጋ
+ቤንች ሸኮ|Bench Sheko|ሚዛን አማን
+ሸካ|Sheka|ቴፒ,ማሻ
+ዳውሮ|Dawro|ተርጫ
+ምዕራብ ኦሞ|West Omo|
+#ትግራይ ክልል|Tigray Region
+መቀሌ|Mekelle|
+ምሥራቅ ትግራይ|Eastern Tigray|ዓዲግራት,ውቅሮ
+ማዕከላዊ ትግራይ|Central Tigray|አክሱም,ዓድዋ,ዓቢ ዓዲ
+ሰሜን ምዕራብ ትግራይ|North Western Tigray|ሽረ
+ምዕራብ ትግራይ|Western Tigray|ሁመራ
+ደቡብ ትግራይ|Southern Tigray|ማይጨው,አላማጣ,ኮረም
+ደቡብ ምሥራቅ ትግራይ|South Eastern Tigray|
+#ቤኒሻንጉል ጉሙዝ ክልል|Benishangul-Gumuz Region
+አሶሳ|Assosa|ባምባሲ
+መተከል|Metekel|ግልገል በለስ,ፓዌ
+ካማሺ|Kamashi|
+#ጋምቤላ ክልል|Gambela Region
+ጋምቤላ ከተማ|Gambela City|
+አኙዋክ|Anuak|አቦቦ
+ኑዌር|Nuer|
+ማጃንግ|Majang|ሜጢ`.split("\n").forEach((line) => {
+      const p = line.split("|");
+      if (line[0] === "#") ETHIOPIA_REGIONS[p[0].slice(1)] = { en: p[1], zones: [] };
+      else Object.values(ETHIOPIA_REGIONS).at(-1).zones.push({ am: p[0], en: p[1], towns: p[2] ? p[2].split(",") : [] });
+    });
 
     const CATEGORIES_META = [
       { name: "Vehicles", am: "ተሽከርካሪዎች", en: "Vehicles", icon: "🚗", subs: ["መኪና", "ባጃጅ", "ሞተር ሳይክል", "የመኪና ዕቃ"] },
@@ -452,7 +571,7 @@
       "Property::የሚሸጥ ቤት": [
         { k: "bedrooms", am: "መኝታ ቤት", en: "Bedrooms", ph: "3" },
         { k: "bathrooms", am: "መታጠቢያ", en: "Bathrooms", ph: "2" },
-        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "200 ካ.ሜ" },
+        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "200" },
         { k: "floors", am: "ፎቅ / ወለል", en: "Floors", opts: ["ግራውንድ", "G+1", "G+2", "G+3+"] },
         { k: "doc", am: "ሰነድ / ካርታ", en: "Title Deed", opts: ["ዲጂታል ካርታ", "ቀድሞ ካርታ", "ውል"] }
       ],
@@ -463,13 +582,13 @@
         { k: "furnished", am: "ዕቃ ያለው / ባዶ", en: "Furnishing", opts: ["ባዶ", "ከፊል ዕቃ", "ሙሉ ዕቃ"] }
       ],
       "Property::ቦታ / መሬት": [
-        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "150 ካ.ሜ" },
+        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "150" },
         { k: "landUse", am: "የመሬት አጠቃቀም", en: "Land Use", opts: ["መኖሪያ", "ንግድ", "እርሻ", "ኢንዱስትሪ"] },
         { k: "doc", am: "ሰነድ / ካርታ", en: "Document", opts: ["ካርታ አለው", "ሊዝ / ውል", "ማጣራት ላይ"] }
       ],
       "Property::ሱቅ / ቢሮ": [
         { k: "floor", am: "የወለል ደረጃ", en: "Floor Level", opts: ["ግራውንድ (Ground)", "1ኛ ፎቅ (1st Floor)", "2ኛ ፎቅ (2nd Floor)", "3ኛ+ ፎቅ"] },
-        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "40 ካ.ሜ" },
+        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "40" },
         { k: "usage", am: "አገልግሎት / ዓይነት", en: "Type", opts: ["ለሽያጭ", "ለኪራይ"] },
         { k: "frontage", am: "መግቢያ / በረንዳ", en: "Access", opts: ["ዋና መንገድ ላይ", "ውስጥ ግቢ", "ፓርኪንግ አለው"] }
       ],
@@ -477,7 +596,7 @@
         { k: "brand", am: "ብራንድ / ሜክ", en: "Make", ph: "Toyota / Suzuki" },
         { k: "model", am: "ሞዴል", en: "Model", ph: "Corolla / Dzire" },
         { k: "year", am: "ዓመተ ምህረት", en: "Year", ph: "2018" },
-        { k: "mileage", am: "ኪሎ ሜትር", en: "Mileage", ph: "65,000 km" },
+        { k: "mileage", am: "ኪሎ ሜትር", en: "Mileage", ph: "65000" },
         { k: "fuel", am: "ነዳጅ", en: "Fuel", opts: ["ቤንዚን", "ናፍጣ", "ሃይብሪድ", "ኤሌክትሪክ"] },
         { k: "gear", am: "ማርሽ", en: "Gear", opts: ["ማኑዋል", "አውቶማቲክ"] }
       ],
@@ -518,7 +637,7 @@
     const DEFAULT_ACCOUNTS = { receiverName: "ብርሃኑ ከፌ", "ቴሌብር": "0977 74 18 16", "ንግድ ባንክ": "100097543546" };
     const K = { theme: "nishan_v1_theme", lang: "nishan_v1_lang", accounts: "nishan_v1_accounts", categoryFees: "nishan_v1_category_fees" };
 
-    let sellerPostKind = "listing", sellerPaymentStepOpen = false, activeCategory = "all", brandTapCount = 0, brandTapTimer = null;
+    let sellerPostKind = "listing", sellerPaymentStepOpen = false, activeCategory = "all";
     let currentTheme = localStorage.getItem(K.theme) === "night" ? "night" : "day";
     let currentLang = localStorage.getItem(K.lang) === "en" ? "en" : "am";
     let listings = [], brokerAccounts = { ...DEFAULT_ACCOUNTS }, categoryFees = {};
@@ -589,7 +708,7 @@
       categoryFees = loadObj(K.categoryFees);
     }
 
-    function onBrandClick() { switchPage("buyer"); brandTapCount++; clearTimeout(brandTapTimer); brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2400); if (brandTapCount >= 7) { brandTapCount = 0; window.location.href = "admin.html"; } }
+    function onBrandClick() { switchPage("buyer"); }
 
     function applyStaticI18n() {
       const t = I18N[currentLang];
@@ -606,6 +725,30 @@
       document.getElementById("sellerPayProof").placeholder = t.proofPlaceholder;
       document.getElementById("footerText").innerHTML = t.footer;
       document.getElementById("profileBalanceVal").textContent = fmtBirr(0);
+    }
+
+    const OTHER_TOWN = "ሌላ";
+    function fillPlace(id, values) {
+      const el = document.getElementById(id);
+      el.innerHTML = `<option value="">— ይምረጡ —</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    }
+    function initSellerPlace() { fillPlace("sellerRegion", Object.keys(ETHIOPIA_REGIONS)); onSellerRegionChange(); }
+    function onSellerRegionChange() {
+      fillPlace("sellerZone", (ETHIOPIA_REGIONS[document.getElementById("sellerRegion").value]?.zones || []).map(z => z.am));
+      onSellerZoneChange();
+    }
+    function onSellerZoneChange() {
+      const region = ETHIOPIA_REGIONS[document.getElementById("sellerRegion").value];
+      const zone = region?.zones.find(z => z.am === document.getElementById("sellerZone").value);
+      fillPlace("sellerTown", zone ? [...new Set([...zone.towns, zone.am, OTHER_TOWN])] : []);
+      onSellerTownChange();
+    }
+    function onSellerTownChange() {
+      document.getElementById("sellerLocation").required = document.getElementById("sellerTown").value === OTHER_TOWN;
+    }
+    function sellerPlaceText() {
+      const parts = ["sellerRegion", "sellerZone", "sellerTown", "sellerLocation"].map(id => document.getElementById(id).value.trim());
+      return [...new Set(parts.filter(v => v && v !== OTHER_TOWN))].join(" - ");
     }
 
     function initRegions() {
@@ -669,7 +812,7 @@
         fields.map(f => {
           const lbl = currentLang === "en" ? f.en : f.am, pv = esc(prevVals[f.k] || "");
           if (f.opts) return `<div class="form-group" style="margin-bottom:6px;"><label>${esc(lbl)}</label><select data-spec-key="${esc(f.k)}" data-spec-label="${esc(lbl)}"><option value="">—</option>${f.opts.map(o => `<option value="${esc(o)}" ${o === prevVals[f.k] ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
-          return `<div class="form-group" style="margin-bottom:6px;"><label>${esc(lbl)}</label><input type="text" data-spec-key="${esc(f.k)}" data-spec-label="${esc(lbl)}" value="${pv}" placeholder="${esc(f.ph || "")}" /></div>`;
+          return `<div class="form-group" style="margin-bottom:6px;"><label>${esc(lbl)}</label><input type="text" ${["bedrooms","bathrooms","area","year","mileage"].includes(f.k) ? 'inputmode="numeric" data-digits maxlength="9"' : ""} data-spec-key="${esc(f.k)}" data-spec-label="${esc(lbl)}" value="${pv}" placeholder="${esc(f.ph || "")}" /></div>`;
         }).join("") + `</div>`;
     }
 
@@ -796,6 +939,7 @@
       document.getElementById("sellerPayPanel").style.display = "none";
       setSellerPromo("normal", 0);
       onSellerPostKindChange("listing");
+      initSellerPlace();
       updateSelectedAccountBanner("seller");
     }
 
@@ -931,7 +1075,7 @@
         const phone = document.getElementById("sellerPhone").value.trim();
         const cat = document.getElementById("sellerCategory").value;
         const sub = document.getElementById("sellerSubCategory").value;
-        const loc = document.getElementById("sellerLocation").value.trim();
+        const loc = sellerPlaceText();
         const price = Number(document.getElementById("sellerPrice").value);
         const title = document.getElementById("sellerTitle").value.trim();
 
@@ -1094,6 +1238,14 @@
       const c = e.target.closest(".cat-card");
       if (c) selectCategoryCard(c.dataset.cat);
     });
+    // ቁጥር መስኮች፦ ከቁጥር ውጭ ያለ ሁሉ ይወገዳል (capture: ከፍለጋው በፊት እንዲሰራ)
+    document.addEventListener("input", (e) => {
+      if (!e.target.matches("[data-digits]")) return;
+      let v = e.target.value.replace(/\D/g, "");
+      if (e.target.dataset.digits === "phone") v = v.replace(/^251/, "0");
+      if (v !== e.target.value) e.target.value = v;
+    }, true);
+    initSellerPlace();
     renderAll();
     if (oauthError) {
       sessionStorage.removeItem("nishan_google");
