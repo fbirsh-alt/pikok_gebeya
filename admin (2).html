@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>አድሚን | ኒሻን ገበያ</title>
+<style>
+  * { box-sizing:border-box; font-family:system-ui,"Noto Sans Ethiopic",sans-serif; }
+  body { margin:0; background:#f1f5f9; color:#0f172a; line-height:1.45; }
+  header { background:#0f2544; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header a { color:#7dd3fc; } main { max-width:900px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:12px; overflow-wrap:anywhere; }
+  input,select { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px; font-size:.95rem; background:#fff; }
+  button { background:#00a843; color:#fff; border:0; border-radius:8px; padding:9px 14px; font-weight:700; cursor:pointer; margin:0 6px 6px 0; }
+  button.gray { background:#64748b; } button.red { background:#b91c1c; }
+  .muted { color:#64748b; font-size:.85rem; white-space:pre-line; } img { max-width:120px; border-radius:8px; margin-right:6px; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:0 8px; } [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header><strong>⚙️ ኒሻን አድሚን</strong><span><a href="index.html">ወደ ገበያ</a> <button class="gray" id="logoutBtn" hidden>ውጣ</button></span></header>
+<main>
+  <div class="card" id="msg">በመጫን ላይ…</div>
+  <form class="card" id="loginBox" hidden>
+    <input id="email" type="email" placeholder="አድሚን Gmail" autocomplete="email" required />
+    <input id="password" type="password" placeholder="የይለፍ ቃል" autocomplete="current-password" required />
+    <button>ግባ</button> <button type="button" class="gray" id="googleBtn">በGoogle ግባ</button>
+  </form>
+  <div id="panel" hidden>
+    <div class="card">
+      <h3>ማስታወቂያዎች (<span id="count">0</span>)</h3>
+      <input id="search" type="search" placeholder="ፈልግ (ርዕስ፣ ስልክ፣ ቦታ…)" />
+      <div id="list"></div>
+    </div>
+    <form class="card" id="accountsForm">
+      <h3>የክፍያ አካውንቶች</h3>
+      <input id="receiver" placeholder="የተቀባይ ስም" required />
+      <input id="telebirr" placeholder="ቴሌብር ቁጥር" required />
+      <input id="cbe" placeholder="ንግድ ባንክ ሒሳብ" required />
+      <button>አስቀምጥ</button>
+    </form>
+    <form class="card" id="feeForm">
+      <h3>የካታጎሪ ክፍያ (ብር)</h3>
+      <p class="muted">አሁን ፖስት ነፃ ነው፤ እነዚህ ክፍያ ሲከፈት ያገለግላሉ።</p>
+      <input id="feeKey" placeholder="ለምሳሌ Vehicles::መኪና ወይም Vehicles::__ALL__" required />
+      <div class="grid">
+        <input id="feeNormal" type="number" min="0" placeholder="መደበኛ" required />
+        <input id="feeTop7" type="number" min="0" placeholder="TOP 7 ቀን" required />
+        <input id="feeTop30" type="number" min="0" placeholder="TOP 30 ቀን" required />
+        <input id="feeBoost" type="number" min="0" placeholder="Boost" required />
+      </div>
+      <button>አስቀምጥ</button>
+      <div class="muted" id="feeList"></div>
+    </form>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Google ሲመለስ ስህተት ካለ በ URL ውስጥ ይመጣል፤ Supabase ከማጽዳቱ በፊት እናነባለን
+const oauthParams = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+const oauthError = oauthParams.get("error_description") || oauthParams.get("error");
+const sb = window.supabase?.createClient("https://qeebpdbiyzyfopyfwbkf.supabase.co", "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS");
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+let rows = [], fees = {};
+const say = (text) => { $("msg").textContent = text; $("msg").hidden = !text; };
+
+async function start() {
+  if (!sb) return say("Supabase አልተጫነም፤ ኢንተርኔት ያረጋግጡ።");
+  const { data: { session } } = await sb.auth.getSession();
+  $("loginBox").hidden = !!session;
+  $("logoutBtn").hidden = !session;
+  $("panel").hidden = true;
+  if (!session) return say(oauthError ? "በGoogle መግባት አልተሳካም: " + oauthError : "አድሚን መለያዎ ይግቡ።");
+  const { data: isAdmin, error } = await sb.rpc("is_nishan_admin");
+  if (error) return say("ስህተት: " + error.message + " (SQL ፋይሉን Run አድርገዋል?)");
+  if (!isAdmin) return say(session.user.email + " አድሚን አይደለም። በSQL ፋይሉ መጨረሻ ያለውን መስመር Run ያድርጉ።");
+  say(""); $("panel").hidden = false;
+  await Promise.all([loadListings(), loadSettings()]);
+}
+
+async function loadListings() {
+  const { data, error } = await sb.from("nishan_market_records").select("id,record_data,hidden,created_at")
+    .eq("record_type", "listing").order("created_at", { ascending: false }).limit(1000);
+  if (error) return say("ማስታወቂያ መጫን አልተቻለም: " + error.message);
+  rows = data; render();
+}
+
+function render() {
+  const q = $("search").value.trim().toLowerCase();
+  const shown = rows.filter(r => { const d = r.record_data || {}; return !q || `${d.title} ${d.phone} ${d.location} ${d.category}`.toLowerCase().includes(q); });
+  $("count").textContent = shown.length;
+  $("list").innerHTML = shown.map(r => {
+    const d = r.record_data || {};
+    const photos = (d.photos || []).filter(u => /^https:\/\//.test(u)).map(u => `<img src="${esc(u)}" alt="" loading="lazy" />`).join("");
+    const btn = (act, label, cls) => `<button type="button" class="${cls}" data-act="${act}" data-id="${esc(r.id)}">${label}</button>`;
+    return `<div class="card"><strong>${esc(d.title)}</strong> — ${esc(d.price)} ብር ${r.hidden ? "🚫 (ተደብቋል)" : ""} ${d.sold ? "✅ (ተዘግቷል)" : ""}
+      <div class="muted">${esc(d.category)} | 📍 ${esc(d.location)} | 📞 ${esc(d.phone)} | ${esc(new Date(r.created_at).toLocaleString())}</div>
+      <div class="muted">${esc(d.details)}</div><div>${photos}</div>
+      ${btn("hide", r.hidden ? "መልሰህ አሳይ" : "ደብቅ", "gray")}${btn("delete", "ሰርዝ", "red")}</div>`;
+  }).join("") || `<p class="muted">ማስታወቂያ የለም።</p>`;
+}
+
+$("list").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const row = rows.find(r => r.id === b.dataset.id); if (!row) return;
+  const table = sb.from("nishan_market_records");
+  let res;
+  if (b.dataset.act === "delete") {
+    if (!confirm("ሙሉ በሙሉ ይሰረዝ?")) return;
+    res = await table.delete().eq("id", row.id).select("id");
+  } else res = await table.update({ hidden: !row.hidden }).eq("id", row.id).select("id");
+  if (res.error || !res.data?.length) return alert("አልተሳካም: " + (res.error?.message || "ፈቃድ የለም"));
+  if (b.dataset.act === "delete") {
+    const paths = (row.record_data.photos || []).map(u => u.split("/market-photos/")[1]).filter(Boolean);
+    if (paths.length) await sb.storage.from("market-photos").remove(paths);
+  }
+  await loadListings();
+});
+$("search").addEventListener("input", render);
+
+async function loadSettings() {
+  const { data, error } = await sb.from("nishan_admin_settings").select("setting_key,setting_value").in("setting_key", ["category_fees","payment_accounts"]);
+  if (error) return say("ቅንብር መጫን አልተቻለም: " + error.message);
+  const map = Object.fromEntries(data.map(r => [r.setting_key, r.setting_value || {}]));
+  fees = map.category_fees || {};
+  const a = { receiverName: "ብርሃኑ ከፌ", "ቴሌብር": "0977 74 18 16", "ንግድ ባንክ": "100097543546", ...map.payment_accounts };
+  $("receiver").value = a.receiverName; $("telebirr").value = a["ቴሌብር"]; $("cbe").value = a["ንግድ ባንክ"];
+  $("feeList").textContent = Object.entries(fees).map(([k, v]) => `${k}: ${v.normal} / ${v.top7} / ${v.top30} / ${v.boost}`).join("\n");
+}
+async function saveSetting(key, value) {
+  const { error } = await sb.from("nishan_admin_settings").upsert({ setting_key: key, setting_value: value }, { onConflict: "setting_key" });
+  if (error) return alert("አልተቀመጠም: " + error.message);
+  alert("✅ ተቀምጧል"); await loadSettings();
+}
+$("accountsForm").addEventListener("submit", (e) => { e.preventDefault();
+  saveSetting("payment_accounts", { receiverName: $("receiver").value.trim(), "ቴሌብር": $("telebirr").value.trim(), "ንግድ ባንክ": $("cbe").value.trim() }); });
+$("feeForm").addEventListener("submit", (e) => { e.preventDefault();
+  const n = (id) => Number($(id).value);
+  saveSetting("category_fees", { ...fees, [$("feeKey").value.trim()]: { normal: n("feeNormal"), top7: n("feeTop7"), top30: n("feeTop30"), boost: n("feeBoost") } }); });
+
+$("loginBox").addEventListener("submit", async (e) => { e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim().toLowerCase(), password: $("password").value });
+  if (error) return say("Login አልተሳካም: " + error.message);
+  start(); });
+$("googleBtn").addEventListener("click", async () => {
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+  if (error) say(error.message); });
+$("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); start(); });
+start();
+</script>
+</body>
+</html>
