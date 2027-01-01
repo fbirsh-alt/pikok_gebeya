@@ -183,7 +183,7 @@
           </div>
           <div id="accountStatus" class="muted" style="margin-top:8px;">እስካሁን አልገቡም።</div>
         </div>
-        <form id="sellerForm">
+        <form id="sellerForm" novalidate onsubmit="submitSellerForm(event)">
           <div class="form-group">
             <label data-i18n="regKindLabel">የምዝገባ ዓይነት</label>
             <div class="nego-group">
@@ -259,7 +259,7 @@
             </div>
           </div>
 
-          <button type="submit" id="sellerSubmitBtn" class="action-btn accent full">🆓 ነፃ ፖስት አድርግ</button>
+          <button type="button" id="sellerSubmitBtn" class="action-btn accent full" onclick="submitSellerForm(event)">🆓 ነፃ ፖስት አድርግ</button>
         </form>
       </div>
     </div>
@@ -281,19 +281,17 @@
     </div>
   </section>
 
-  <!-- የቅድመ-ዕይታ / ስኬት ሞዳል (ከሪዳይሬክት ጋር) -->
   <div class="modal-backdrop" id="postPreviewModal" onclick="closePostPreview()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <h2 style="margin-top:0;" data-i18n="previewTitle">✅ ፖስትዎ ተፈጥሯል (Auto-Checked)</h2>
+      <h2 style="margin-top:0;" data-i18n="previewTitle">✅ ፖስትዎ ተሳክቷል!</h2>
       <div id="postPreviewBody" class="box"></div>
       <div class="actions">
-        <button type="button" class="action-btn" data-i18n="viewMarketBtn" onclick="redirectToPostedListing()">ገበያ ላይ ተመልከት</button>
+        <button type="button" class="action-btn" data-i18n="viewMarketBtn" onclick="redirectToPostedListing()">ወደ ፖስቱ ሂድ (ገበያ)</button>
         <button type="button" class="action-btn secondary" data-i18n="closeBtn" onclick="closePostPreview()">ዝጋ</button>
       </div>
     </div>
   </div>
 
-  <!-- የስህተት ፖፕ-አፕ ሞዳል -->
   <div class="modal-backdrop" id="errorModal" onclick="closeErrorModal()">
     <div class="modal-box error-box" onclick="event.stopPropagation()">
       <h2 style="margin-top:0;color:#dc2626;">❌ ፖስቱ አልተሳካም</h2>
@@ -308,6 +306,30 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    function openErrorModal(reason, details = "") {
+      const body = document.getElementById("errorModalBody");
+      const modal = document.getElementById("errorModal");
+      if (body && modal) {
+        body.innerHTML = `<div style="font-weight:700;color:#dc2626;margin-bottom:6px;">ምክንያት፡ ${String(reason || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}</div>` +
+          (details ? `<div class="muted" style="white-space:pre-wrap;">${String(details).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}</div>` : "");
+        modal.classList.add("open");
+      } else {
+        alert(reason + (details ? "\n" + details : ""));
+      }
+    }
+    function closeErrorModal() {
+      const modal = document.getElementById("errorModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    window.addEventListener("error", (ev) => {
+      openErrorModal("የስክሪፕት ስህተት (JS Error)", `${ev.message || "Unknown error"} (${ev.filename || ""}:${ev.lineno || ""})`);
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      const msg = ev.reason?.message || String(ev.reason || "Unknown async error");
+      openErrorModal("ያልተያዘ የኔትወርክ/ዳታቤዝ ስህተት", msg);
+    });
+
     const SUPABASE_URL = "https://qeebpdbiyzyfopyfwbkf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS";
     const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) || null;
@@ -486,7 +508,7 @@
     let currentTheme = localStorage.getItem(K.theme) === "night" ? "night" : "day";
     let currentLang = localStorage.getItem(K.lang) === "en" ? "en" : "am";
     let listings = [], submissions = [], workers = [], brokerAccounts = { ...DEFAULT_ACCOUNTS }, categoryFees = {};
-    let lastPostedItem = null, highlightedListingId = null;
+    let lastPostedItem = null, highlightedListingId = null, nishanUser = null;
 
     const loadArr = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
     const loadObj = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
@@ -537,15 +559,6 @@
       el.style.background = type === "error" ? "#b42318" : "#16794b"; el.textContent = message; el.style.display = "block";
       clearTimeout(window.marketNoticeTimer); window.marketNoticeTimer = setTimeout(() => { el.style.display = "none"; }, 5200);
     }
-
-    function openErrorModal(reason, details = "") {
-      document.getElementById("errorModalBody").innerHTML = `
-        <div style="font-weight:700;color:#dc2626;margin-bottom:6px;">ምክንያት፡ ${esc(reason)}</div>
-        ${details ? `<div class="muted" style="white-space:pre-wrap;">${esc(details)}</div>` : ""}
-      `;
-      document.getElementById("errorModal").classList.add("open");
-    }
-    function closeErrorModal() { document.getElementById("errorModal").classList.remove("open"); }
 
     const catLabel = (c) => currentLang === "en" ? (c.en || c.name) : (c.am || c.name);
 
@@ -715,14 +728,6 @@
       document.getElementById(`${role}SelectedAccount`).innerHTML = `${esc(m)} | <code>${esc(brokerAccounts[m] || "")}</code> | <strong>${esc(brokerAccounts.receiverName)}</strong>`;
     }
 
-    function buildReceiptCheckUrl(method, ref) {
-      const r = String(ref || "").trim();
-      if (!r) return "";
-      if (method === "ቴሌብር") return `https://transactioninfo.ethiotelecom.et/receipt/${encodeURIComponent(r)}`;
-      if (method === "ንግድ ባንክ") return `https://apps.cbe.com.et:100/?id=${encodeURIComponent(r)}`;
-      return "";
-    }
-
     function extractRefAndSms(rawText) {
       const text = String(rawText || "").trim();
       const ftMatch = text.match(/\b(FT[A-Z0-9]{5,})\b/i);
@@ -792,7 +797,6 @@
       }, 120);
     }
 
-    let nishanUser = null;
     function updateAccountUI(user) {
       nishanUser = user || null;
       const status = document.getElementById("accountStatus");
@@ -864,63 +868,98 @@
       return urls;
     }
 
-    document.getElementById("sellerForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    async function submitSellerForm(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      const form = document.getElementById("sellerForm");
       const submitBtn = document.getElementById("sellerSubmitBtn");
-      if (!nishanUser) {
-        openErrorModal("መለያ አልገቡም", "ማስታወቂያ ለመለጠፍ በGmail መመዝገብ ወይም Login ያድርጉ።");
-        return;
-      }
-      if (!sb) {
-        openErrorModal("የዳታቤዝ ግንኙነት የለም", "Supabase client አልተነሳም፤ ኢንተርኔትን ያረጋግጡ።");
-        return;
-      }
-      if (!e.currentTarget.reportValidity()) return;
 
-      const id = crypto.randomUUID(), email = String(nishanUser.email || "").trim().toLowerCase();
-      const name = document.getElementById("sellerName").value.trim(), phone = document.getElementById("sellerPhone").value.trim();
-      const cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value;
-      const loc = document.getElementById("sellerLocation").value.trim(), price = Number(document.getElementById("sellerPrice").value), title = document.getElementById("sellerTitle").value.trim();
-      if (!email.endsWith("@gmail.com")) return openErrorModal("የGmail መለያ ያስፈልጋል", "በGmail መለያዎ ይግቡ።");
-      const photoFiles = [...document.getElementById("sellerPhotos").files];
-      if (photoFiles.length > 2) return openErrorModal("የፎቶ ብዛት ገደብ", "ከ2 ፎቶ በላይ አይፈቀድም።");
-
-      const oldLabel = submitBtn.textContent; submitBtn.disabled = true; submitBtn.textContent = "በመላክ ላይ…";
       try {
-        const photoUrls = await uploadMarketPhotos(photoFiles, id);
-        const details = [collectDynamicSpecsText(), document.getElementById("sellerDetails").value.trim()].filter(Boolean).join("\n");
-        const pay = { method: "free", amount: 0, ref: "", sms: "", autoVerified: false, verified: true };
-        let sourceType, sourceRecord, previewItem;
-        if (sellerPostKind === "worker") {
-          sourceType = "worker"; sourceRecord = { id, ownerEmail: email, name, phone, role: sub, category: cat, location: loc, salary: price, details, payment: pay, photos: photoUrls };
-          previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, role: sub, isWorkerListing: true, title: `${name} — ${sub}`, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay, createdAt: new Date().toISOString() };
-        } else if (sellerPostKind === "employer") {
-          sourceType = "submission"; sourceRecord = { id, ownerEmail: email, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title: `${name} — ${title}`, location: loc, price, details, isEmployerListing: true, payment: pay, photos: photoUrls };
-          previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, isEmployerListing: true, title: `${name} — ${title}`, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay, createdAt: new Date().toISOString() };
-        } else {
-          sourceType = "submission"; sourceRecord = { id, ownerEmail: email, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title, location: loc, price, details, payment: pay, photos: photoUrls };
-          previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, title, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay, createdAt: new Date().toISOString() };
+        if (!nishanUser) {
+          openErrorModal("መለያ አልገቡም", "ማስታወቂያ ለመለጠፍ በGmail መመዝገብ ወይም Login ያድርጉ።");
+          return;
+        }
+        if (!sb) {
+          openErrorModal("የዳታቤዝ ግንኙነት የለም", "Supabase client አልተነሳም፤ ኢንተርኔትን ያረጋግጡ።");
+          return;
+        }
+        if (form && !form.reportValidity()) {
+          openErrorModal("የጎደለ መረጃ", "እባክዎ * ምልክት ያለባቸውን ባዶ መስኮች ይሙሉ።");
+          return;
         }
 
-        await persistMarketRecord(sourceType, sourceRecord);
-        try { await persistMarketRecord("listing", previewItem); }
-        catch (saveError) { try { await sb.from("nishan_market_records").delete().eq("id", `${sourceType}:${id}`); } catch (_) {} throw saveError; }
+        const id = crypto.randomUUID();
+        const email = String(nishanUser.email || "").trim().toLowerCase();
+        const name = document.getElementById("sellerName").value.trim();
+        const phone = document.getElementById("sellerPhone").value.trim();
+        const cat = document.getElementById("sellerCategory").value;
+        const sub = document.getElementById("sellerSubCategory").value;
+        const loc = document.getElementById("sellerLocation").value.trim();
+        const price = Number(document.getElementById("sellerPrice").value);
+        const title = document.getElementById("sellerTitle").value.trim();
 
-        if (sourceType === "worker") workers.unshift(sourceRecord); else submissions.unshift(sourceRecord);
-        listings.unshift(previewItem);
-        saveAll();
-        clearSellerForm();
-        activeCategory = "all";
-        renderAll();
-        showNotice("✅ ምዝገባዎ ተሳክቷል፤ ፖስቱ በዳታቤዝ ተቀምጧል።");
-        openPostPreview(previewItem);
+        if (!email.endsWith("@gmail.com")) {
+          openErrorModal("የGmail መለያ ያስፈልጋል", "በGmail መለያዎ ይግቡ።");
+          return;
+        }
+
+        const photoFiles = [...document.getElementById("sellerPhotos").files];
+        if (photoFiles.length > 2) {
+          openErrorModal("የፎቶ ብዛት ገደብ", "ከ2 ፎቶ በላይ አይፈቀድም።");
+          return;
+        }
+
+        const oldLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "በመላክ ላይ…";
+
+        try {
+          const photoUrls = await uploadMarketPhotos(photoFiles, id);
+          const details = [collectDynamicSpecsText(), document.getElementById("sellerDetails").value.trim()].filter(Boolean).join("\n");
+          const pay = { method: "free", amount: 0, ref: "", sms: "", autoVerified: false, verified: true };
+
+          let sourceType, sourceRecord, previewItem;
+          if (sellerPostKind === "worker") {
+            sourceType = "worker";
+            sourceRecord = { id, ownerEmail: email, name, phone, role: sub, category: cat, location: loc, salary: price, details, payment: pay, photos: photoUrls };
+            previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, role: sub, isWorkerListing: true, title: `${name} — ${sub}`, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay, createdAt: new Date().toISOString() };
+          } else if (sellerPostKind === "employer") {
+            sourceType = "submission";
+            sourceRecord = { id, ownerEmail: email, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title: `${name} — ${title}`, location: loc, price, details, isEmployerListing: true, payment: pay, photos: photoUrls };
+            previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, isEmployerListing: true, title: `${name} — ${title}`, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay, createdAt: new Date().toISOString() };
+          } else {
+            sourceType = "submission";
+            sourceRecord = { id, ownerEmail: email, sellerName: name, sellerPhone: phone, category: cat, subCategory: sub, title, location: loc, price, details, payment: pay, photos: photoUrls };
+            previewItem = { id, ownerEmail: email, photos: photoUrls, category: cat, title, location: loc, price, phone, details, sold: false, pendingAdmin: false, payment: pay, createdAt: new Date().toISOString() };
+          }
+
+          await persistMarketRecord(sourceType, sourceRecord);
+          try {
+            await persistMarketRecord("listing", previewItem);
+          } catch (saveError) {
+            try { await sb.from("nishan_market_records").delete().eq("id", `${sourceType}:${id}`); } catch (_) {}
+            throw saveError;
+          }
+
+          if (sourceType === "worker") workers.unshift(sourceRecord);
+          else submissions.unshift(sourceRecord);
+          listings.unshift(previewItem);
+
+          saveAll();
+          clearSellerForm();
+          activeCategory = "all";
+          renderAll();
+          showNotice("✅ ምዝገባዎ ተሳክቷል፤ ፖስቱ በዳታቤዝ ተቀምጧል።");
+          openPostPreview(previewItem);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = oldLabel;
+        }
       } catch (err) {
-        console.error("Seller submission failed:", err);
-        const reason = err?.message || "ፖስቱን መላክ አልተቻለም።";
+        const reason = err?.message || String(err || "ፖስቱን መላክ አልተቻለም።");
         showNotice("❌ " + reason, "error");
-        openErrorModal(reason, "Supabase RLS policy፣ የኢንተርኔት ግንኙነት ወይም የStorage bucket (market-photos) ፍቃድ ያረጋግጡ።");
-      } finally { submitBtn.disabled = false; submitBtn.textContent = oldLabel; }
-    });
+        openErrorModal(reason, "የSupabase RLS policy፣ የStorage bucket (market-photos) ፍቃድ ወይም የኢንተርኔት ግንኙነት ያረጋግጡ።");
+      }
+    }
 
     function renderBuyerPage() {
       const t = I18N[currentLang], q = document.getElementById("searchInput").value.trim().toLowerCase(), cat = document.getElementById("filterCategory").value, reg = document.getElementById("filterRegion").value, zone = document.getElementById("filterZone").value, locQ = document.getElementById("filterLocation").value.trim().toLowerCase(), minP = Number(document.getElementById("filterMinPrice").value || 0), maxP = Number(document.getElementById("filterMaxPrice").value || 0);
