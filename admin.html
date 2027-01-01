@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<header><strong>⚙️ ኒሻን አድሚን</strong><span><a href="index.html">ወደ ገበያ</a> <button class="gray" id="logoutBtn" hidden>ውጣ</button></span></header>
+<header><strong>⚙️ ኒሻን አድሚን</strong><span><small id="who" style="display:block;overflow-wrap:anywhere;"></small><a href="index.html">ወደ ገበያ</a> <button class="gray" id="logoutBtn" hidden>ውጣ</button></span></header>
 <main>
   <div class="card" id="msg">በመጫን ላይ…</div>
   <form class="card" id="loginBox" hidden>
@@ -69,6 +69,7 @@ const say = (text) => { $("msg").textContent = text; $("msg").hidden = !text; };
 async function start() {
   if (!sb) return say("Supabase አልተጫነም፤ ኢንተርኔት ያረጋግጡ።");
   const { data: { session } } = await sb.auth.getSession();
+  $("who").textContent = session ? "👤 " + session.user.email : "";
   $("loginBox").hidden = !!session;
   $("logoutBtn").hidden = !session;
   $("panel").hidden = true;

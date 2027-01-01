@@ -34,6 +34,8 @@
     .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .nav-pill-btn { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.3); padding: 7px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
     .nav-pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    #headerAccount { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #headerAccount[hidden] { display: none; }
     .sell-cta-btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; }
 
     .hero-banner { background: var(--header-grad); color: #fff; padding: 24px 16px 30px; text-align: center; }
@@ -119,6 +121,7 @@
         <div><h1 id="brandTitle">ኒሻን ገበያ</h1><div class="brand-sub">NISHAN MARKET</div></div>
       </div>
       <div class="top-actions">
+        <button type="button" class="nav-pill-btn" id="headerAccount" hidden onclick="openAccountBox()" ></button>
         <button type="button" class="nav-pill-btn active" data-page="buyer" data-i18n="navMarket" onclick="switchPage('buyer')">ገበያ</button>
         <button type="button" class="nav-pill-btn" data-page="worker" data-i18n="navWorker" onclick="switchPage('worker')">ሰራተኛ</button>
         <button type="button" class="sell-cta-btn" data-page="seller" data-i18n="navSell" onclick="switchPage('seller')">+ ሽጥ</button>
@@ -817,9 +820,19 @@
       }, 120);
     }
 
+    function openAccountBox() {
+      const box = document.getElementById("accountBox");
+      switchPage(box.closest(".page").id.replace("page-", ""));
+      setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+    }
+
     function updateAccountUI(user) {
       const changed = (nishanUser?.id || null) !== (user?.id || null);
       nishanUser = user || null;
+      const chip = document.getElementById("headerAccount");
+      chip.hidden = !user;
+      chip.textContent = user ? "👤 " + (user.email || "").split("@")[0] : "";
+      chip.title = user?.email || "";
       const status = document.getElementById("accountStatus");
       status.textContent = user ? `✅ ገብተዋል: ${user.email}` : "እስካሁን አልገቡም።";
       document.getElementById("accountLogoutBtn").style.display = user ? "inline-flex" : "none";
