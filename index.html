@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="am" data-theme="day">
 <head>
@@ -32,11 +33,14 @@
     header h1 { margin: 0; font-size: 1.28rem; font-weight: 800; color: #fff; }
     .brand-sub { font-size: 0.7rem; color: #7dd3fc; font-weight: 700; }
     .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .nav-pill-btn { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.3); padding: 7px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .nav-pill-btn { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.3); padding: 7px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
     .nav-pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     #headerAccount { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #headerAccount[hidden] { display: none; }
     .sell-cta-btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; }
+
+    .verify-strip { background: #f59e0b; color: #0f172a; padding: 8px 14px; font-size: 0.86rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .verify-strip button { background: #0f172a; color: #fff; border: 0; border-radius: 6px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
 
     .hero-banner { background: var(--header-grad); color: #fff; padding: 24px 16px 30px; text-align: center; }
     .hero-search-box { max-width: 900px; margin: 12px auto 0; background: #fff; border-radius: 10px; padding: 6px; display: flex; gap: 6px; }
@@ -59,15 +63,16 @@
     .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
     .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: box-shadow 0.25s, border-color 0.25s; }
     .item-card.highlighted { border: 2px solid var(--primary); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25); }
-    .item-img-wrap { width: 100%; height: 170px; background: var(--card-alt); display: flex; align-items: center; justify-content: center; font-size: 2rem; overflow:hidden; }
+    .item-img-wrap { position: relative; width: 100%; height: 170px; background: var(--card-alt); display: flex; align-items: center; justify-content: center; font-size: 2rem; overflow:hidden; cursor: pointer; }
     .item-img-wrap img { width:100%; height:100%; object-fit:cover; }
+    .photo-count-badge { position: absolute; left: 8px; bottom: 8px; background: rgba(15,23,42,0.75); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 800; background: var(--primary); color: #fff; }
     .badge.warn { background: #d97706; }
     .badge.worker-tag { background: var(--worker); }
     .badge.employer-tag { background: var(--buyer); }
     .item-body { padding: 12px 14px; display: flex; flex-direction: column; flex: 1; }
     .price { font-size: 1.12rem; font-weight: 800; color: var(--primary); }
-    .item-title { margin: 4px 0; font-size: 0.98rem; font-weight: 700; }
+    .item-title { margin: 4px 0; font-size: 0.98rem; font-weight: 700; cursor: pointer; }
     .item-loc, .muted { font-size: 0.84rem; color: var(--muted); }
     .item-desc { margin: 6px 0 0; font-size: 0.84rem; color: var(--text); white-space: pre-line; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -80,38 +85,38 @@
     .nego-pill.active { border-color: var(--primary); background: var(--badge-bg); color: var(--badge-text); }
     .nego-pill input { width: auto; margin: 0; }
     .box { background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
-    button.action-btn, a.action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    button.action-btn, a.action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--primary); color: #fff; border: none; padding: 9px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: none; }
     button.action-btn.full { width: 100%; }
     button.secondary { background: #64748b; }
     button.accent { background: var(--accent); }
-
-    .pay-panel { background: var(--card-alt); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 14px; }
-    .mandatory-pay-banner { background: var(--danger-bg); border: 1px solid var(--danger-text); color: var(--danger-text); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.84rem; font-weight: 700; }
-    .role-fee-highlight, .selected-account-banner { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; padding: 9px 12px; margin-bottom: 10px; font-size: 0.86rem; }
-    .broker-accounts-box { background: var(--badge-bg); border: 1px solid var(--primary); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.86rem; }
-    .promo-cards-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    .promo-option-card { border: 2px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; background: var(--card-alt); }
-    .promo-option-card.selected { border-color: var(--primary); background: var(--badge-bg); }
-    .promo-duration-pills { display: flex; gap: 6px; margin-top: 6px; }
-    .promo-dur-btn { flex: 1; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 8px; padding: 6px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
-    .promo-dur-btn.active { background: var(--primary); color: #fff; }
-    .seller-summary-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card-alt); border: 1px solid var(--border); margin-bottom: 12px; font-size: 0.85rem; }
+    button.buyer-btn { background: var(--buyer); }
 
     .profile-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .profile-tile { background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: left; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; text-decoration: none; }
+    .spec-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88rem; }
+    .spec-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+    .spec-table td:first-child { color: var(--muted); font-weight: 700; width: 42%; }
+    .quick-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .quick-chip { border: 1px solid var(--primary); color: var(--primary); background: transparent; border-radius: 999px; padding: 5px 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .chat-log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .chat-bubble { padding: 9px 12px; border-radius: 10px; font-size: 0.88rem; max-width: 88%; }
+    .chat-bubble.sys { background: var(--warn-bg); border: 1px solid var(--warn-border); align-self: center; max-width: 100%; font-weight: 700; }
+    .chat-bubble.me { background: var(--badge-bg); color: var(--badge-text); align-self: flex-end; }
+    .chat-bubble.them { background: var(--card-alt); border: 1px solid var(--border); align-self: flex-start; }
+
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 14px; max-width: 540px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 14px; max-width: 620px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .modal-box.error-box { border: 2px solid #dc2626; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     footer.app-footer { background: var(--card); border-top: 1px solid var(--border); padding: 16px; text-align: center; font-size: 0.85rem; color: var(--muted); }
-    @media (max-width: 768px) { .form-grid, .promo-cards-wrap, .profile-tiles { grid-template-columns: 1fr; } .hero-search-box { flex-direction: column; } }
+    @media (max-width: 768px) { .form-grid, .profile-tiles { grid-template-columns: 1fr; } .hero-search-box { flex-direction: column; } }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
-      <div class="brand-left" onclick="onBrandClick()">
+      <div class="brand-left" onclick="switchPage('buyer')">
         <div class="brand-logo-wrap">
           <svg class="brand-logo" viewBox="0 0 64 64" fill="none">
             <path d="M12 31L32 14L52 31V50H12V31Z" stroke="#38BDF8" stroke-width="4.5" stroke-linejoin="round" />
@@ -121,46 +126,66 @@
         <div><h1 id="brandTitle">ኒሻን ገበያ</h1><div class="brand-sub">NISHAN MARKET</div></div>
       </div>
       <div class="top-actions">
-        <button type="button" class="nav-pill-btn" id="headerAccount" hidden onclick="openAccountBox()" ></button>
-        <button type="button" class="nav-pill-btn active" data-page="buyer" data-i18n="navMarket" onclick="switchPage('buyer')">ገበያ</button>
-        <button type="button" class="nav-pill-btn" data-page="worker" data-i18n="navWorker" onclick="switchPage('worker')">ሰራተኛ</button>
-        <button type="button" class="sell-cta-btn" data-page="seller" data-i18n="navSell" onclick="switchPage('seller')">+ ሽጥ</button>
-        <button type="button" class="nav-pill-btn" data-page="profile" data-i18n="navProfile" onclick="switchPage('profile')">ፕሮፋይል</button>
+        <button type="button" class="nav-pill-btn" id="headerAccount" hidden onclick="openAuthModal()"></button>
+        <button type="button" class="nav-pill-btn active" data-page="buyer" onclick="switchPage('buyer')">ገበያ</button>
+        <button type="button" class="nav-pill-btn" data-page="saved" onclick="switchPage('saved')">🔖 የተቀመጡ (<span id="savedCountBadge">0</span>)</button>
+        <button type="button" class="nav-pill-btn" data-page="worker" onclick="switchPage('worker')">ሰራተኛ</button>
+        <button type="button" class="sell-cta-btn" data-page="seller" onclick="switchPage('seller')">+ ሽጥ</button>
+        <button type="button" class="nav-pill-btn" data-page="profile" onclick="switchPage('profile')">ፕሮፋይል</button>
         <button type="button" class="nav-pill-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
         <button type="button" class="nav-pill-btn" id="langToggleBtn" onclick="toggleLanguage()">EN</button>
       </div>
     </div>
   </header>
 
+  <div class="verify-strip" id="verifyStrip">
+    <span>⚠️ መለያዎን ያረጋግጡ (Email / Phone OTP) — ለተሻለ እምነት</span>
+    <button type="button" onclick="openVerifyModal()">አረጋግጥ / Verify</button>
+  </div>
+
   <section id="page-buyer" class="page active">
     <div class="hero-banner">
-      <h2 data-i18n="heroTitle">በኒሻን ገበያ በሁሉም ካታጎሪዎች ዕቃ፣ አገልግሎት፣ ንብረትና ሰራተኛ ያግኙ</h2>
+      <h2>በኒሻን ገበያ በሁሉም ካታጎሪዎች ዕቃ፣ አገልግሎት፣ ንብረትና ሰራተኛ ያግኙ</h2>
       <div class="hero-search-box">
-        <input id="searchInput" type="search" />
+        <select id="heroRegionQuick" onchange="syncRegionFromHero()"></select>
+        <input id="searchInput" type="search" placeholder="ምን ይፈልጋሉ? (መኪና፣ ባጃጅ፣ ስልክ፣ አገልግሎት...)" />
         <select id="filterCategory"></select>
-        <button type="button" class="hero-search-btn" data-i18n="searchBtn" onclick="renderBuyerPage()">ፈልግ</button>
+        <button type="button" class="hero-search-btn" onclick="renderBuyerPage()">ፈልግ</button>
       </div>
     </div>
     <div class="container">
-      <div id="loadBanner" class="mandatory-pay-banner" style="display:none"></div>
+      <div id="loadBanner" class="box" style="display:none;border-color:#dc2626;color:#dc2626;font-weight:700;"></div>
       <div class="cat-grid" id="categoryGrid"></div>
       <div class="card" style="padding:12px 14px;">
         <div class="filters-row">
           <select id="filterRegion" onchange="onRegionChange()"></select>
           <select id="filterZone" onchange="renderBuyerPage()"></select>
-          <input id="filterLocation" type="text" />
-          <input id="filterMinPrice" type="text" inputmode="numeric" data-digits maxlength="12" />
-          <input id="filterMaxPrice" type="text" inputmode="numeric" data-digits maxlength="12" />
-          <button type="button" class="action-btn secondary" id="resetBtn" data-i18n="resetBtn">ዳግም</button>
+          <input id="filterLocation" type="text" placeholder="📍 ቀበሌ / ሰፈር (ወጀል፣ ሉማሜ)" />
+          <input id="filterMinPrice" type="text" inputmode="numeric" data-digits maxlength="12" placeholder="ዝቅተኛ ዋጋ" />
+          <input id="filterMaxPrice" type="text" inputmode="numeric" data-digits maxlength="12" placeholder="ከፍተኛ ዋጋ" />
+          <button type="button" class="action-btn secondary" id="resetBtn">ዳግም</button>
         </div>
       </div>
-      <div class="section-header" style="gap:10px;flex-wrap:wrap;">
-        <h3 data-i18n="listingsHeading">የገበያ ማስታወቂያዎች</h3>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="muted" id="listingCountLabel">0 ማስታወቂያዎች</span>
-          <select id="listingSort" aria-label="Sort listings" onchange="renderBuyerPage()" style="max-width:220px;"><option value="newest">🕒 አዲስ መጀመሪያ</option><option value="priceAsc">ዋጋ: ዝቅተኛ → ከፍተኛ</option><option value="priceDesc">ዋጋ: ከፍተኛ → ዝቅተኛ</option><option value="popular">❤️ ተወዳጅ</option></select>
+      <div class="section-header">
+        <h3>የገበያ ማስታወቂያዎች</h3>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="muted" id="listingCountLabel">0 ማስታወቂያዎች</span>
+          <select id="listingSort" onchange="renderBuyerPage()" style="max-width:220px;">
+            <option value="newest">🕒 አዲስ መጀመሪያ</option>
+            <option value="priceAsc">ዋጋ: ዝቅተኛ → ከፍተኛ</option>
+            <option value="priceDesc">ዋጋ: ከፍተኛ → ዝቅተኛ</option>
+            <option value="popular">❤️ ተወዳጅ</option>
+          </select>
         </div>
       </div>
       <div class="listings-grid" id="buyerListingsGrid"></div>
+    </div>
+  </section>
+
+  <section id="page-saved" class="page">
+    <div class="container">
+      <div class="section-header"><h2 style="margin:0;">🔖 የተቀመጡ ማስታወቂያዎች</h2></div>
+      <div class="listings-grid" id="savedListingsGrid"></div>
     </div>
   </section>
 
@@ -168,18 +193,19 @@
     <div class="container">
       <div class="card">
         <div class="section-header">
-          <h2 style="margin:0;" data-i18n="sellerHeading">ምዝገባ (ንብረት / ሰራተኛ / አሰሪ ድርጅት)</h2>
-          <button type="button" class="action-btn secondary" data-i18n="clearBtn" onclick="clearSellerForm()">አጽዳ</button>
+          <h2 style="margin:0;">ምዝገባ (ንብረት / ሰራተኛ / አሰሪ ድርጅት)</h2>
+          <button type="button" class="action-btn secondary" onclick="clearSellerForm()">አጽዳ</button>
         </div>
-        <div class="box" style="border-color:#22c55e;background:#f0fdf4;color:#166534"><strong>🆓 ለጊዜው ነፃ ሁነታ</strong><br>ማስታወቂያ ለመለጠፍ ክፍያ ወይም Ref/SMS አያስፈልግም። በGmail አድራሻዎ የሚለዩትን የራስዎን ማስታወቂያ ያስገቡ።</div>
+        <div class="box" style="border-color:#22c55e;background:#f0fdf4;color:#166534">
+          <strong>🆓 ለጊዜው ነፃ ሁነታ</strong> — በGmail መለያዎ ያስገቡ።
+        </div>
         <div class="box" id="accountBox" style="margin:12px 0;border-color:#60a5fa;">
           <strong>👤 የተጠቃሚ መለያ (Gmail)</strong>
-          <p class="muted" style="margin:6px 0 10px;">ማስታወቂያ ለመለጠፍ በGmail መመዝገብ ወይም መግባት ያስፈልጋል።</p>
-          <div class="form-grid">
-            <div class="form-group"><label for="accountEmail">Gmail አድራሻ</label><input id="accountEmail" type="email" placeholder="name@gmail.com" autocomplete="email" /></div>
-            <div class="form-group"><label for="accountPassword">የይለፍ ቃል</label><input id="accountPassword" type="password" minlength="6" autocomplete="current-password" placeholder="ቢያንስ 6 ቁምፊ" /></div>
+          <div class="form-grid" style="margin-top:8px;">
+            <div class="form-group"><label for="accountEmail">Gmail አድራሻ</label><input id="accountEmail" type="email" placeholder="name@gmail.com" /></div>
+            <div class="form-group"><label for="accountPassword">የይለፍ ቃል</label><input id="accountPassword" type="password" minlength="6" placeholder="ቢያንስ 6 ቁምፊ" /></div>
           </div>
-          <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="actions">
             <button type="button" class="action-btn" id="accountSignupBtn" onclick="nishanSignup()">በኢሜይል መመዝገብ</button>
             <button type="button" class="action-btn secondary" id="accountLoginBtn" onclick="nishanLogin()">በኢሜይል Login</button>
             <button type="button" class="action-btn" id="googleLoginBtn" onclick="nishanGoogleLogin()" style="background:#fff;color:#1f2937;border:1px solid #cbd5e1;">🌐 በGoogle / Gmail ቀጥል</button>
@@ -187,83 +213,42 @@
           </div>
           <div id="accountStatus" class="muted" style="margin-top:8px;">እስካሁን አልገቡም።</div>
         </div>
+
         <form id="sellerForm" novalidate onsubmit="submitSellerForm(event)">
           <div class="form-group">
-            <label data-i18n="regKindLabel">የምዝገባ ዓይነት</label>
+            <label>የምዝገባ ዓይነት</label>
             <div class="nego-group">
-              <label class="nego-pill active" id="postKindListingPill"><input type="radio" name="sellerPostKind" value="listing" checked onchange="onSellerPostKindChange('listing')" /> <span data-i18n="kindListing">🛒 ንብረት / ዕቃ ሽያጭ ምዝገባ</span></label>
-              <label class="nego-pill" id="postKindWorkerPill"><input type="radio" name="sellerPostKind" value="worker" onchange="onSellerPostKindChange('worker')" /> <span data-i18n="kindWorker">🧑‍🍳 ሰራተኛ ምዝገባ</span></label>
-              <label class="nego-pill" id="postKindEmployerPill"><input type="radio" name="sellerPostKind" value="employer" onchange="onSellerPostKindChange('employer')" /> <span data-i18n="kindEmployer">🏢 አሰሪ ድርጅት ምዝገባ</span></label>
+              <label class="nego-pill active" id="postKindListingPill"><input type="radio" name="sellerPostKind" value="listing" checked onchange="onSellerPostKindChange('listing')" /> 🛒 ንብረት / ዕቃ ሽያጭ</label>
+              <label class="nego-pill" id="postKindWorkerPill"><input type="radio" name="sellerPostKind" value="worker" onchange="onSellerPostKindChange('worker')" /> 🧑‍🍳 ሰራተኛ ምዝገባ</label>
+              <label class="nego-pill" id="postKindEmployerPill"><input type="radio" name="sellerPostKind" value="employer" onchange="onSellerPostKindChange('employer')" /> 🏢 አሰሪ ድርጅት</label>
             </div>
           </div>
-
           <div class="form-grid">
-            <div class="form-group"><label for="sellerCategory" data-i18n="catLabel">ካተጎሪ*</label><select id="sellerCategory" required onchange="onSellerCategoryChange()"></select></div>
-            <div class="form-group"><label for="sellerSubCategory" data-i18n="subCatLabel">ሰብ ካተጎሪ*</label><select id="sellerSubCategory" required onchange="onSellerSubCategoryChange()"></select></div>
+            <div class="form-group"><label for="sellerCategory">ካተጎሪ*</label><select id="sellerCategory" required onchange="onSellerCategoryChange()"></select></div>
+            <div class="form-group"><label for="sellerSubCategory">ሰብ ካተጎሪ*</label><select id="sellerSubCategory" required onchange="onSellerSubCategoryChange()"></select></div>
           </div>
-
-          <div id="dynamicSpecsBox" class="box" style="display:none; margin-bottom:13px;"></div>
-
+          <div id="dynamicSpecsBox" class="box" style="display:none;"></div>
           <div class="form-group"><label id="sellerTitleLabel" for="sellerTitle">ርዕስ*</label><input id="sellerTitle" type="text" required /></div>
-
           <div class="form-grid">
-            <div class="form-group"><label id="sellerPriceLabel" for="sellerPrice">ዋጋ (ብር)*</label><input id="sellerPrice" type="text" inputmode="numeric" data-digits maxlength="12" pattern="[1-9][0-9]*" required oninput="syncFee()" /></div>
-            <div class="form-group"><label for="sellerRegion">ክልል*</label><select id="sellerRegion" required onchange="onSellerRegionChange()"></select></div><div class="form-group"><label for="sellerZone">ዞን / ክፍለ ከተማ*</label><select id="sellerZone" required onchange="onSellerZoneChange()"></select></div><div class="form-group"><label for="sellerTown">ወረዳ / ከተማ*</label><select id="sellerTown" required onchange="onSellerTownChange()"></select></div><div class="form-group"><label for="sellerLocation" data-i18n="locLabel">ቀበሌ / ሰፈር</label><input id="sellerLocation" type="text" /></div>
+            <div class="form-group"><label id="sellerPriceLabel" for="sellerPrice">ዋጋ (ብር)*</label><input id="sellerPrice" type="text" inputmode="numeric" data-digits maxlength="12" required /></div>
+            <div class="form-group"><label for="sellerRegion">ክልል*</label><select id="sellerRegion" required onchange="onSellerRegionChange()"></select></div>
+            <div class="form-group"><label for="sellerZone">ዞን / ክፍለ ከተማ*</label><select id="sellerZone" required onchange="onSellerZoneChange()"></select></div>
+            <div class="form-group"><label for="sellerTown">ወረዳ / ከተማ*</label><select id="sellerTown" required onchange="onSellerTownChange()"></select></div>
+            <div class="form-group"><label for="sellerLocation">ቀበሌ / ሰፈር</label><input id="sellerLocation" type="text" /></div>
           </div>
-
           <div class="form-grid">
-            <div class="form-group"><label for="sellerEmail">Gmail / ኢሜይል አድራሻ*</label><input id="sellerEmail" type="email" placeholder="yourname@gmail.com" required /></div>
-            <div class="form-group"><label for="sellerName" data-i18n="nameLabel">ስም / የድርጅት ስም*</label><input id="sellerName" type="text" required /></div>
-            <div class="form-group"><label for="sellerPhone" data-i18n="phoneLabel">ስልክ ቁጥር*</label><input id="sellerPhone" type="tel" inputmode="numeric" data-digits="phone" maxlength="13" pattern="0[79][0-9]{8}" title="09 ወይም 07 የሚጀምር 10 አሃዝ" placeholder="0912345678" required /></div>
+            <div class="form-group"><label for="sellerEmail">Gmail / ኢሜይል*</label><input id="sellerEmail" type="email" required /></div>
+            <div class="form-group"><label for="sellerName">ስም / የድርጅት ስም*</label><input id="sellerName" type="text" required /></div>
+            <div class="form-group"><label for="sellerPhone">ስልክ ቁጥር*</label><input id="sellerPhone" type="tel" inputmode="numeric" data-digits="phone" maxlength="13" required /></div>
           </div>
-
-          <div class="form-group" id="promoSection" style="display:none">
-            <label data-i18n="promoLabel">ፕሮሞሽን</label>
-            <input id="sellerPromoDays" type="hidden" value="0" />
-            <input id="sellerPromoTier" type="hidden" value="normal" />
-            <div class="promo-cards-wrap">
-              <div class="promo-option-card selected" id="promoCardNormal" onclick="setSellerPromo('normal',0)"><div data-i18n="promoNormal"><strong>መደበኛ</strong></div><div class="price" id="promoPriceNormal"></div></div>
-              <div class="promo-option-card" id="promoCardTop" onclick="setSellerPromo('top',7)">
-                <div data-i18n="promoTop"><strong>🔥 TOP / ፈጣን</strong></div><div class="price" id="promoPriceTop"></div>
-                <div class="promo-duration-pills" onclick="event.stopPropagation()">
-                  <button type="button" class="promo-dur-btn active" id="promoDur7Btn" data-i18n="days7" onclick="setSellerPromo('top',7)">7 ቀን</button>
-                  <button type="button" class="promo-dur-btn" id="promoDur30Btn" data-i18n="days30" onclick="setSellerPromo('top',30)">30 ቀን</button>
-                </div>
-              </div>
-              <div class="promo-option-card" id="promoCardBoost" onclick="setSellerPromo('boost',30)"><div data-i18n="promoBoost"><strong>⚡ Boost</strong></div><div class="price" id="promoPriceBoost"></div></div>
-            </div>
+          <div class="form-group">
+            <label for="sellerPhotos">📷 ፎቶዎች (ከፍተኛው 2)</label>
+            <input id="sellerPhotos" type="file" accept="image/*" multiple />
+            <small class="muted">እስከ 2 ፎቶ ይምረጡ። ፎቶዎች በራስ-ሰር ይጨመቃሉ።</small>
+            <div id="sellerPhotoPreview" class="muted"></div>
           </div>
-
-          <div class="form-group"><label for="sellerPhotos">📷 የማስታወቂያ ፎቶዎች (ከፍተኛው 2)</label><input id="sellerPhotos" type="file" accept="image/*" multiple /><small class="muted">እስከ 2 ፎቶ ይምረጡ። ፎቶዎች በራስ-ሰር ይጨመቃሉ።</small><div id="sellerPhotoPreview" class="muted"></div></div>
-          <div class="form-group"><label for="sellerDetails" data-i18n="detailsLabel">ዝርዝር መግለጫ</label><textarea id="sellerDetails" maxlength="850"></textarea></div>
-          <div class="seller-summary-bar" id="sellerStatusSummary"></div>
-
-          <div class="pay-panel" id="sellerPayPanel" style="display:none;">
-            <div class="mandatory-pay-banner" data-mandatory-banner></div>
-            <div class="role-fee-highlight" id="sellerRecommendedFeeBanner"></div>
-            <div class="broker-accounts-box" data-accounts-summary></div>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="sellerPayMethod" data-i18n="payMethodLabel">የክፍያ ዘዴ (ቴሌብር / ንግድ ባንክ ብቻ)</label>
-                <select id="sellerPayMethod" onchange="updateSelectedAccountBanner('seller'); syncSellerSubmitState();">
-                  <option value="" selected disabled data-i18n="selectPayOpt">ክፍያ ይምረጡ</option>
-                  <option value="ቴሌብር" data-i18n="telebirrOpt">ቴሌብር</option>
-                  <option value="ንግድ ባንክ" data-i18n="cbeOpt">ንግድ ባንክ</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="sellerPayAmount" data-i18n="payAmountLabel">የተላከ ገንዘብ (ብር)</label>
-                <input id="sellerPayAmount" type="number" min="0" step="0.01" oninput="syncSellerSubmitState()" />
-              </div>
-            </div>
-            <div class="selected-account-banner" id="sellerSelectedAccount"></div>
-            <div class="form-group">
-              <label for="sellerPayProof" data-i18n="payProofLabel">የክፍያ Ref ወይም SMS (አንድ ቦታ ብቻ)</label>
-              <textarea id="sellerPayProof" oninput="parsePaymentProof()"></textarea>
-            </div>
-          </div>
-
-          <button type="button" id="sellerSubmitBtn" class="action-btn accent full" onclick="submitSellerForm(event)">🆓 ነፃ ፖስት አድርግ</button>
+          <div class="form-group"><label for="sellerDetails">ዝርዝር መግለጫ</label><textarea id="sellerDetails" maxlength="850"></textarea></div>
+          <button type="submit" id="sellerSubmitBtn" class="action-btn accent full">🆓 ነፃ ፖስት አድርግ</button>
         </form>
       </div>
     </div>
@@ -273,7 +258,7 @@
 
   <section id="page-myads" class="page">
     <div class="container">
-      <div class="section-header"><h2 style="margin:0;" data-i18n="myAds">📋 የእኔ ማስታወቂያዎች</h2></div>
+      <div class="section-header"><h2 style="margin:0;">📋 የእኔ ማስታወቂያዎች</h2></div>
       <div class="listings-grid" id="myAdsGrid"></div>
     </div>
   </section>
@@ -281,979 +266,610 @@
   <section id="page-profile" class="page">
     <div class="container">
       <div class="card">
-        <h2 style="margin-top:0;" data-i18n="navProfile">ፕሮፋይል</h2>
+        <h2 style="margin-top:0;">ፕሮፋይል — <span id="profileDisplayName">እንግዳ</span></h2>
         <div class="profile-tiles">
-          <button type="button" class="profile-tile" onclick="switchPage('myads')"><div><strong data-i18n="myAds">📋 የእኔ ማስታወቂያዎች</strong><div class="muted" data-i18n="myAdsSub">የገቡ ፖስቶች</div></div><strong id="profileAdsCount">0</strong></button>
-          <button type="button" class="profile-tile" onclick="alert(I18N[currentLang].balanceNote)"><div><strong data-i18n="balance">💰 ባላንስ</strong><div class="muted" data-i18n="balanceSub">ክሬዲት / ክፍያ</div></div><strong id="profileBalanceVal">0.00 ብር</strong></button>
-          <button type="button" class="profile-tile" onclick="alert(I18N[currentLang].noMsg)"><div><strong data-i18n="messages">✉️ መልእክቶች</strong><div class="muted" data-i18n="messagesSub">የገበያ መልእክቶች</div></div><strong>0</strong></button>
-          <a class="profile-tile" href="https://t.me/birshf" target="_blank" rel="noopener"><div><strong data-i18n="help">🛟 እርዳታ</strong><div class="muted">@birshf</div></div><strong>↗</strong></a>
+          <button type="button" class="profile-tile" onclick="switchPage('myads')"><div><strong>📋 የእኔ ማስታወቂያዎች</strong><div class="muted">የገቡ ፖስቶች</div></div><strong id="profileAdsCount">0</strong></button>
+          <button type="button" class="profile-tile" onclick="switchPage('saved')"><div><strong>🔖 የተቀመጡ</strong><div class="muted">Bookmarks</div></div><strong id="profileSavedCount">0</strong></button>
+          <button type="button" class="profile-tile" onclick="showNotice('📊 የፖስት እይታዎች በአድሚን ይገመገማሉ።')"><div><strong>📈 Performance</strong><div class="muted">Views & Leads</div></div><strong id="profileViewsCount">0</strong></button>
+          <button type="button" class="profile-tile" onclick="openVerifyModal()"><div><strong>✉️ Confirm Email / Phone</strong><div class="muted" id="verifyStatusSub">ያልተረጋገጠ</div></div><strong>↗</strong></button>
+          <button type="button" class="profile-tile" onclick="showNotice('🔔 አዲስ ማሳወቂያ የለም።')"><div><strong>🔔 Notifications</strong><div class="muted">Alerts</div></div><strong>0</strong></button>
+          <button type="button" class="profile-tile" onclick="openFeedbackModal()"><div><strong>😊 Feedback</strong><div class="muted">አስተያየት ይስጡ</div></div><strong>💬</strong></button>
+          <a class="profile-tile" href="https://t.me/birshf" target="_blank" rel="noopener"><div><strong>🛟 እርዳታ / FAQ</strong><div class="muted">@birshf</div></div><strong>↗</strong></a>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="modal-backdrop" id="postPreviewModal" onclick="closePostPreview()">
+  <!-- Listing Detail Modal (Jiji-style) -->
+  <div class="modal-backdrop" id="detailModal" onclick="closeModal('detailModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <h2 style="margin-top:0;" data-i18n="previewTitle">✅ ፖስትዎ ተሳክቷል!</h2>
-      <div id="postPreviewBody" class="box"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 id="detailTitle" style="margin:0;"></h3>
+        <button type="button" class="action-btn secondary" onclick="closeModal('detailModal')">✕</button>
+      </div>
+      <div id="detailGallery" style="margin:10px 0;border-radius:10px;overflow:hidden;background:var(--card-alt);text-align:center;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div class="price" id="detailPrice"></div>
+        <div class="muted" id="detailMeta"></div>
+      </div>
+      <div class="box" style="margin-top:10px;">
+        <strong>💡 የገበያ ዋጋ ግምት (Market Range)፡</strong> <span id="detailMarketRange" class="muted"></span>
+      </div>
+      <table class="spec-table" id="detailSpecsTable"></table>
+      <p id="detailDesc" class="item-desc"></p>
       <div class="actions">
-        <button type="button" class="action-btn accent" onclick="closePostPreview(); switchPage('myads')">📋 የእኔ ማስታወቂያዎች</button>
-        <button type="button" class="action-btn" data-i18n="viewMarketBtn" onclick="redirectToPostedListing()">ወደ ፖስቱ ሂድ (ገበያ)</button>
-        <button type="button" class="action-btn secondary" data-i18n="closeBtn" onclick="closePostPreview()">ዝጋ</button>
+        <a id="detailCallBtn" class="action-btn" href="#">📞 Call</a>
+        <button type="button" class="action-btn buyer-btn" id="detailReqCallBtn">📲 Request call back</button>
+        <button type="button" class="action-btn accent" id="detailChatBtn">💬 Chat with seller</button>
+        <button type="button" class="action-btn secondary" id="detailSaveBtn">🔖 Save</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="errorModal" onclick="closeErrorModal()">
+  <!-- In-App Chat Modal -->
+  <div class="modal-backdrop" id="chatModal" onclick="closeModal('chatModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="chatTitle" style="margin:0;">💬 Chat</h3>
+        <button type="button" class="action-btn secondary" onclick="closeModal('chatModal')">✕</button>
+      </div>
+      <div class="chat-log" id="chatLog" style="margin-top:10px;"></div>
+      <div class="quick-chips">
+        <button type="button" class="quick-chip" onclick="sendQuickChat('Last price?')">Last price?</button>
+        <button type="button" class="quick-chip" onclick="sendQuickChat('Is this available?')">Is this available?</button>
+        <button type="button" class="quick-chip" onclick="sendQuickChat('Can we meet today?')">Can we meet today?</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input id="chatInput" type="text" placeholder="መልእክት ይጻፉ..." />
+        <button type="button" class="action-btn" onclick="sendChatFromInput()">ላክ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verify Modal -->
+  <div class="modal-backdrop" id="verifyModal" onclick="closeModal('verifyModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 style="margin-top:0;">✉️ Confirm Email & Phone</h3>
+      <p class="muted">በSMS፣ በTelegram ወይም በWhatsApp ማረጋገጫ ኮድ ይላኩ።</p>
+      <input id="verifyPhoneInput" type="tel" inputmode="numeric" data-digits="phone" placeholder="09XXXXXXXX" style="margin-bottom:10px;" />
+      <div class="actions">
+        <button type="button" class="action-btn" onclick="confirmPhoneMethod('WhatsApp')">Confirm via WhatsApp</button>
+        <button type="button" class="action-btn buyer-btn" onclick="confirmPhoneMethod('Telegram')">Confirm via Telegram</button>
+        <button type="button" class="action-btn secondary" onclick="confirmPhoneMethod('SMS')">Confirm via SMS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal-backdrop" id="feedbackModal" onclick="closeModal('feedbackModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 style="margin-top:0;">😊 Feedback</h3>
+      <textarea id="feedbackText" placeholder="ስለ ኒሻን ገበያ አስተያየትዎን ይጻፉ..."></textarea>
+      <div class="actions">
+        <button type="button" class="action-btn" onclick="submitFeedback()">ላክ</button>
+        <button type="button" class="action-btn secondary" onclick="closeModal('feedbackModal')">ዝጋ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Auth Modal -->
+  <div class="modal-backdrop" id="authModal" onclick="closeModal('authModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 style="margin-top:0;">መለያ / Account</h3>
+      <p class="muted" id="authModalStatus">እስካሁን አልገቡም።</p>
+      <div class="actions">
+        <button type="button" class="action-btn" onclick="closeModal('authModal'); switchPage('seller');">ወደ ኢሜይል/Google ቅጽ</button>
+        <button type="button" class="action-btn secondary" onclick="nishanLogout(); closeModal('authModal');">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="errorModal" onclick="closeModal('errorModal')">
     <div class="modal-box error-box" onclick="event.stopPropagation()">
       <h2 style="margin-top:0;color:#dc2626;">❌ ስህተት ተፈጥሯል</h2>
-      <div id="errorModalBody" class="box" style="border-color:#fca5a5;"></div>
-      <div class="actions">
-        <button type="button" class="action-btn secondary" onclick="closeErrorModal()">እሺ / ዝጋ</button>
-      </div>
+      <div id="errorModalBody" class="box"></div>
+      <button type="button" class="action-btn secondary" onclick="closeModal('errorModal')">ዝጋ</button>
     </div>
   </div>
 
-  <footer class="app-footer" id="footerText"></footer>
+  <footer class="app-footer">© 2027 <strong>ኒሻን ገበያ</strong> — Nishan Market</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    function makeRecordId() {
-      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
-      return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
-    }
-    function openErrorModal(reason, details = "") {
-      const body = document.getElementById("errorModalBody");
-      const modal = document.getElementById("errorModal");
-      if (body && modal) {
-        body.innerHTML = `<div style="font-weight:700;color:#dc2626;margin-bottom:6px;">ምክንያት፡ ${String(reason || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}</div>` +
-          (details ? `<div class="muted" style="white-space:pre-wrap;">${String(details).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}</div>` : "");
-        modal.classList.add("open");
-      } else {
-        alert(reason + (details ? "\n" + details : ""));
-      }
-    }
-    function closeErrorModal() {
-      const modal = document.getElementById("errorModal");
-      if (modal) modal.classList.remove("open");
-    }
-
-    window.addEventListener("error", (ev) => console.error(ev.error || ev.message));
-    window.addEventListener("unhandledrejection", (ev) => console.error(ev.reason));
-
-    // Google ሲመለስ ስህተት ካለ በ URL ውስጥ ይመጣል፤ Supabase ከማጽዳቱ በፊት እናነባለን
-    const oauthParams = new URLSearchParams(location.search + "&" + location.hash.slice(1));
-    const oauthError = oauthParams.get("error_description") || oauthParams.get("error");
     const SUPABASE_URL = "https://qeebpdbiyzyfopyfwbkf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_I2F4ggEnDfPt8A4F6adjRw_BrOEZTZS";
     const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) || null;
-
-    const I18N = {
-      am: {
-        brand: "ኒሻን ገበያ", navMarket: "ገበያ", navWorker: "ሰራተኛ", navSell: "+ ሽጥ", navProfile: "ፕሮፋይል",
-        heroTitle: "በኒሻን ገበያ በሁሉም ካታጎሪዎች ዕቃ፣ አገልግሎት፣ ንብረትና ሰራተኛ ያግኙ",
-        searchPlaceholder: "ምን ይፈልጋሉ? (መኪና፣ ባጃጅ፣ ስልክ፣ አገልግሎት...)", searchBtn: "ፈልግ",
-        allRegions: "🇪🇹 አጠቃላይ ኢትዮጵያ", allZones: "ዞን / ከተማ (ሁሉም)",
-        locPlaceholder: "📍 ቀበሌ / ሰፈር (ወጀል፣ ሉማሜ)", minPricePlaceholder: "ዝቅተኛ ዋጋ", maxPricePlaceholder: "ከፍተኛ ዋጋ",
-        resetBtn: "ዳግም", listingsHeading: "የገበያ ማስታወቂያዎች", listingsCount: (n) => `${n} ማስታወቂያዎች`,
-        sellerHeading: "ምዝገባ (ንብረት / ሰራተኛ / አሰሪ ድርጅት)", clearBtn: "አጽዳ",
-        regKindLabel: "የምዝገባ ዓይነት", kindListing: "🛒 ንብረት / ዕቃ ሽያጭ ምዝገባ", kindWorker: "🧑‍🍳 ሰራተኛ ምዝገባ", kindEmployer: "🏢 አሰሪ ድርጅት ምዝገባ",
-        nameLabel: "ስም / የድርጅት ስም*", phoneLabel: "ስልክ ቁጥር*", catLabel: "ካተጎሪ*", subCatLabel: "ሰብ ካተጎሪ*",
-        specsTitle: (sub) => `ተጨማሪ ዝርዝር መረጃዎች — ${sub}`,
-        priceListing: "ዋጋ (ብር)*", priceWorker: "የሚፈለግ ደመወዝ (ብር)*", priceEmployer: "የሚከፈል ደመወዝ (ብር)*",
-        locLabel: "ቀበሌ / ሰፈር", locInputPlaceholder: "ለምሳሌ ቀበሌ 03",
-        titleListing: "ርዕስ*", titleEmployer: "የድርጅት / ክፍት ስራ ርዕስ*", promoLabel: "ፕሮሞሽን",
-        promoNormal: "<strong>መደበኛ</strong>", promoTop: "<strong>🔥 TOP / ፈጣን</strong>", promoBoost: "<strong>⚡ Boost</strong>",
-        days7: "7 ቀን", days30: "30 ቀን", detailsLabel: "ዝርዝር መግለጫ",
-        detailsPlaceholder: "ሙሉ ዝርዝር፣ ሁኔታ፣ የስራ ልምድ ወይም የድርጅት መስፈርት...",
-        mandatoryBanner: "⚠️ ቴሌብር ወይም ንግድ ባንክ Ref/SMS ያስገቡ፤ አድሚኑ ሲያጸድቅ SMS ይጸዳል።",
-        recommendedFee: (amt) => `💡 የተመከረ የፖስት ክፍያ፡ <strong>${amt}</strong>`,
-        accountsSummary: (t, c) => `<strong>አካውንቶች፡</strong> ቴሌብር ${t} | ንግድ ባንክ (CBE) ${c}`,
-        payMethodLabel: "የክፍያ ዘዴ (ቴሌብር / ንግድ ባንክ ብቻ)", selectPayOpt: "ክፍያ ይምረጡ", telebirrOpt: "ቴሌብር", cbeOpt: "ንግድ ባንክ",
-        selectPayHint: "የአካውንት መረጃ ለማየት ክፍያ ይምረጡ።",
-        payAmountLabel: "የተላከ ገንዘብ (ብር)", payProofLabel: "የክፍያ Ref ወይም SMS (አንድ ቦታ ብቻ)",
-        proofPlaceholder: "FT...፣ ቴሌብር Ref ወይም ሙሉ SMS እዚህ ይለጥፉ...",
-        postBtn: "ፖስት አድርግ", submitPayBtn: (amt) => `ክፍያ አያይዘህ ላክ (${amt})`,
-        kindLabel: "ዓይነት", kindValListing: "ንብረት/ዕቃ ሽያጭ", kindValWorker: "ሰራተኛ ምዝገባ", kindValEmployer: "አሰሪ ድርጅት",
-        feeLabel: "ክፍያ", currency: "ብር", myAds: "📋 የእኔ ማስታወቂያዎች", myAdsSub: "የገቡ ፖስቶች",
-        balance: "💰 ባላንስ", balanceSub: "ክሬዲት / ክፍያ", balanceNote: "የተረጋገጠ ባላንስ በአድሚን ይታያል።",
-        messages: "✉️ መልእክቶች", messagesSub: "የገበያ መልእክቶች", noMsg: "አዲስ መልእክት የለም።", help: "🛟 እርዳታ",
-        previewTitle: "✅ ፖስትዎ ተሳክቷል!", viewMarketBtn: "ወደ ፖስቱ ሂድ (ገበያ)", closeBtn: "ዝጋ",
-        statusPending: "Pending Review", statusAuto: "Auto-Verified (አድሚን ይገመግማል)", openReceipt: "🔍 ኦንላይን ሪሲት ክፈት",
-        noListings: "ማስታወቂያ አልተገኘም።", noWorkers: "ሰራተኛ አልተገኘም።",
-        footer: "© 2026 <strong>ኒሻን ገበያ</strong> — 18+ ካታጎሪዎች | ቴሌብርና ንግድ ባንክ Auto-Check",
-        langBtn: "EN", allCats: (n) => `ሁሉም ምድቦች (${n}+)`, allChip: "ሁሉም"
-      },
-      en: {
-        brand: "Nishan Market", navMarket: "Market", navWorker: "Workers", navSell: "+ Sell", navProfile: "Profile",
-        heroTitle: "Find items, services, property, jobs, and workers across all categories on Nishan Market",
-        searchPlaceholder: "What are you looking for? (Cars, Bajaj, Phones, Services...)", searchBtn: "Search",
-        allRegions: "🇪🇹 All Ethiopia", allZones: "Zone / City (All)",
-        locPlaceholder: "📍 Kebele / Area (Wejel, Lumame)", minPricePlaceholder: "Min price", maxPricePlaceholder: "Max price",
-        resetBtn: "Reset", listingsHeading: "Marketplace Listings", listingsCount: (n) => `${n} listings`,
-        sellerHeading: "Registration (Item / Worker / Employer)", clearBtn: "Clear",
-        regKindLabel: "Registration Type", kindListing: "🛒 Item / Product Sale", kindWorker: "🧑‍🍳 Worker Registration", kindEmployer: "🏢 Employer / Company",
-        nameLabel: "Name / Company Name*", phoneLabel: "Phone Number*", catLabel: "Category*", subCatLabel: "Sub-category*",
-        specsTitle: (sub) => `Specific Details — ${sub}`,
-        priceListing: "Price (ETB)*", priceWorker: "Expected Salary (ETB)*", priceEmployer: "Offered Salary (ETB)*",
-        locLabel: "Kebele / Area", locInputPlaceholder: "e.g. Kebele 03",
-        titleListing: "Title*", titleEmployer: "Company / Job Title*", promoLabel: "Promotion",
-        promoNormal: "<strong>Standard</strong>", promoTop: "<strong>🔥 TOP / Urgent</strong>", promoBoost: "<strong>⚡ Boost</strong>",
-        days7: "7 days", days30: "30 days", detailsLabel: "Description",
-        detailsPlaceholder: "Full details, condition, experience, or company requirements...",
-        mandatoryBanner: "⚠️ Enter Telebirr or CBE Ref/SMS; SMS is purged after admin approval.",
-        recommendedFee: (amt) => `💡 Recommended Post Fee: <strong>${amt}</strong>`,
-        accountsSummary: (t, c) => `<strong>Accounts:</strong> Telebirr ${t} | CBE ${c}`,
-        payMethodLabel: "Payment Method (Telebirr / CBE only)", selectPayOpt: "Select payment", telebirrOpt: "Telebirr", cbeOpt: "Commercial Bank (CBE)",
-        selectPayHint: "Select payment to view account details.",
-        payAmountLabel: "Amount Sent (ETB)", payProofLabel: "Payment Ref or SMS (Single box)",
-        proofPlaceholder: "Paste FT..., Telebirr Ref, or full SMS here...",
-        postBtn: "Post Ad", submitPayBtn: (amt) => `Attach Payment & Submit (${amt})`,
-        kindLabel: "Type", kindValListing: "Item Sale", kindValWorker: "Worker", kindValEmployer: "Employer",
-        feeLabel: "Fee", currency: "ETB", myAds: "📋 My Ads", myAdsSub: "Submitted posts",
-        balance: "💰 Balance", balanceSub: "Credit / Payments", balanceNote: "Verified balance is shown by admin.",
-        messages: "✉️ Messages", messagesSub: "Market messages", noMsg: "No new messages.", help: "🛟 Help",
-        previewTitle: "✅ Post Published!", viewMarketBtn: "Go to Post (Market)", closeBtn: "Close",
-        statusPending: "Pending Review", statusAuto: "Auto-Verified (Admin review)", openReceipt: "🔍 Open Online Receipt",
-        noListings: "No listings found.", noWorkers: "No workers found.",
-        footer: "© 2026 <strong>Nishan Market</strong> — 18+ Categories | Telebirr & CBE Auto-Check",
-        langBtn: "አማ", allCats: (n) => `All Categories (${n}+)`, allChip: "All"
-      }
-    };
+    const RECORD_COLS = "id,record_data,owner_id,hidden,created_at";
 
     const ETHIOPIA_REGIONS = {};
     `#አዲስ አበባ|Addis Ababa
 ቦሌ|Bole|
 የካ|Yeka|
 አራዳ|Arada|
-ቂርቆስ|Kirkos|
-ልደታ|Lideta|
-አዲስ ከተማ|Addis Ketema|
-ጉለሌ|Gullele|
-ኮልፌ ቀራኒዮ|Kolfe Keranio|
-ንፋስ ስልክ ላፍቶ|Nifas Silk Lafto|
-አቃቂ ቃሊቲ|Akaki Kality|
-ለሚ ኩራ|Lemi Kura|
-#ድሬ ዳዋ|Dire Dawa
-ድሬ ዳዋ ከተማ|Dire Dawa City|ሳቢያን,መልካ ጀብዱ
-#ሐረሪ ክልል|Harari Region
-ሐረር|Harar|
-#አፋር ክልል|Afar Region
-አውሲ ረሱ (ዞን 1)|Awsi Rasu|ሰመራ,ሎግያ,አሳይታ,ዱብቲ,ሚሌ
-ኪልበቲ ረሱ (ዞን 2)|Kilbet Rasu|አብዓላ
-ገቢ ረሱ (ዞን 3)|Gabi Rasu|አዋሽ,ገዋኔ,አሚባራ
-ፈንቲ ረሱ (ዞን 4)|Fanti Rasu|ካሉዋን
-ሀሪ ረሱ (ዞን 5)|Hari Rasu|
 #አማራ ክልል|Amhara Region
 ባሕር ዳር|Bahir Dar|
-ምሥራቅ ጎጃም|East Gojjam|ደብረ ማርቆስ,ወጀል,ሉማሜ,አማኑኤል,ደጀን,ቢቸና,ሞጣ,ደብረ ወርቅ
-ምዕራብ ጎጃም|West Gojjam|ፍኖተ ሰላም,ቡሬ,ጂጋ,ደምበጫ,መርዓዊ,አዴት
-አዊ|Awi|እንጅባራ,ዳንግላ,ቻግኒ
-ጎንደር|Gondar|
-ማዕከላዊ ጎንደር|Central Gondar|ደምቢያ ቆላድባ,ጭልጋ አይከል
-ሰሜን ጎንደር|North Gondar|ደባርቅ
-ደቡብ ጎንደር|South Gondar|ደብረ ታቦር,ወረታ,ንፋስ መውጫ,አዲስ ዘመን
-ምዕራብ ጎንደር|West Gondar|ገንዳ ውሃ,መተማ
-ሰሜን ወሎ|North Wollo|ወልዲያ,ላሊበላ,ቆቦ
-ደቡብ ወሎ|South Wollo|ኮምቦልቻ,ሐይቅ,ኩታበር
-ደሴ|Dessie|
-ሰሜን ሸዋ|North Shewa|ደብረ ብርሃን,ሸዋ ሮቢት,አጣዬ,መሀል ሜዳ
-ኦሮሚያ ልዩ ዞን|Oromia Special Zone|ከሚሴ
-ዋግ ኽምራ|Wag Hemra|ሰቆጣ
+ምሥራቅ ጎጃም|East Gojjam|ደብረ ማርቆስ,ወጀል,ሉማሜ,አማኑኤል,ደጀን,ቢቸና,ሞጣ
+ምዕራብ ጎጃም|West Gojjam|ፍኖተ ሰላም,ቡሬ,ጂጋ
 #ኦሮሚያ ክልል|Oromia Region
 አዳማ|Adama|
 ቢሾፍቱ|Bishoftu|
-ጅማ|Jimma|አጋሮ
-ምሥራቅ ሸዋ|East Shewa|ሞጆ,መቂ,ዝዋይ,መተሐራ
-ምዕራብ ሸዋ|West Shewa|አምቦ,ጌዶ,ባኮ
-ሰሜን ሸዋ (ኦሮሚያ)|North Shewa (Oromia)|ፍቼ
-ደቡብ ምዕራብ ሸዋ|South West Shewa|ወሊሶ,ቱሉ ቦሎ
-አርሲ|Arsi|አሰላ,በቆጂ
-ምዕራብ አርሲ|West Arsi|ሻሸመኔ,ዶዶላ,ኮፈሌ
-ባሌ|Bale|ሮቤ,ጎባ
-ምሥራቅ ባሌ|East Bale|ጊኒር
-ምሥራቅ ሐረርጌ|East Hararghe|ሐረማያ,ደደር
-ምዕራብ ሐረርጌ|West Hararghe|ጭሮ,ሂርና
-ምሥራቅ ወለጋ|East Wollega|ነቀምቴ
-ምዕራብ ወለጋ|West Wollega|ጊምቢ,ነጆ
-ቄለም ወለጋ|Kelem Wollega|ደምቢ ዶሎ
-ሆሮ ጉዱሩ ወለጋ|Horo Guduru Wollega|ሻምቡ
-ኢሉ አባ ቦራ|Illu Aba Bora|መቱ
-ቡኖ በደሌ|Buno Bedele|በደሌ
-ጉጂ|Guji|አዶላ,ነገሌ ቦረና
-ምዕራብ ጉጂ|West Guji|ቡሌ ሆራ
-ቦረና|Borena|ያቤሎ,ሞያሌ
-ምሥራቅ ቦረና|East Borena|
-ሸገር ከተማ|Sheger City|ቡራዩ,ሰበታ,ሱሉልታ,ለገጣፎ,ገላን
-#ሶማሌ ክልል|Somali Region
-ፋፈን|Fafan|ጅግጅጋ,ቀብሪ በያህ
-ሲቲ|Sitti|ሽኒሌ
-ጀረር|Jarar|ደገሃቡር
-ቆራሄ|Korahe|ቀብሪ ደሃር
-ሸበሌ|Shabelle|ጎዴ
-ዶሎ|Dollo|ዋርዴር
-ሊበን|Liban|ፊልቱ
-አፍዴር|Afder|ሀርጌሌ
-ኖጎብ|Nogob|ፊቅ
-ዳዋ|Dawa|
-ኤረር|Erer|
-#ሲዳማ ክልል|Sidama Region
-ሀዋሳ|Hawassa|
-ሰሜን ሲዳማ|North Sidama|
-ማዕከላዊ ሲዳማ|Central Sidama|ይርጋለም,አለታ ወንዶ
-ደቡብ ሲዳማ|South Sidama|
-ምሥራቅ ሲዳማ|East Sidama|በንሳ ዳዬ
-#ማዕከላዊ ኢትዮጵያ ክልል|Central Ethiopia Region
-ሀዲያ|Hadiya|ሆሳዕና
-ጉራጌ|Gurage|ወልቂጤ,እምድብር
-ምሥራቅ ጉራጌ|East Gurage|ቡታጅራ
-ከምባታ|Kembata|ዱራሜ
-ስልጤ|Siltie|ወራቤ
-ሀላባ|Halaba|ሀላባ ቁሊቶ
-የም|Yem|ሳጃ
-#ደቡብ ኢትዮጵያ ክልል|South Ethiopia Region
-ወላይታ|Wolayta|ወላይታ ሶዶ,አረካ,ቦዲቲ
-ጋሞ|Gamo|አርባ ምንጭ,ጨንቻ
-ጎፋ|Gofa|ሳውላ
-ደቡብ ኦሞ|South Omo|ጂንካ
-ጌዴኦ|Gedeo|ዲላ,ይርጋ ጨፌ
-ኮንሶ|Konso|ካራት
-#ደቡብ ምዕራብ ኢትዮጵያ ክልል|South West Ethiopia Region
-ካፋ|Keffa|ቦንጋ
-ቤንች ሸኮ|Bench Sheko|ሚዛን አማን
-ሸካ|Sheka|ቴፒ,ማሻ
-ዳውሮ|Dawro|ተርጫ
-ምዕራብ ኦሞ|West Omo|
-#ትግራይ ክልል|Tigray Region
-መቀሌ|Mekelle|
-ምሥራቅ ትግራይ|Eastern Tigray|ዓዲግራት,ውቅሮ
-ማዕከላዊ ትግራይ|Central Tigray|አክሱም,ዓድዋ,ዓቢ ዓዲ
-ሰሜን ምዕራብ ትግራይ|North Western Tigray|ሽረ
-ምዕራብ ትግራይ|Western Tigray|ሁመራ
-ደቡብ ትግራይ|Southern Tigray|ማይጨው,አላማጣ,ኮረም
-ደቡብ ምሥራቅ ትግራይ|South Eastern Tigray|
-#ቤኒሻንጉል ጉሙዝ ክልል|Benishangul-Gumuz Region
-አሶሳ|Assosa|ባምባሲ
-መተከል|Metekel|ግልገል በለስ,ፓዌ
-ካማሺ|Kamashi|
-#ጋምቤላ ክልል|Gambela Region
-ጋምቤላ ከተማ|Gambela City|
-አኙዋክ|Anuak|አቦቦ
-ኑዌር|Nuer|
-ማጃንግ|Majang|ሜጢ`.split("\n").forEach((line) => {
+ሸገር ከተማ|Sheger City|ቡራዩ,ሰበታ,ሱሉልታ`.split("\n").forEach((line) => {
       const p = line.split("|");
       if (line[0] === "#") ETHIOPIA_REGIONS[p[0].slice(1)] = { en: p[1], zones: [] };
       else Object.values(ETHIOPIA_REGIONS).at(-1).zones.push({ am: p[0], en: p[1], towns: p[2] ? p[2].split(",") : [] });
     });
 
     const CATEGORIES_META = [
-      { name: "Vehicles", am: "ተሽከርካሪዎች", en: "Vehicles", icon: "🚗", subs: ["መኪና", "ባጃጅ", "ሞተር ሳይክል", "የመኪና ዕቃ"] },
-      { name: "Property", am: "ንብረት / ቤት", en: "Property", icon: "🏠", subs: ["የሚሸጥ ቤት", "የሚከራይ ቤት", "ቦታ / መሬት", "ሱቅ / ቢሮ"] },
-      { name: "Phones & Tablets", am: "ስልክና ታብሌት", en: "Phones & Tablets", icon: "📱", subs: ["ሞባይል ስልክ", "ታብሌት", "አክሰሰሪ"] },
-      { name: "Electronics", am: "ኤሌክትሮኒክስ", en: "Electronics", icon: "💻", subs: ["ላፕቶፕ", "ቴሌቪዥን", "ካሜራ", "ፕሪንተር"] },
-      { name: "Home, Furniture & Appliances", am: "የቤት ዕቃ", en: "Home & Furniture", icon: "🛋️", subs: ["ፍሪጅ", "ሶፋ", "አልጋ", "ምድጃ"] },
-      { name: "Services", am: "አገልግሎቶች", en: "Services", icon: "🛠️", subs: ["ፎቶና ህትመት", "ትራንስፖርት", "ጥገና", "ዲዛይን"] },
-      { name: "Fashion & Beauty", am: "ፋሽንና ውበት", en: "Fashion & Beauty", icon: "👗", subs: ["ልብስ", "ጫማ", "ሽቶ", "ኮስሞቲክስ"] },
-      { name: "Health & Wellness", am: "ጤና", en: "Health & Wellness", icon: "🩺", subs: ["መድሃኒት/ምክር", "ጂም", "የህክምና መሳሪያ"] },
-      { name: "Baby & Kids", am: "ህጻናት", en: "Baby & Kids", icon: "🍼", subs: ["የህጻናት ልብስ", "መጫወቻ", "ጋሪ"] },
-      { name: "Agriculture & Livestock", am: "እርሻና እንስሳት", en: "Agriculture & Livestock", icon: "🌾", subs: ["ከብት", "በግ/ፍየል", "ዶሮ", "ዘር/ማዳበሪያ"] },
-      { name: "Food & Beverages", am: "ምግብና መጠጥ", en: "Food & Beverages", icon: "🍲", subs: ["ቡና/ቅመም", "ማር/ቅቤ", "ኬተሪንግ"] },
-      { name: "Construction & Materials", am: "ግንባታ ዕቃ", en: "Construction", icon: "🧱", subs: ["ሲሚንቶ", "ብረት", "ቀለም", "ቆርቆሮ"] },
-      { name: "Office & Commercial", am: "ቢሮና ንግድ", en: "Office & Commercial", icon: "🏢", subs: ["የቢሮ ዕቃ", "POS/ካሽ", "ማሽነሪ"] },
-      { name: "Sports & Hobbies", am: "ስፖርት", en: "Sports & Hobbies", icon: "⚽", subs: ["ኳስ/ትጥቅ", "ቢስክሌት", "ሙዚቃ መሳሪያ"] },
-      { name: "Books & Education", am: "መጽሐፍት", en: "Books & Education", icon: "📚", subs: ["መጽሐፍ", "ኮርስ", "ትምህርት ዕቃ"] },
-      { name: "Pets & Animals", am: "የቤት እንስሳት", en: "Pets & Animals", icon: "🐾", subs: ["ውሻ", "ድመት", "ምግብ"] },
-      { name: "Servants & Staff", am: "ሰራተኛ / ሰርቫንት", en: "Workers & Staff", icon: "🧑‍🍳", subs: ["የቤት ሰራተኛ", "ሞግዚት", "ወጥ ቤት / ሼፍ", "ጠባቂ / ዘበኛ", "ሹፌር"] },
-      { name: "Jobs", am: "ክፍት ስራ", en: "Jobs", icon: "🧳", subs: ["የሆቴል ስራ", "ሽያጭ", "ሹፌር", "ጽዳት"] }
+      { name: "Vehicles", am: "ተሽከርካሪዎች", icon: "🚗", subs: ["መኪና", "ባጃጅ", "ሞተር ሳይክል"] },
+      { name: "Property", am: "ንብረት / ቤት", icon: "🏠", subs: ["የሚሸጥ ቤት", "የሚከራይ ቤት", "ቦታ / መሬት", "ሱቅ / ቢሮ"] },
+      { name: "Phones & Tablets", am: "ስልክና ታብሌት", icon: "📱", subs: ["ሞባይል ስልክ", "ታብሌት"] },
+      { name: "Electronics", am: "ኤሌክትሮኒክስ", icon: "💻", subs: ["ላፕቶፕ", "ቴሌቪዥን", "ካሜራ", "ፕሪንተር"] },
+      { name: "Services", am: "አገልግሎቶች", icon: "🛠️", subs: ["ፎቶና ህትመት", "ትራንስፖርት", "ጥገና"] },
+      { name: "Servants & Staff", am: "ሰራተኛ / ሰርቫንት", icon: "🧑‍🍳", subs: ["የቤት ሰራተኛ", "ሞግዚት", "ወጥ ቤት / ሼፍ", "ሹፌር"] },
+      { name: "Jobs", am: "ክፍት ስራ", icon: "🧳", subs: ["የሆቴል ስራ", "ሽያጭ", "ጽዳት"] }
     ];
 
-    const SUBCATEGORY_SPECS = {
-      "Property::የሚሸጥ ቤት": [
-        { k: "bedrooms", am: "መኝታ ቤት", en: "Bedrooms", ph: "3" },
-        { k: "bathrooms", am: "መታጠቢያ", en: "Bathrooms", ph: "2" },
-        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "200" },
-        { k: "floors", am: "ፎቅ / ወለል", en: "Floors", opts: ["ግራውንድ", "G+1", "G+2", "G+3+"] },
-        { k: "doc", am: "ሰነድ / ካርታ", en: "Title Deed", opts: ["ዲጂታል ካርታ", "ቀድሞ ካርታ", "ውል"] }
-      ],
-      "Property::የሚከራይ ቤት": [
-        { k: "bedrooms", am: "መኝታ ቤት", en: "Bedrooms", ph: "2" },
-        { k: "bathrooms", am: "መታጠቢያ", en: "Bathrooms", ph: "1" },
-        { k: "floors", am: "ፎቅ / ወለል", en: "Floors", opts: ["ግራውንድ", "1ኛ ፎቅ", "2ኛ ፎቅ", "ግቢ ውስጥ"] },
-        { k: "furnished", am: "ዕቃ ያለው / ባዶ", en: "Furnishing", opts: ["ባዶ", "ከፊል ዕቃ", "ሙሉ ዕቃ"] }
-      ],
-      "Property::ቦታ / መሬት": [
-        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "150" },
-        { k: "landUse", am: "የመሬት አጠቃቀም", en: "Land Use", opts: ["መኖሪያ", "ንግድ", "እርሻ", "ኢንዱስትሪ"] },
-        { k: "doc", am: "ሰነድ / ካርታ", en: "Document", opts: ["ካርታ አለው", "ሊዝ / ውል", "ማጣራት ላይ"] }
-      ],
-      "Property::ሱቅ / ቢሮ": [
-        { k: "floor", am: "የወለል ደረጃ", en: "Floor Level", opts: ["ግራውንድ (Ground)", "1ኛ ፎቅ (1st Floor)", "2ኛ ፎቅ (2nd Floor)", "3ኛ+ ፎቅ"] },
-        { k: "area", am: "ስፋት (ካ.ሜ)", en: "Area (sqm)", ph: "40" },
-        { k: "usage", am: "አገልግሎት / ዓይነት", en: "Type", opts: ["ለሽያጭ", "ለኪራይ"] },
-        { k: "frontage", am: "መግቢያ / በረንዳ", en: "Access", opts: ["ዋና መንገድ ላይ", "ውስጥ ግቢ", "ፓርኪንግ አለው"] }
-      ],
-      "Vehicles::መኪና": [
-        { k: "brand", am: "ብራንድ / ሜክ", en: "Make", ph: "Toyota / Suzuki" },
-        { k: "model", am: "ሞዴል", en: "Model", ph: "Corolla / Dzire" },
-        { k: "year", am: "ዓመተ ምህረት", en: "Year", ph: "2018" },
-        { k: "mileage", am: "ኪሎ ሜትር", en: "Mileage", ph: "65000" },
-        { k: "fuel", am: "ነዳጅ", en: "Fuel", opts: ["ቤንዚን", "ናፍጣ", "ሃይብሪድ", "ኤሌክትሪክ"] },
-        { k: "gear", am: "ማርሽ", en: "Gear", opts: ["ማኑዋል", "አውቶማቲክ"] }
-      ],
-      "Phones & Tablets::ሞባይል ስልክ": [
-        { k: "brand", am: "ብራንድ", en: "Brand", ph: "Samsung / iPhone" },
-        { k: "model", am: "ሞዴል", en: "Model", ph: "M32 / 14 Pro" },
-        { k: "ram", am: "ራም (RAM)", en: "RAM", ph: "6GB / 8GB" },
-        { k: "storage", am: "ስቶሬጅ", en: "Storage", ph: "128GB / 256GB" },
-        { k: "rearCam", am: "የኋላ ካሜራ", en: "Rear Camera", ph: "64MP" },
-        { k: "frontCam", am: "የፊት ካሜራ", en: "Front Camera", ph: "20MP" },
-        { k: "battery", am: "ባትሪ ሁኔታ", en: "Battery", ph: "5000mAh / 95%" },
-        { k: "condition", am: "ሁኔታ", en: "Condition", opts: ["አዲስ", "ያገለገለ"] }
-      ],
-      "Electronics::ላፕቶፕ": [
-        { k: "brand", am: "ብራንድ", en: "Brand", ph: "HP / Dell / Lenovo" },
-        { k: "model", am: "ሞዴል", en: "Model", ph: "EliteBook / Core i5" },
-        { k: "ram", am: "ራም (RAM)", en: "RAM", ph: "8GB / 16GB" },
-        { k: "storage", am: "ስቶሬጅ", en: "Storage", ph: "512GB SSD" },
-        { k: "battery", am: "ባትሪ ሁኔታ", en: "Battery", ph: "3-5 ሰዓት" }
-      ],
-      "Servants & Staff::*": [
-        { k: "exp", am: "የስራ ልምድ", en: "Experience", ph: "2 ዓመት" },
-        { k: "langs", am: "ቋንቋዎች", en: "Languages", ph: "አማርኛ / እንግሊዝኛ" },
-        { k: "shift", am: "የስራ ሰዓት", en: "Shift", opts: ["ሙሉ ጊዜ", "ግማሽ ቀን", "ቀን/ሌሊት"] }
-      ],
-      "Jobs::*": [
-        { k: "exp", am: "የሚፈለግ ልምድ", en: "Required Exp", ph: "1+ ዓመት" },
-        { k: "jobType", am: "የስራ ዓይነት", en: "Job Type", opts: ["ሙሉ ጊዜ", "ግማሽ ቀን", "ኮንትራት"] },
-        { k: "vacancies", am: "ክፍት ቦታ ብዛት", en: "Vacancies", ph: "2" }
-      ],
-      "DEFAULT::*": [
-        { k: "brand", am: "ብራንድ / ዓይነት", en: "Brand / Type", ph: "" },
-        { k: "size", am: "መጠን / ቀለም", en: "Size / Color", ph: "" },
-        { k: "condition", am: "ሁኔታ", en: "Condition", opts: ["አዲስ", "ያገለገለ"] }
-      ]
-    };
+    let listings = [], myLikes = new Set(), likeCounts = {}, savedIds = new Set(), chatThreads = {};
+    let activeCategory = "all", sellerPostKind = "listing", nishanUser = null, activeChatId = null, loadState = "loading";
 
-    const DEFAULT_ACCOUNTS = { receiverName: "ብርሃኑ ከፌ", "ቴሌብር": "0977 74 18 16", "ንግድ ባንክ": "100097543546" };
-    const K = { theme: "nishan_v1_theme", lang: "nishan_v1_lang", accounts: "nishan_v1_accounts", categoryFees: "nishan_v1_category_fees" };
-
-    let sellerPostKind = "listing", sellerPaymentStepOpen = false, activeCategory = "all";
-    let currentTheme = localStorage.getItem(K.theme) === "night" ? "night" : "day";
-    let currentLang = localStorage.getItem(K.lang) === "en" ? "en" : "am";
-    let listings = [], brokerAccounts = { ...DEFAULT_ACCOUNTS }, categoryFees = {};
-    let lastPostedItem = null, highlightedListingId = null, nishanUser = null;
-
-    const loadObj = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
-    let myLikes = new Set(), likeCounts = {}, loadState = "loading", loadSeq = 0;
-    const RECORD_COLS = "id,record_data,owner_id,hidden,created_at";
-
-    // ዳታቤዙ ብቻ ነው እውነተኛው ምንጭ፤ በስልኩ ላይ ቅጂ አይቀመጥም።
-    async function loadMarketplaceFromDb() {
-      const seq = ++loadSeq;
-      try {
-        if (!sb) throw new Error("Supabase አልተጫነም፤ ኢንተርኔትዎን ያረጋግጡ።");
-        const base = () => sb.from("nishan_market_records").select(RECORD_COLS).eq("record_type", "listing").order("created_at", { ascending: false });
-        const uid = nishanUser?.id;
-        const [pub, mine, counts, liked] = await Promise.all([
-          base().limit(500),
-          uid ? base().eq("owner_id", uid) : Promise.resolve({ data: [] }),
-          sb.rpc("nishan_like_counts"),
-          uid ? sb.from("nishan_likes").select("listing_id").eq("user_id", uid) : Promise.resolve({ data: [] })
-        ]);
-        if (pub.error) throw pub.error;
-        if (mine.error) throw mine.error;
-        if (seq !== loadSeq) return;
-        const rows = new Map([...(pub.data || []), ...(mine.data || [])].map(r => [r.id, r]));
-        listings = [...rows.values()].filter(r => r.record_data).map(r => ({ ...r.record_data, rowId: r.id, ownerId: r.owner_id, hidden: !!r.hidden, createdAt: r.record_data.createdAt || r.created_at }));
-        likeCounts = Object.fromEntries((counts.data || []).map(x => [x.listing_id, Number(x.likes)]));
-        myLikes = new Set((liked.data || []).map(x => x.listing_id));
-        loadState = "ok";
-      } catch (err) {
-        if (seq !== loadSeq) return;
-        console.error(err);
-        loadState = err.message || "error";
-      }
-    }
-
-    async function refreshMarket() { await loadMarketplaceFromDb(); renderAll(); }
-
-    async function loadPublicAdminSettings() {
-      if (!sb) return;
-      try {
-        const { data, error } = await sb.from("nishan_admin_settings").select("setting_key,setting_value").in("setting_key", ["category_fees", "payment_accounts"]);
-        if (error) return;
-        for (const row of data || []) {
-          if (row.setting_key === "category_fees") categoryFees = row.setting_value || {};
-          if (row.setting_key === "payment_accounts") brokerAccounts = { ...DEFAULT_ACCOUNTS, ...(row.setting_value || {}) };
-        }
-        localStorage.setItem(K.categoryFees, JSON.stringify(categoryFees));
-        localStorage.setItem(K.accounts, JSON.stringify(brokerAccounts));
-      } catch (_) {}
-    }
-
-    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
-    const fmtBirr = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + I18N[currentLang].currency;
-
-    function showNotice(message, type = "success") {
+    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    const fmtBirr = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ብር";
+    const openModal = (id) => document.getElementById(id)?.classList.add("open");
+    const closeModal = (id) => document.getElementById(id)?.classList.remove("open");
+    function showNotice(msg, type = "success") {
       let el = document.getElementById("marketNotice");
-      if (!el) { el = document.createElement("div"); el.id = "marketNotice"; el.style.cssText = "position:fixed;z-index:99999;left:50%;bottom:22px;transform:translateX(-50%);width:min(92vw,520px);padding:14px 18px;border-radius:12px;box-shadow:0 8px 28px #0003;font-weight:700;text-align:center;color:#fff"; document.body.appendChild(el); }
-      el.style.background = type === "error" ? "#b42318" : "#16794b"; el.textContent = message; el.style.display = "block";
-      clearTimeout(window.marketNoticeTimer); window.marketNoticeTimer = setTimeout(() => { el.style.display = "none"; }, 5200);
-    }
-
-    const catLabel = (c) => currentLang === "en" ? (c.en || c.name) : (c.am || c.name);
-
-    function readAdminConfig() {
-      brokerAccounts = { ...DEFAULT_ACCOUNTS, ...loadObj(K.accounts) };
-      categoryFees = loadObj(K.categoryFees);
-    }
-
-    function onBrandClick() { switchPage("buyer"); }
-
-    function applyStaticI18n() {
-      const t = I18N[currentLang];
-      document.documentElement.lang = currentLang;
-      document.getElementById("brandTitle").textContent = t.brand;
-      document.getElementById("langToggleBtn").textContent = t.langBtn;
-      document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (typeof t[k] === "string") el.innerHTML = t[k]; });
-      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
-      document.getElementById("filterLocation").placeholder = t.locPlaceholder;
-      document.getElementById("filterMinPrice").placeholder = t.minPricePlaceholder;
-      document.getElementById("filterMaxPrice").placeholder = t.maxPricePlaceholder;
-      document.getElementById("sellerLocation").placeholder = t.locInputPlaceholder;
-      document.getElementById("sellerDetails").placeholder = t.detailsPlaceholder;
-      document.getElementById("sellerPayProof").placeholder = t.proofPlaceholder;
-      document.getElementById("footerText").innerHTML = t.footer;
-      document.getElementById("profileBalanceVal").textContent = fmtBirr(0);
-    }
-
-    const OTHER_TOWN = "ሌላ";
-    function fillPlace(id, values) {
-      const el = document.getElementById(id);
-      el.innerHTML = `<option value="">— ይምረጡ —</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
-    }
-    function initSellerPlace() { fillPlace("sellerRegion", Object.keys(ETHIOPIA_REGIONS)); onSellerRegionChange(); }
-    function onSellerRegionChange() {
-      fillPlace("sellerZone", (ETHIOPIA_REGIONS[document.getElementById("sellerRegion").value]?.zones || []).map(z => z.am));
-      onSellerZoneChange();
-    }
-    function onSellerZoneChange() {
-      const region = ETHIOPIA_REGIONS[document.getElementById("sellerRegion").value];
-      const zone = region?.zones.find(z => z.am === document.getElementById("sellerZone").value);
-      fillPlace("sellerTown", zone ? [...new Set([...zone.towns, zone.am, OTHER_TOWN])] : []);
-      onSellerTownChange();
-    }
-    function onSellerTownChange() {
-      document.getElementById("sellerLocation").required = document.getElementById("sellerTown").value === OTHER_TOWN;
-    }
-    function sellerPlaceText() {
-      const parts = ["sellerRegion", "sellerZone", "sellerTown", "sellerLocation"].map(id => document.getElementById(id).value.trim());
-      return [...new Set(parts.filter(v => v && v !== OTHER_TOWN))].join(" - ");
-    }
-
-    function initRegions() {
-      const r = document.getElementById("filterRegion"), prev = r.value || "all", t = I18N[currentLang];
-      r.innerHTML = `<option value="all">${t.allRegions}</option>` + Object.entries(ETHIOPIA_REGIONS).map(([k, v]) => `<option value="${esc(k)}">${esc(currentLang === "en" ? v.en : k)}</option>`).join("");
-      r.value = prev; onRegionChange(false);
-    }
-    function onRegionChange(shouldRender = true) {
-      const reg = document.getElementById("filterRegion").value, z = document.getElementById("filterZone"), prev = z.value || "all", t = I18N[currentLang];
-      const zones = ETHIOPIA_REGIONS[reg]?.zones || [];
-      z.innerHTML = `<option value="all">${t.allZones}</option>` + zones.map(x => `<option value="${esc(x.am)}">${esc(currentLang === "en" ? x.en : x.am)}</option>`).join("");
-      z.value = prev; if (shouldRender) renderBuyerPage();
-    }
-
-    function getAllCategories() {
-      const map = new Map(CATEGORIES_META.map(c => [c.name, c]));
-      const dynamicNames = new Set(listings.map(x => x.category).filter(Boolean));
-      for (const name of dynamicNames) if (!map.has(name)) map.set(name, { name, am: name, en: name, icon: "📌", subs: ["አጠቃላይ"] });
-      return Array.from(map.values());
-    }
-
-    function renderCategoryControls() {
-      const allCats = getAllCategories(), t = I18N[currentLang];
-      const selFilter = document.getElementById("filterCategory"), prevFilter = activeCategory || selFilter.value || "all";
-      selFilter.innerHTML = `<option value="all">${t.allCats(allCats.length)}</option>` + allCats.map(c => `<option value="${esc(c.name)}">${esc(c.icon)} ${esc(catLabel(c))}</option>`).join("");
-      selFilter.value = prevFilter;
-      document.getElementById("categoryGrid").innerHTML =
-        `<div class="cat-card ${prevFilter === "all" ? "active" : ""}" data-cat="all"><span class="cat-icon">🔥</span><span class="cat-name">${esc(t.allChip)}</span></div>` +
-        allCats.map(c => `<div class="cat-card ${prevFilter === c.name ? "active" : ""}" data-cat="${esc(c.name)}"><span class="cat-icon">${esc(c.icon)}</span><span class="cat-name">${esc(catLabel(c))}</span></div>`).join("");
-
-      let sellerCats = allCats;
-      if (sellerPostKind === "listing") sellerCats = allCats.filter(c => c.name !== "Servants & Staff" && c.name !== "Jobs");
-      else if (sellerPostKind === "worker") sellerCats = allCats.filter(c => c.name === "Servants & Staff");
-      else if (sellerPostKind === "employer") sellerCats = allCats.filter(c => c.name === "Jobs");
-
-      const selSeller = document.getElementById("sellerCategory"), prevSeller = selSeller.value;
-      selSeller.innerHTML = sellerCats.map(c => `<option value="${esc(c.name)}">${esc(catLabel(c))}</option>`).join("");
-      selSeller.value = sellerCats.some(c => c.name === prevSeller) ? prevSeller : (sellerCats[0]?.name || "");
-      populateSubCats(); renderDynamicSpecs();
-    }
-
-    function populateSubCats() {
-      const found = getAllCategories().find(c => c.name === document.getElementById("sellerCategory").value);
-      const el = document.getElementById("sellerSubCategory"), prev = el.value, subs = found?.subs || ["አጠቃላይ"];
-      el.innerHTML = subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
-      if (subs.includes(prev)) el.value = prev;
-    }
-
-    function getSpecsForSelection(cat, sub) {
-      return SUBCATEGORY_SPECS[`${cat}::${sub}`] || SUBCATEGORY_SPECS[`${cat}::*`] || SUBCATEGORY_SPECS["DEFAULT::*"];
-    }
-
-    function renderDynamicSpecs() {
-      const box = document.getElementById("dynamicSpecsBox");
-      if (!box) return;
-      const cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value;
-      const fields = getSpecsForSelection(cat, sub);
-      const prevVals = Object.fromEntries(Array.from(box.querySelectorAll("[data-spec-key]")).map(el => [el.dataset.specKey, el.value]));
-      box.style.display = "block";
-      box.innerHTML = `<div style="font-weight:700;margin-bottom:8px;color:var(--primary);">${esc(I18N[currentLang].specsTitle(sub || cat))}</div><div class="form-grid">` +
-        fields.map(f => {
-          const lbl = currentLang === "en" ? f.en : f.am, pv = esc(prevVals[f.k] || "");
-          if (f.opts) return `<div class="form-group" style="margin-bottom:6px;"><label>${esc(lbl)}</label><select data-spec-key="${esc(f.k)}" data-spec-label="${esc(lbl)}"><option value="">—</option>${f.opts.map(o => `<option value="${esc(o)}" ${o === prevVals[f.k] ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
-          return `<div class="form-group" style="margin-bottom:6px;"><label>${esc(lbl)}</label><input type="text" ${["bedrooms","bathrooms","area","year","mileage"].includes(f.k) ? 'inputmode="numeric" data-digits maxlength="9"' : ""} data-spec-key="${esc(f.k)}" data-spec-label="${esc(lbl)}" value="${pv}" placeholder="${esc(f.ph || "")}" /></div>`;
-        }).join("") + `</div>`;
-    }
-
-    function collectDynamicSpecsText() {
-      return Array.from(document.querySelectorAll("#dynamicSpecsBox [data-spec-key]"))
-        .map(el => ({ label: el.dataset.specLabel, val: el.value.trim() }))
-        .filter(x => x.val).map(x => `${x.label}: ${x.val}`).join(" | ");
+      if (!el) { el = document.createElement("div"); el.id = "marketNotice"; el.style.cssText = "position:fixed;z-index:99999;left:50%;bottom:22px;transform:translateX(-50%);width:min(92vw,520px);padding:14px 18px;border-radius:12px;font-weight:700;text-align:center;color:#fff;"; document.body.appendChild(el); }
+      el.style.background = type === "error" ? "#b42318" : "#16794b"; el.textContent = msg; el.style.display = "block";
+      clearTimeout(window._nt); window._nt = setTimeout(() => el.style.display = "none", 4500);
     }
 
     function switchPage(page) {
-      document.querySelectorAll(".page").forEach((s) => s.classList.toggle("active", s.id === `page-${page}`));
-      document.querySelectorAll(".nav-pill-btn[data-page], .sell-cta-btn[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+      document.querySelectorAll(".page").forEach(s => s.classList.toggle("active", s.id === `page-${page}`));
+      document.querySelectorAll(".nav-pill-btn[data-page], .sell-cta-btn[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === page));
       renderAll();
     }
-    function toggleTheme() { currentTheme = currentTheme === "day" ? "night" : "day"; document.documentElement.setAttribute("data-theme", currentTheme); localStorage.setItem(K.theme, currentTheme); document.getElementById("themeToggleBtn").textContent = currentTheme === "day" ? "🌙" : "☀️"; }
-    function toggleLanguage() { currentLang = currentLang === "am" ? "en" : "am"; localStorage.setItem(K.lang, currentLang); renderAll(); }
-    function selectCategoryCard(cat) { activeCategory = cat; document.getElementById("filterCategory").value = cat; document.querySelectorAll(".cat-card").forEach((c) => c.classList.toggle("active", c.dataset.cat === cat)); renderBuyerPage(); }
-
-    function onSellerPostKindChange(kind) {
-      sellerPostKind = kind; const t = I18N[currentLang];
-      document.getElementById("postKindListingPill").classList.toggle("active", kind === "listing");
-      document.getElementById("postKindWorkerPill").classList.toggle("active", kind === "worker");
-      document.getElementById("postKindEmployerPill").classList.toggle("active", kind === "employer");
-      document.getElementById("sellerPriceLabel").textContent = kind === "worker" ? t.priceWorker : (kind === "employer" ? t.priceEmployer : t.priceListing);
-      document.getElementById("sellerTitleLabel").textContent = kind === "employer" ? t.titleEmployer : t.titleListing;
-      renderCategoryControls(); syncFee();
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "night" ? "day" : "night";
+      document.documentElement.setAttribute("data-theme", next);
+      document.getElementById("themeToggleBtn").textContent = next === "day" ? "🌙" : "☀️";
     }
-    function onSellerCategoryChange() { populateSubCats(); renderDynamicSpecs(); syncFee(); }
-    function onSellerSubCategoryChange() { renderDynamicSpecs(); syncFee(); }
-
-    function calculatePostFee(price, tier, days, kind) {
-      const cat = document.getElementById("sellerCategory").value, sub = document.getElementById("sellerSubCategory").value;
-      const custom = categoryFees[`${cat}::${sub}`] || categoryFees[`${cat}::__ALL__`];
-      if (custom) {
-        if (tier === "boost") return Number(custom.boost ?? 800);
-        if (tier === "top") return Number(days === 30 ? (custom.top30 ?? 500) : (custom.top7 ?? 150));
-        return Number(custom.normal ?? 50);
-      }
-      if (kind === "worker") return tier === "boost" ? 500 : (tier === "top" ? 300 : 150);
-      if (kind === "employer") return tier === "boost" ? 800 : (tier === "top" ? 500 : 300);
-      const p = Math.max(0, Number(price || 0));
-      let base = 20, urgent = 50, boost = 80;
-      if (p > 30000) { base = 900; urgent = 1200; boost = 1500; }
-      else if (p > 10000) { base = 500; urgent = 1000; boost = 1300; }
-      else if (p > 3000) { base = 200; urgent = 500; boost = 750; }
-      else if (p > 500) { base = 80; urgent = 150; boost = 250; }
-      if (tier === "boost") return boost;
-      if (tier === "top") return days === 30 ? Math.max(urgent, 1000) : urgent;
-      return base;
+    function toggleLanguage() {
+      const btn = document.getElementById("langToggleBtn");
+      btn.textContent = btn.textContent === "EN" ? "አማ" : "EN";
+      showNotice("ቋንቋ ተቀይሯል (አማርኛ / English)");
     }
 
-    function setSellerPromo(tier, days) {
-      document.getElementById("sellerPromoTier").value = tier; document.getElementById("sellerPromoDays").value = String(days);
-      document.getElementById("promoCardNormal").classList.toggle("selected", tier === "normal");
-      document.getElementById("promoCardTop").classList.toggle("selected", tier === "top");
-      document.getElementById("promoCardBoost").classList.toggle("selected", tier === "boost");
-      document.getElementById("promoDur7Btn").classList.toggle("active", days === 7);
-      document.getElementById("promoDur30Btn").classList.toggle("active", days === 30);
-      syncFee();
-    }
-
-    function syncFee() {
-      const t = I18N[currentLang], tier = document.getElementById("sellerPromoTier").value, days = Number(document.getElementById("sellerPromoDays").value || 0), price = Number(document.getElementById("sellerPrice").value || 0);
-      const amt = calculatePostFee(price, tier, days, sellerPostKind);
-      document.getElementById("promoPriceNormal").textContent = fmtBirr(calculatePostFee(price, "normal", 0, sellerPostKind));
-      document.getElementById("promoPriceTop").textContent = fmtBirr(calculatePostFee(price, "top", 7, sellerPostKind));
-      document.getElementById("promoPriceBoost").textContent = fmtBirr(calculatePostFee(price, "boost", 30, sellerPostKind));
-      document.getElementById("sellerRecommendedFeeBanner").innerHTML = t.recommendedFee(fmtBirr(amt));
-      document.getElementById("sellerPayAmount").value = String(amt);
-      syncSellerSubmitState();
-    }
-
-    function updateSelectedAccountBanner(role) {
-      const m = document.getElementById(`${role}PayMethod`).value;
-      if (!m) {
-        document.getElementById(`${role}SelectedAccount`).innerHTML = I18N[currentLang].selectPayHint;
-        return;
-      }
-      document.getElementById(`${role}SelectedAccount`).innerHTML = `${esc(m)} | <code>${esc(brokerAccounts[m] || "")}</code> | <strong>${esc(brokerAccounts.receiverName)}</strong>`;
-    }
-
-    function extractRefAndSms(rawText) {
-      const text = String(rawText || "").trim();
-      const ftMatch = text.match(/\b(FT[A-Z0-9]{5,})\b/i);
-      const refMatch = ftMatch || text.match(/(?:ref|trx|transaction\s*id|receipt)[:\s#-]*([A-Z0-9]{5,})/i);
-      const compactMatch = !refMatch && /^[A-Z0-9_-]{6,24}$/i.test(text) ? [null, text] : null;
-      const ref = (refMatch?.[1] || compactMatch?.[1] || "").toUpperCase();
-      const amtMatch = text.match(/(?:ETB|Br|ብር)\s*([0-9,]+(?:\.[0-9]{1,2})?)|([0-9,]+(?:\.[0-9]{1,2})?)\s*(?:ETB|Br|ብር)/i);
-      const amount = amtMatch ? parseFloat((amtMatch[1] || amtMatch[2] || "").replaceAll(",", "")) : NaN;
-      const selectedMethod = document.getElementById("sellerPayMethod").value || "";
-      let method = selectedMethod;
-      if (!method) {
-        if (/cbe|commercial bank|ንግድ ባንክ|\bFT[A-Z0-9]{5,}\b/i.test(text)) method = "ንግድ ባንክ";
-        else if (/telebirr|ethiotelecom|ቴሌብር/i.test(text)) method = "ቴሌብር";
-      }
-      return { ref, amount, method, sms: text };
-    }
-
-    function parsePaymentProof() {
-      const proofEl = document.getElementById("sellerPayProof");
-      if (!proofEl) return;
-      const parsed = extractRefAndSms(proofEl.value);
-      if (!isNaN(parsed.amount) && parsed.amount > 0) document.getElementById("sellerPayAmount").value = String(parsed.amount);
-      if (parsed.method && !document.getElementById("sellerPayMethod").value) {
-        document.getElementById("sellerPayMethod").value = parsed.method;
-      }
-      updateSelectedAccountBanner("seller"); syncSellerSubmitState();
-    }
-
-    function syncSellerSubmitState() {
-      const t = I18N[currentLang];
-      const kindVal = sellerPostKind === "worker" ? t.kindValWorker : (sellerPostKind === "employer" ? t.kindValEmployer : t.kindValListing);
-      document.getElementById("sellerStatusSummary").innerHTML = `<span>${t.kindLabel}: <strong>${kindVal}</strong></span><span><strong>🆓 ነፃ ለጊዜው</strong></span>`;
-      document.getElementById("sellerSubmitBtn").textContent = "🆓 ነፃ ፖስት አድርግ";
-    }
-
-    function clearSellerForm() {
-      document.getElementById("sellerForm").reset();
-      document.getElementById("dynamicSpecsBox").innerHTML = "";
-      document.getElementById("sellerPhotos").value = ""; document.getElementById("sellerPhotoPreview").textContent = "";
-      if (nishanUser?.email) document.getElementById("sellerEmail").value = nishanUser.email;
-      document.getElementById("sellerPayMethod").value = "";
-      sellerPaymentStepOpen = false;
-      document.getElementById("sellerPayPanel").style.display = "none";
-      setSellerPromo("normal", 0);
-      onSellerPostKindChange("listing");
-      initSellerPlace();
-      updateSelectedAccountBanner("seller");
-    }
-
-    function openPostPreview(item) {
-      lastPostedItem = item;
-            document.getElementById("postPreviewBody").innerHTML = `<div><strong>${esc(item.title)}</strong></div><div class="muted">${esc(item.category)} | 📍 ${esc(item.location)} | ${fmtBirr(item.price)}</div><div class="item-desc">${esc(item.details || "")}</div><div style="margin-top:6px;"><strong>🟢 በገበያ ላይ ታትሟል</strong></div>`;
-      document.getElementById("postPreviewModal").classList.add("open");
-    }
-    function closePostPreview() { document.getElementById("postPreviewModal").classList.remove("open"); }
-    function redirectToPostedListing() {
-      const targetId = lastPostedItem?.id || null;
-      closePostPreview();
-      activeCategory = "all";
-      ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("filterRegion").value = "all";
+    function initRegions() {
+      const opts = `<option value="all">🇪🇹 አጠቃላይ ኢትዮጵያ</option>` + Object.keys(ETHIOPIA_REGIONS).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join("");
+      const hr = document.getElementById("heroRegionQuick"), fr = document.getElementById("filterRegion");
+      const prev = fr.value || "all";
+      hr.innerHTML = opts; fr.innerHTML = opts;
+      hr.value = prev; fr.value = prev;
       onRegionChange(false);
-      highlightedListingId = targetId;
-      switchPage("buyer");
-      setTimeout(() => {
-        const card = targetId ? document.getElementById(`listing-${targetId}`) : null;
-        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 120);
+    }
+    function syncRegionFromHero() {
+      document.getElementById("filterRegion").value = document.getElementById("heroRegionQuick").value;
+      onRegionChange(true);
+    }
+    function onRegionChange(render = true) {
+      const reg = document.getElementById("filterRegion").value;
+      const z = document.getElementById("filterZone");
+      const zones = ETHIOPIA_REGIONS[reg]?.zones || [];
+      z.innerHTML = `<option value="all">ዞን / ከተማ (ሁሉም)</option>` + zones.map(x => `<option value="${esc(x.am)}">${esc(x.am)}</option>`).join("");
+      if (render) renderBuyerPage();
+    }
+    function initSellerPlace() {
+      const sel = document.getElementById("sellerRegion");
+      sel.innerHTML = Object.keys(ETHIOPIA_REGIONS).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join("");
+      onSellerRegionChange();
+    }
+    function onSellerRegionChange() {
+      const zones = ETHIOPIA_REGIONS[document.getElementById("sellerRegion").value]?.zones || [];
+      document.getElementById("sellerZone").innerHTML = zones.map(z => `<option value="${esc(z.am)}">${esc(z.am)}</option>`).join("");
+      onSellerZoneChange();
+    }
+    function onSellerZoneChange() {
+      const reg = ETHIOPIA_REGIONS[document.getElementById("sellerRegion").value];
+      const zone = reg?.zones.find(z => z.am === document.getElementById("sellerZone").value);
+      document.getElementById("sellerTown").innerHTML = (zone?.towns || [zone?.am || ""]).filter(Boolean).map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+    }
+    function onSellerTownChange() {}
+
+    function renderCategoryControls() {
+      const selFilter = document.getElementById("filterCategory");
+      selFilter.innerHTML = `<option value="all">ሁሉም ምድቦች</option>` + CATEGORIES_META.map(c => `<option value="${esc(c.name)}">${c.icon} ${esc(c.am)}</option>`).join("");
+      selFilter.value = activeCategory;
+      document.getElementById("categoryGrid").innerHTML =
+        `<div class="cat-card ${activeCategory === "all" ? "active" : ""}" onclick="selectCat('all')"><span class="cat-icon">🔥</span><span class="cat-name">ሁሉም</span></div>` +
+        CATEGORIES_META.map(c => `<div class="cat-card ${activeCategory === c.name ? "active" : ""}" onclick="selectCat('${esc(c.name)}')"><span class="cat-icon">${c.icon}</span><span class="cat-name">${esc(c.am)}</span></div>`).join("");
+
+      let cats = CATEGORIES_META;
+      if (sellerPostKind === "listing") cats = CATEGORIES_META.filter(c => !["Servants & Staff","Jobs"].includes(c.name));
+      if (sellerPostKind === "worker") cats = CATEGORIES_META.filter(c => c.name === "Servants & Staff");
+      if (sellerPostKind === "employer") cats = CATEGORIES_META.filter(c => c.name === "Jobs");
+      const ss = document.getElementById("sellerCategory");
+      ss.innerHTML = cats.map(c => `<option value="${esc(c.name)}">${esc(c.am)}</option>`).join("");
+      onSellerCategoryChange();
+    }
+    function selectCat(cat) { activeCategory = cat; renderCategoryControls(); renderBuyerPage(); }
+    function onSellerPostKindChange(k) { sellerPostKind = k; renderCategoryControls(); }
+    function onSellerCategoryChange() {
+      const c = CATEGORIES_META.find(x => x.name === document.getElementById("sellerCategory").value);
+      document.getElementById("sellerSubCategory").innerHTML = (c?.subs || ["አጠቃላይ"]).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+    }
+    function onSellerSubCategoryChange() {}
+
+    // 1. ዳታቤዝ መጫኛ (ከSaved እና Likes ጋር)
+    async function loadMarketplaceFromDb() {
+      try {
+        if (!sb) throw new Error("Supabase አልተጫነም");
+        const uid = nishanUser?.id;
+        const base = () => sb.from("nishan_market_records").select(RECORD_COLS).eq("record_type", "listing").order("created_at", { ascending: false });
+        const [pub, counts, liked, saved] = await Promise.all([
+          base().limit(500),
+          sb.rpc("nishan_like_counts"),
+          uid ? sb.from("nishan_likes").select("listing_id").eq("user_id", uid) : Promise.resolve({ data: [] }),
+          uid ? sb.from("nishan_saved").select("listing_id").eq("user_id", uid) : Promise.resolve({ data: [] })
+        ]);
+        if (pub.error) throw pub.error;
+        listings = (pub.data || []).filter(r => r.record_data).map(r => ({ ...r.record_data, rowId: r.id, ownerId: r.owner_id, hidden: !!r.hidden }));
+        likeCounts = Object.fromEntries((counts.data || []).map(x => [x.listing_id, Number(x.likes)]));
+        myLikes = new Set((liked.data || []).map(x => x.listing_id));
+        savedIds = new Set((saved.data || []).map(x => x.listing_id));
+        loadState = "ok";
+      } catch (e) { loadState = e.message || "error"; }
     }
 
-    function openAccountBox() {
-      const box = document.getElementById("accountBox");
-      switchPage(box.closest(".page").id.replace("page-", ""));
-      setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
-    }
-
-    function updateAccountUI(user) {
-      const changed = (nishanUser?.id || null) !== (user?.id || null);
-      nishanUser = user || null;
-      const chip = document.getElementById("headerAccount");
-      chip.hidden = !user;
-      chip.textContent = user ? "👤 " + (user.email || "").split("@")[0] : "";
-      chip.title = user?.email || "";
-      const status = document.getElementById("accountStatus");
-      status.textContent = user ? `✅ ገብተዋል: ${user.email}` : "እስካሁን አልገቡም።";
-      document.getElementById("accountLogoutBtn").style.display = user ? "inline-flex" : "none";
-      ["accountSignupBtn","accountLoginBtn","googleLoginBtn"].forEach(id => document.getElementById(id).style.display = user ? "none" : "inline-flex");
-      if (user?.email) {
-        document.getElementById("sellerEmail").value = user.email;
-        document.getElementById("accountEmail").value = user.email;
-      }
-      // setTimeout: በ auth callback ውስጥ ቀጥታ query ማድረግ Supabase ን ያንጠለጥላል
-      if (changed) setTimeout(refreshMarket, 0);
-      if (user && sessionStorage.getItem("nishan_google")) {
-        sessionStorage.removeItem("nishan_google");
-        setTimeout(() => { switchPage("seller"); showNotice("✅ በGoogle ገብተዋል: " + user.email); }, 0);
-      }
-    }
-    async function nishanSignup() {
-      if (!sb) return openErrorModal("Supabase አልተገናኘም።");
-      const email = document.getElementById("accountEmail").value.trim().toLowerCase(), password = document.getElementById("accountPassword").value;
-      if (!email.endsWith("@gmail.com")) return openErrorModal("Gmail (…@gmail.com) ያስገቡ።");
-      if (password.length < 6) return openErrorModal("የይለፍ ቃል ቢያንስ 6 ቁምፊ ይሁን።");
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
-      if (error) return openErrorModal("ምዝገባ አልተሳካም", error.message);
-      updateAccountUI(data.session?.user || null);
-      showNotice(data.session ? "✅ መለያዎ ተፈጥሯል።" : "📩 መለያ ተፈጥሯል። በGmail ያረጋግጡና Login ያድርጉ።");
-    }
-    async function nishanGoogleLogin() {
-      if (!sb) return openErrorModal("Supabase አልተገናኘም።");
-      const redirectTo = window.location.origin + window.location.pathname;
-      sessionStorage.setItem("nishan_google", "1");
-      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo, queryParams: { prompt: "select_account" } } });
-      if (error) openErrorModal("በGoogle መግባት አልተሳካም", error.message);
-    }
-    async function nishanLogin() {
-      if (!sb) return openErrorModal("Supabase አልተገናኘም።");
-      const email = document.getElementById("accountEmail").value.trim().toLowerCase(), password = document.getElementById("accountPassword").value;
-      if (!email.endsWith("@gmail.com")) return openErrorModal("Gmail (…@gmail.com) ያስገቡ።");
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return openErrorModal("Login አልተሳካም", error.message);
-      updateAccountUI(data.user);
-    }
-    async function nishanLogout() { if (sb) { const { error } = await sb.auth.signOut(); if (error) return openErrorModal("መውጣት አልተሳካም", error.message); } updateAccountUI(null); }
-
-    if (sb) {
-      sb.auth.onAuthStateChange((_event, session) => updateAccountUI(session?.user || null));
-    }
-
+    // 2. የፎቶ ቅድመ-እይታ፣ መጭመቂያና መጫኛ
     document.getElementById("sellerPhotos").addEventListener("change", (e) => {
       const files = [...e.target.files];
-      if (files.length > 2) { openErrorModal("ከ2 ፎቶ በላይ መምረጥ አይቻልም።"); e.target.value = ""; return; }
+      if (files.length > 2) {
+        showNotice("ከ2 ፎቶ በላይ መምረጥ አይቻልም።", "error");
+        e.target.value = "";
+        return;
+      }
       document.getElementById("sellerPhotoPreview").textContent = files.length ? files.map(f => f.name).join(" • ") : "";
     });
 
     async function compressMarketPhoto(file) {
       return new Promise((resolve, reject) => {
         const img = new Image(), url = URL.createObjectURL(file);
-        img.onload = () => { const scale = Math.min(1, 1600 / img.width, 1600 / img.height), canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale); canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height); canvas.toBlob(blob => { URL.revokeObjectURL(url); blob ? resolve(blob) : reject(new Error("Photo compression failed")); }, "image/jpeg", .82); };
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("የፎቶ ፋይሉ ሊከፈት አልቻለም።")); }; img.src = url;
+        img.onload = () => {
+          const scale = Math.min(1, 1600 / img.width, 1600 / img.height);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => {
+            URL.revokeObjectURL(url);
+            blob ? resolve(blob) : reject(new Error("Photo compression failed"));
+          }, "image/jpeg", 0.82);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("የፎቶ ፋይሉ ሊከፈት አልቻለም።")); };
+        img.src = url;
       });
     }
 
     async function uploadMarketPhotos(files, recordId) {
       if (!files.length) return [];
-      if (!sb) throw new Error("Supabase አልተገናኘም።");
       const urls = [];
       for (let i = 0; i < files.length; i++) {
-        const blob = await compressMarketPhoto(files[i]), path = `${nishanUser.id}/${recordId}/${i + 1}.jpg`;
+        const blob = await compressMarketPhoto(files[i]);
+        const path = `${nishanUser.id}/${recordId}/${i + 1}.jpg`;
         const { error } = await sb.storage.from("market-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
         if (error) throw new Error("ፎቶ መጫን አልተሳካም: " + error.message);
-        const { data } = sb.storage.from("market-photos").getPublicUrl(path); urls.push(data.publicUrl);
+        const { data } = sb.storage.from("market-photos").getPublicUrl(path);
+        urls.push(data.publicUrl);
       }
       return urls;
     }
 
-    async function submitSellerForm(ev) {
-      if (ev && ev.preventDefault) ev.preventDefault();
-      const form = document.getElementById("sellerForm");
-      const submitBtn = document.getElementById("sellerSubmitBtn");
-
-      try {
-        if (!nishanUser) {
-          openErrorModal("መለያ አልገቡም", "ማስታወቂያ ለመለጠፍ በGmail መመዝገብ ወይም Login ያድርጉ።");
-          return;
-        }
-        if (!sb) {
-          openErrorModal("የዳታቤዝ ግንኙነት የለም", "Supabase client አልተነሳም፤ ኢንተርኔትን ያረጋግጡ።");
-          return;
-        }
-        if (form && !form.reportValidity()) {
-          openErrorModal("የጎደለ መረጃ", "እባክዎ * ምልክት ያለባቸውን ባዶ መስኮች ይሙሉ።");
-          return;
-        }
-
-        const id = makeRecordId();
-        const email = String(nishanUser.email || "").trim().toLowerCase();
-        const name = document.getElementById("sellerName").value.trim();
-        const phone = document.getElementById("sellerPhone").value.trim();
-        const cat = document.getElementById("sellerCategory").value;
-        const sub = document.getElementById("sellerSubCategory").value;
-        const loc = sellerPlaceText();
-        const price = Number(document.getElementById("sellerPrice").value);
-        const title = document.getElementById("sellerTitle").value.trim();
-
-        if (!email.endsWith("@gmail.com")) {
-          openErrorModal("የGmail መለያ ያስፈልጋል", "በGmail መለያዎ ይግቡ።");
-          return;
-        }
-
-        const photoFiles = [...document.getElementById("sellerPhotos").files];
-        if (photoFiles.length > 2) {
-          openErrorModal("የፎቶ ብዛት ገደብ", "ከ2 ፎቶ በላይ አይፈቀድም።");
-          return;
-        }
-
-        const oldLabel = "🆓 ነፃ ፖስት አድርግ";
-        submitBtn.disabled = true;
-        submitBtn.textContent = "በመላክ ላይ…";
-
-        try {
-          const photoUrls = await uploadMarketPhotos(photoFiles, id);
-          const details = [collectDynamicSpecsText(), document.getElementById("sellerDetails").value.trim()].filter(Boolean).join("\n");
-          const record = { id, photos: photoUrls, category: cat, subCategory: sub, location: loc, price, phone, sellerName: name, title, details, sold: false, createdAt: new Date().toISOString() };
-          if (sellerPostKind === "worker") Object.assign(record, { isWorkerListing: true, role: sub, title: `${name} — ${title}` });
-          if (sellerPostKind === "employer") Object.assign(record, { isEmployerListing: true, title: `${name} — ${title}` });
-
-          const { error } = await sb.from("nishan_market_records").insert({ id: `listing:${id}`, record_type: "listing", owner_id: nishanUser.id, owner_email: email, record_data: record });
-          if (error) {
-            if (photoUrls.length) await sb.storage.from("market-photos").remove(photoUrls.map((_, i) => `${nishanUser.id}/${id}/${i + 1}.jpg`));
-            throw new Error("ዳታቤዝ ላይ ማስቀመጥ አልተቻለም: " + error.message);
-          }
-
-          listings.unshift({ ...record, rowId: `listing:${id}`, ownerId: nishanUser.id, hidden: false });
-          clearSellerForm();
-          activeCategory = "all";
-          await refreshMarket();
-          showNotice("✅ ፖስቱ ተሳክቷል።");
-          openPostPreview(record);
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = oldLabel;
-        }
-      } catch (err) {
-        const reason = err?.message || String(err || "ፖስቱን መላክ አልተቻለም።");
-        showNotice("❌ " + reason, "error");
-        openErrorModal(reason, "የSupabase RLS policy፣ የStorage bucket (market-photos) ፍቃድ ወይም የኢንተርኔት ግንኙነት ያረጋግጡ።");
-      }
+    function cardHtml(item, own = false) {
+      const cat = CATEGORIES_META.find(c => c.name === item.category);
+      const photo = /^https:\/\//.test(item.photos?.[0] || "") ? item.photos[0] : "";
+      const pCount = (item.photos || []).length;
+      const saved = savedIds.has(item.rowId);
+      const liked = myLikes.has(item.rowId);
+      const phone = String(item.phone || "").replace(/[^0-9+]/g, "");
+      return `<div class="item-card">
+        <div class="item-img-wrap" onclick="openDetail('${esc(item.rowId)}')">
+          ${photo ? `<img src="${esc(photo)}" alt="${esc(item.title)}" loading="lazy" />` : "📷"}
+          ${pCount > 1 ? `<span class="photo-count-badge">${pCount} 📷</span>` : ""}
+        </div>
+        <div class="item-body">
+          <span class="badge">${esc(cat?.am || item.category)}</span>
+          <div class="price" style="margin-top:6px;">${fmtBirr(item.price)}</div>
+          <h4 class="item-title" onclick="openDetail('${esc(item.rowId)}')">${esc(item.title)}</h4>
+          <div class="item-loc">📍 ${esc(item.location)}</div>
+          <div class="actions">
+            <button type="button" class="action-btn buyer-btn" onclick="openDetail('${esc(item.rowId)}')">ዝርዝር</button>
+            ${phone ? `<a class="action-btn" href="tel:${phone}" onclick="recordCallView('${esc(item.rowId)}')">📞</a>` : ""}
+            <button type="button" class="action-btn secondary" onclick="toggleSave('${esc(item.rowId)}')">${saved ? "🔖" : "📑"}</button>
+            <button type="button" class="action-btn secondary" onclick="toggleLike('${esc(item.rowId)}')">${liked ? "❤️" : "🤍"} ${likeCounts[item.rowId] || 0}</button>
+          </div>
+        </div>
+      </div>`;
     }
 
     function renderBuyerPage() {
-      const t = I18N[currentLang], q = document.getElementById("searchInput").value.trim().toLowerCase(), cat = document.getElementById("filterCategory").value, reg = document.getElementById("filterRegion").value, zone = document.getElementById("filterZone").value, locQ = document.getElementById("filterLocation").value.trim().toLowerCase(), minP = Number(document.getElementById("filterMinPrice").value || 0), maxP = Number(document.getElementById("filterMaxPrice").value || 0);
-      const catMap = new Map(getAllCategories().map(c => [c.name, c]));
-      
-      const items = listings.filter((i) => {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const reg = document.getElementById("filterRegion").value;
+      const zone = document.getElementById("filterZone").value;
+      const locQ = document.getElementById("filterLocation").value.trim().toLowerCase();
+      const minP = Number(document.getElementById("filterMinPrice").value || 0);
+      const maxP = Number(document.getElementById("filterMaxPrice").value || 0);
+      const items = listings.filter(i => {
         if (i.sold || i.hidden) return false;
-        if (cat !== "all" && i.category !== cat) return false;
-        const locText = String(i.location || "").toLowerCase();
-        if (reg !== "all" && !matchesPlace(locText, reg, ETHIOPIA_REGIONS[reg].en)) return false;
-        if (zone !== "all" && !matchesPlace(locText, zone, ETHIOPIA_REGIONS[reg]?.zones.find(z => z.am === zone)?.en)) return false;
-        if (locQ && !locText.includes(locQ)) return false;
+        if (activeCategory !== "all" && i.category !== activeCategory) return false;
+        const loc = String(i.location || "").toLowerCase();
+        if (reg !== "all" && !loc.includes(reg.replace(/ክልል/g,"").trim().toLowerCase())) return false;
+        if (zone !== "all" && !loc.includes(zone.toLowerCase())) return false;
+        if (locQ && !loc.includes(locQ)) return false;
         const p = Number(i.price || 0);
         if (minP > 0 && p < minP) return false;
         if (maxP > 0 && p > maxP) return false;
-        if (q && !`${i.title} ${i.location} ${i.category} ${i.details || ""}`.toLowerCase().includes(q)) return false;
+        if (q && !`${i.title} ${i.location} ${i.details || ""}`.toLowerCase().includes(q)) return false;
         return true;
-      }).sort((a,b) => {
-        const mode = document.getElementById("listingSort")?.value || "newest";
-        if (mode === "priceAsc") return Number(a.price || 0) - Number(b.price || 0);
-        if (mode === "priceDesc") return Number(b.price || 0) - Number(a.price || 0);
-        if (mode === "popular") return (likeCounts[b.rowId] || 0) - (likeCounts[a.rowId] || 0) || new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
       });
-      document.getElementById("listingCountLabel").textContent = t.listingsCount(items.length);
-      document.getElementById("buyerListingsGrid").innerHTML = items.length ? items.map((i) => cardHtml(i, catMap)).join("")
-        : `<div class="card"><p class="muted">${esc(loadState === "loading" ? "በመጫን ላይ…" : t.noListings)}</p></div>`;
+      document.getElementById("listingCountLabel").textContent = `${items.length} ማስታወቂያዎች`;
+      document.getElementById("buyerListingsGrid").innerHTML = items.length ? items.map(i => cardHtml(i)).join("") : `<div class="card"><p class="muted">${loadState === "loading" ? "በመጫን ላይ…" : "ማስታወቂያ አልተገኘም።"}</p></div>`;
     }
 
-    function matchesPlace(text, am, en) {
-      // "ምሥራቅ ጎጃም (…)" → "ምሥራቅ ጎጃም"; "Amhara Region" → "amhara"
-      return [am, en].filter(Boolean).some(n => text.includes(n.split("(")[0].replace(/ክልል|Region/g, "").trim().toLowerCase()));
+    function openDetail(rowId) {
+      const item = listings.find(x => x.rowId === rowId);
+      if (!item) return;
+      document.getElementById("detailTitle").textContent = item.title;
+      document.getElementById("detailPrice").textContent = fmtBirr(item.price);
+      document.getElementById("detailMeta").textContent = `📍 ${item.location} • ${item.sellerName || ""}`;
+      const p = Number(item.price || 0);
+      document.getElementById("detailMarketRange").textContent = p > 0 ? `${Math.round(p*0.9).toLocaleString()} - ${Math.round(p*1.1).toLocaleString()} ብር (ግምታዊ)` : "አልተገለጸም";
+      const imgs = (item.photos || []).filter(u => /^https:\/\//.test(u));
+      document.getElementById("detailGallery").innerHTML = imgs.length ? imgs.map(u => `<img src="${esc(u)}" style="max-height:240px;max-width:100%;border-radius:8px;margin:4px;" />`).join("") : "📷";
+      const lines = String(item.details || "").split("\n").filter(l => l.includes(":"));
+      document.getElementById("detailSpecsTable").innerHTML = lines.map(l => {
+        const [k, ...v] = l.split(":");
+        return `<tr><td>${esc(k)}</td><td>${esc(v.join(":"))}</td></tr>`;
+      }).join("");
+      document.getElementById("detailDesc").textContent = item.details || "";
+      const callBtn = document.getElementById("detailCallBtn");
+      callBtn.href = `tel:${String(item.phone || "").replace(/[^0-9+]/g,"")}`;
+      callBtn.textContent = `📞 Call ${item.phone || ""}`;
+      document.getElementById("detailReqCallBtn").onclick = () => openChat(item, `📲 የስልክ ጥሪ ተጠይቋል (${item.sellerName || "ሻጭ"})`);
+      document.getElementById("detailChatBtn").onclick = () => openChat(item);
+      document.getElementById("detailSaveBtn").onclick = () => toggleSave(item.rowId);
+      openModal("detailModal");
     }
 
-    function cardHtml(i, catMap, own = false) {
-      const t = I18N[currentLang], c = catMap.get(i.category);
-      const badge = i.isWorkerListing ? "worker-tag" : (i.isEmployerListing ? "employer-tag" : "");
-      const photo = /^https:\/\//.test(i.photos?.[0] || "") ? i.photos[0] : "";
-      const liked = myLikes.has(i.rowId), phone = String(i.phone || "").replace(/[^0-9+]/g, "");
-      const btn = (act, label, cls = "") => `<button type="button" class="action-btn ${cls}" data-act="${act}" data-id="${esc(i.rowId)}">${label}</button>`;
-      const actions = own
-        ? btn("sold", i.sold ? "↩️ እንደገና ወደ ገበያ" : "✅ ተሽጧል / ተዘግቷል", "secondary") + btn("delete", "🗑️ ሰርዝ", "accent")
-        : (phone ? `<a class="action-btn" href="tel:${phone}">📞 ${esc(i.phone)}</a>` : "") + btn("like", `${liked ? "❤️" : "🤍"} ${likeCounts[i.rowId] || 0}`, "secondary");
-      const state = !own ? "" : i.hidden ? `<span class="badge warn">በአድሚን ተደብቋል</span>` : i.sold ? `<span class="badge warn">ተዘግቷል</span>` : `<span class="badge">🟢 በገበያ ላይ</span>`;
-      return `<div ${own ? "" : `id="listing-${esc(i.id)}"`} class="item-card ${!own && highlightedListingId === i.id ? "highlighted" : ""}"><div class="item-img-wrap">${photo ? `<img src="${esc(photo)}" alt="${esc(i.title)}" loading="lazy" />` : "📷"}</div><div class="item-body"><div><span class="badge ${badge}">${esc(c ? catLabel(c) : i.category)}</span> ${state}</div><div class="price" style="margin-top:6px;">${fmtBirr(i.price)}</div><h4 class="item-title">${esc(i.title)}</h4><div class="item-loc">📍 ${esc(i.location)}</div>${i.details ? `<div class="item-desc">${esc(i.details)}</div>` : ""}<div class="actions">${actions}</div></div></div>`;
+    // 3. In-App Chat ከSupabase ጋር
+    async function openChat(item, systemNote = "") {
+      if (!nishanUser) return showNotice("ቻት ለመጀመር መጀመሪያ ይግቡ።", "error");
+      activeChatId = item.rowId;
+      window.activeChatReceiverId = item.ownerId;
+      document.getElementById("chatTitle").textContent = `💬 ${item.sellerName || item.title}`;
+
+      closeModal("detailModal");
+      openModal("chatModal");
+
+      const { data, error } = await sb
+        .from("nishan_messages")
+        .select("*")
+        .eq("listing_id", activeChatId)
+        .order("created_at", { ascending: true });
+
+      chatThreads[activeChatId] = [{ sys: true, text: "📣 ቅድመ ክፍያ አይክፈሉ! ለዴሊቨሪ እንኳን ቢሆን።" }];
+      if (!error && data) {
+        data.forEach(m => {
+          chatThreads[activeChatId].push({ me: m.sender_id === nishanUser.id, text: m.message });
+        });
+      }
+      if (systemNote) chatThreads[activeChatId].push({ sys: true, text: systemNote });
+      renderChatLog();
     }
 
-    function renderMyAds() {
-      const catMap = new Map(getAllCategories().map(c => [c.name, c]));
-      const mine = nishanUser ? listings.filter(i => i.ownerId === nishanUser.id) : [];
-      document.getElementById("profileAdsCount").textContent = String(mine.length);
-      document.getElementById("myAdsGrid").innerHTML = !nishanUser
-        ? `<div class="card"><p>ማስታወቂያዎችዎን ለማየት ይግቡ።</p><button type="button" class="action-btn" onclick="switchPage('seller')">ግባ / ተመዝገብ</button></div>`
-        : mine.length ? mine.map(i => cardHtml(i, catMap, true)).join("") : `<div class="card"><p class="muted">${esc(I18N[currentLang].noListings)}</p></div>`;
+    function renderChatLog() {
+      const msgs = chatThreads[activeChatId] || [];
+      document.getElementById("chatLog").innerHTML = msgs.map(m =>
+        `<div class="chat-bubble ${m.sys ? "sys" : (m.me ? "me" : "them")}">${esc(m.text)}</div>`
+      ).join("");
     }
 
-    async function toggleListingLike(rowId) {
-      if (!nishanUser) { showNotice("Like ለማድረግ መጀመሪያ ይግቡ።", "error"); return; }
+    async function sendChatMessage(text) {
+      if (!activeChatId || !nishanUser || !window.activeChatReceiverId) return;
+      const clean = text.trim();
+      if (!clean) return;
+      const { error } = await sb.from("nishan_messages").insert({
+        listing_id: activeChatId,
+        sender_id: nishanUser.id,
+        receiver_id: window.activeChatReceiverId,
+        message: clean
+      });
+      if (error) return showNotice("መልእክቱ አልተላከም: " + error.message, "error");
+      chatThreads[activeChatId].push({ me: true, text: clean });
+      renderChatLog();
+    }
+    function sendQuickChat(txt) { sendChatMessage(txt); }
+    function sendChatFromInput() {
+      const inp = document.getElementById("chatInput");
+      if (!inp.value.trim()) return;
+      sendChatMessage(inp.value);
+      inp.value = "";
+    }
+
+    // 4. Saved / Bookmarks ከSupabase ጋር
+    async function toggleSave(rowId) {
+      if (!nishanUser) return showNotice("ለማስቀመጥ መጀመሪያ ይግቡ።", "error");
+      const q = sb.from("nishan_saved");
+      const isSaved = savedIds.has(rowId);
+      const { error } = isSaved
+        ? await q.delete().eq("listing_id", rowId).eq("user_id", nishanUser.id)
+        : await q.insert({ listing_id: rowId, user_id: nishanUser.id });
+
+      if (error) return showNotice("ማስቀመጥ አልተሳካም: " + error.message, "error");
+      if (isSaved) { savedIds.delete(rowId); showNotice("ከተቀመጡ ተወግዷል።"); }
+      else { savedIds.add(rowId); showNotice("🔖 በተቀመጡ ውስጥ ተቀምጧል።"); }
+      renderAll();
+    }
+
+    async function toggleLike(rowId) {
+      if (!nishanUser) return showNotice("Like ለማድረግ ይግቡ።", "error");
       const q = sb.from("nishan_likes");
       const { error } = myLikes.has(rowId)
         ? await q.delete().eq("listing_id", rowId).eq("user_id", nishanUser.id)
         : await q.insert({ listing_id: rowId, user_id: nishanUser.id });
-      if (error) return openErrorModal("Like አልተሳካም", error.message);
-      await refreshMarket();
+      if (!error) {
+        if (myLikes.has(rowId)) { myLikes.delete(rowId); likeCounts[rowId] = Math.max(0, (likeCounts[rowId] || 1) - 1); }
+        else { myLikes.add(rowId); likeCounts[rowId] = (likeCounts[rowId] || 0) + 1; }
+        renderBuyerPage();
+      }
     }
 
-    async function onCardAction(act, rowId) {
-      if (act === "like") return toggleListingLike(rowId);
+    function recordCallView(rowId) {
       const item = listings.find(x => x.rowId === rowId);
-      if (!item || !nishanUser) return;
-      const table = sb.from("nishan_market_records");
-      let result;
-      if (act === "delete") {
-        if (!confirm(`"${item.title}" ይሰረዝ?`)) return;
-        result = await table.delete().eq("id", rowId).select("id");
-      } else {
-        const { rowId: _r, ownerId: _o, hidden: _h, ...record } = item;
-        result = await table.update({ record_data: { ...record, sold: !item.sold } }).eq("id", rowId).select("id");
-      }
-      if (result.error || !result.data?.length) return openErrorModal("አልተሳካም", result.error?.message || "ፈቃድ የለዎትም።");
-      if (act === "delete") {
-        const paths = (item.photos || []).map(u => u.split("/market-photos/")[1]).filter(Boolean);
-        if (paths.length) await sb.storage.from("market-photos").remove(paths);
-      }
-      await refreshMarket();
+      if (!item) return;
+      if (!chatThreads[rowId]) chatThreads[rowId] = [{ sys: true, text: "📣 ቅድመ ክፍያ አይክፈሉ!" }];
+      chatThreads[rowId].push({ sys: true, text: `📞 የ${item.sellerName || "ሻጭ"} ስልክ ቁጥር ታይቷል።` });
     }
 
-    function renderWorkerBrowse() {
-      const t = I18N[currentLang], catMap = new Map(getAllCategories().map(c => [c.name, c]));
-      const items = listings.filter((i) => !i.sold && !i.hidden && (i.isWorkerListing || i.category === "Servants & Staff"));
-      document.getElementById("workerBrowseGrid").innerHTML = items.length ? items.map(i => cardHtml(i, catMap).replace(/ id="listing-[^"]*"/, "")).join("") : `<div class="card"><p class="muted">${esc(t.noWorkers)}</p></div>`;
+    function openVerifyModal() { openModal("verifyModal"); }
+    function confirmPhoneMethod(method) {
+      const ph = document.getElementById("verifyPhoneInput").value.trim();
+      if (!ph) return showNotice("ስልክ ቁጥር ያስገቡ።", "error");
+      document.getElementById("verifyStatusSub").textContent = `${method} (${ph}) ተረጋግጧል`;
+      document.getElementById("verifyStrip").style.display = "none";
+      closeModal("verifyModal");
+      showNotice(`✅ በ${method} ማረጋገጫ ተልኳል።`);
     }
+    function openFeedbackModal() { openModal("feedbackModal"); }
+    function submitFeedback() {
+      if (!document.getElementById("feedbackText").value.trim()) return;
+      document.getElementById("feedbackText").value = "";
+      closeModal("feedbackModal");
+      showNotice("✅ አስተያየትዎ ተቀባይነት አግኝቷል።");
+    }
+    function openAuthModal() {
+      document.getElementById("authModalStatus").textContent = nishanUser ? `ገብተዋል: ${nishanUser.email}` : "እስካሁን አልገቡም።";
+      openModal("authModal");
+    }
+
+    function updateAccountUI(user) {
+      nishanUser = user || null;
+      const chip = document.getElementById("headerAccount");
+      chip.hidden = !user;
+      chip.textContent = user ? "👤 " + (user.email || "").split("@")[0] : "";
+      document.getElementById("profileDisplayName").textContent = user?.email || "እንግዳ";
+      document.getElementById("accountStatus").textContent = user ? `✅ ገብተዋል: ${user.email}` : "እስካሁን አልገቡም።";
+      document.getElementById("accountLogoutBtn").style.display = user ? "inline-flex" : "none";
+      ["accountSignupBtn","accountLoginBtn","googleLoginBtn"].forEach(id => document.getElementById(id).style.display = user ? "none" : "inline-flex");
+      if (user?.email) { document.getElementById("sellerEmail").value = user.email; document.getElementById("verifyStrip").style.display = "none"; }
+      loadMarketplaceFromDb().then(renderAll);
+    }
+
+    async function nishanSignup() {
+      const email = document.getElementById("accountEmail").value.trim().toLowerCase(), password = document.getElementById("accountPassword").value;
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) return showNotice(error.message, "error");
+      updateAccountUI(data.session?.user || null);
+      showNotice("📩 በGmail ያረጋግጡ።");
+    }
+    async function nishanLogin() {
+      const email = document.getElementById("accountEmail").value.trim().toLowerCase(), password = document.getElementById("accountPassword").value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showNotice(error.message, "error");
+      updateAccountUI(data.user);
+    }
+    async function nishanGoogleLogin() {
+      await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+    }
+    async function nishanLogout() { await sb.auth.signOut(); updateAccountUI(null); }
+
+    async function submitSellerForm(ev) {
+      ev.preventDefault();
+      if (!nishanUser) return showNotice("መጀመሪያ ይግቡ።", "error");
+      const btn = document.getElementById("sellerSubmitBtn");
+      const id = crypto.randomUUID ? crypto.randomUUID() : "id_" + Date.now();
+      const photoFiles = [...document.getElementById("sellerPhotos").files];
+
+      btn.disabled = true;
+      btn.textContent = "በመላክ ላይ…";
+      try {
+        const photoUrls = await uploadMarketPhotos(photoFiles, id);
+        const record = {
+          id,
+          photos: photoUrls,
+          category: document.getElementById("sellerCategory").value,
+          subCategory: document.getElementById("sellerSubCategory").value,
+          location: [
+            document.getElementById("sellerRegion").value,
+            document.getElementById("sellerZone").value,
+            document.getElementById("sellerTown").value,
+            document.getElementById("sellerLocation").value
+          ].filter(Boolean).join(" - "),
+          price: Number(document.getElementById("sellerPrice").value || 0),
+          phone: document.getElementById("sellerPhone").value.trim(),
+          sellerName: document.getElementById("sellerName").value.trim(),
+          title: document.getElementById("sellerTitle").value.trim(),
+          details: document.getElementById("sellerDetails").value.trim(),
+          sold: false,
+          createdAt: new Date().toISOString()
+        };
+        const { error } = await sb.from("nishan_market_records").insert({
+          id: `listing:${id}`,
+          record_type: "listing",
+          owner_id: nishanUser.id,
+          owner_email: nishanUser.email,
+          record_data: record
+        });
+        if (error) {
+          if (photoUrls.length) {
+            await sb.storage.from("market-photos").remove(photoUrls.map((_, i) => `${nishanUser.id}/${id}/${i + 1}.jpg`));
+          }
+          throw error;
+        }
+        showNotice("✅ ፖስቱ ከፎቶ ጋር ተሳክቷል።");
+        clearSellerForm();
+        document.getElementById("sellerPhotoPreview").textContent = "";
+        await loadMarketplaceFromDb();
+        switchPage("buyer");
+      } catch (err) {
+        showNotice("❌ " + (err.message || "ስህተት ተፈጥሯል"), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🆓 ነፃ ፖስት አድርግ";
+      }
+    }
+
+    function clearSellerForm() { document.getElementById("sellerForm").reset(); }
 
     function renderAll() {
-      const t = I18N[currentLang];
-      readAdminConfig(); applyStaticI18n(); initRegions(); renderCategoryControls();
-      const banner = document.getElementById("loadBanner");
-      banner.style.display = loadState === "ok" || loadState === "loading" ? "none" : "block";
-      banner.innerHTML = `⚠️ ማስታወቂያዎችን መጫን አልተቻለም: ${esc(loadState)} <button type="button" class="action-btn secondary" onclick="refreshMarket()">እንደገና ሞክር</button>`;
-      document.querySelectorAll("[data-mandatory-banner]").forEach((el) => el.textContent = t.mandatoryBanner);
-      document.querySelectorAll("[data-accounts-summary]").forEach((el) => el.innerHTML = t.accountsSummary(esc(brokerAccounts["ቴሌብር"]), esc(brokerAccounts["ንግድ ባንክ"])));
-      updateSelectedAccountBanner("seller"); syncFee(); renderBuyerPage(); renderWorkerBrowse(); renderMyAds();
+      renderBuyerPage();
+      const savedItems = listings.filter(i => savedIds.has(i.rowId));
+      document.getElementById("savedCountBadge").textContent = String(savedItems.length);
+      document.getElementById("profileSavedCount").textContent = String(savedItems.length);
+      document.getElementById("savedListingsGrid").innerHTML = savedItems.length ? savedItems.map(i => cardHtml(i)).join("") : `<div class="card"><p class="muted">የተቀመጠ ማስታወቂያ የለም።</p></div>`;
+      const mine = nishanUser ? listings.filter(i => i.ownerId === nishanUser.id) : [];
+      document.getElementById("profileAdsCount").textContent = String(mine.length);
+      document.getElementById("myAdsGrid").innerHTML = mine.length ? mine.map(i => cardHtml(i, true)).join("") : `<div class="card"><p class="muted">ማስታወቂያ የለም።</p></div>`;
+      const workers = listings.filter(i => !i.sold && !i.hidden && (i.isWorkerListing || i.category === "Servants & Staff"));
+      document.getElementById("workerBrowseGrid").innerHTML = workers.length ? workers.map(i => cardHtml(i)).join("") : `<div class="card"><p class="muted">ሰራተኛ አልተገኘም።</p></div>`;
     }
 
-    ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach((id) => document.getElementById(id).addEventListener("input", renderBuyerPage));
-    document.getElementById("filterCategory").addEventListener("change", () => selectCategoryCard(document.getElementById("filterCategory").value));
-    document.getElementById("resetBtn").addEventListener("click", () => { highlightedListingId = null; ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach(id => document.getElementById(id).value = ""); document.getElementById("filterRegion").value = "all"; onRegionChange(false); selectCategoryCard("all"); });
-    document.documentElement.setAttribute("data-theme", currentTheme);
-    document.getElementById("themeToggleBtn").textContent = currentTheme === "day" ? "🌙" : "☀️";
-    document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-act]");
-      if (b) return onCardAction(b.dataset.act, b.dataset.id);
-      const c = e.target.closest(".cat-card");
-      if (c) selectCategoryCard(c.dataset.cat);
-    });
-    // ቁጥር መስኮች፦ ከቁጥር ውጭ ያለ ሁሉ ይወገዳል (capture: ከፍለጋው በፊት እንዲሰራ)
-    document.addEventListener("input", (e) => {
+    document.addEventListener("input", e => {
       if (!e.target.matches("[data-digits]")) return;
       let v = e.target.value.replace(/\D/g, "");
       if (e.target.dataset.digits === "phone") v = v.replace(/^251/, "0");
-      if (v !== e.target.value) e.target.value = v;
+      e.target.value = v;
     }, true);
-    initSellerPlace();
-    renderAll();
-    if (oauthError) {
-      sessionStorage.removeItem("nishan_google");
-      switchPage("seller");
-      openErrorModal("በGoogle መግባት አልተሳካም", oauthError);
-      history.replaceState(null, "", location.pathname);
+    ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach(id => document.getElementById(id).addEventListener("input", renderBuyerPage));
+    document.getElementById("filterCategory").addEventListener("change", e => selectCat(e.target.value));
+    document.getElementById("resetBtn").addEventListener("click", () => { ["searchInput","filterLocation","filterMinPrice","filterMaxPrice"].forEach(id => document.getElementById(id).value = ""); selectCat("all"); });
+
+    initRegions(); initSellerPlace(); renderCategoryControls(); renderAll();
+    if (sb) {
+      sb.auth.onAuthStateChange((_ev, session) => updateAccountUI(session?.user || null));
+      loadMarketplaceFromDb().then(renderAll);
     }
-    (async () => { await loadPublicAdminSettings(); await refreshMarket(); })();
   </script>
 </body>
 </html>
+
+```
